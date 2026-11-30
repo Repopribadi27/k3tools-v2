@@ -219,6 +219,7 @@ export interface HseDatabase {
   programs: WorkProgram[];
   tbm: TbmRecord[];
   emergencyContacts: EmergencyContact[];
+  customOptions: Record<string, string[]>;
 }
 
 export interface RegulationItem {
@@ -245,7 +246,8 @@ export type ModuleSlug =
   | 'program'
   | 'regulasi'
   | 'laporan'
-  | 'pengaturan';
+  | 'pengaturan'
+  | 'analitik';
 
 export type SyncState = 'lokal' | 'antre' | 'sinkron' | 'gagal' | 'offline';
 

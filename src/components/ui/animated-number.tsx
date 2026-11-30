@@ -22,7 +22,7 @@ export function AnimatedNumber({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let rafId = 0;
-    const duration = reduced ? 0 : 550;
+    const duration = reduced ? 0 : 900;
     const startVal = 0;
     const startTime = performance.now();
 

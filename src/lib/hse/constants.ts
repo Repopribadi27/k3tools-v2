@@ -424,6 +424,7 @@ export function createEmptyDatabase(): HseDatabase {
     programs: [],
     tbm: [],
     emergencyContacts: DEFAULT_EMERGENCY_CONTACTS,
+    customOptions: {},
   };
 }
 
@@ -703,5 +704,6 @@ export function createSeedDatabase(): HseDatabase {
       },
     ],
     emergencyContacts: DEFAULT_EMERGENCY_CONTACTS,
+    customOptions: {},
   };
 }

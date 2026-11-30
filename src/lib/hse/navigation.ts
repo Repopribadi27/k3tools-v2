@@ -16,6 +16,7 @@ import {
   Settings2,
   ShieldAlert,
   ShieldCheck,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -44,8 +45,9 @@ export const NAV_MODULES: NavModuleItem[] = [
   { slug: 'audit', code: '13', label: 'Audit Internal', group: 'Sarana & Kepatuhan', icon: ShieldCheck },
   { slug: 'program', code: '14', label: 'Program Kerja K3', group: 'Laporan & Sistem', icon: CalendarCheck2 },
   { slug: 'regulasi', code: '15', label: 'Perpustakaan Regulasi', group: 'Laporan & Sistem', icon: BookOpen },
-  { slug: 'laporan', code: '16', label: 'Laporan K3', group: 'Laporan & Sistem', icon: FileBarChart2 },
-  { slug: 'pengaturan', code: '17', label: 'Pengaturan & Backup', group: 'Laporan & Sistem', icon: Settings2 },
+  { slug: 'analitik', code: '16', label: 'Analitik & Tren', group: 'Laporan & Sistem', icon: TrendingUp },
+  { slug: 'laporan', code: '17', label: 'Laporan K3', group: 'Laporan & Sistem', icon: FileBarChart2 },
+  { slug: 'pengaturan', code: '18', label: 'Pengaturan & Backup', group: 'Laporan & Sistem', icon: Settings2 },
 ];
 
 export const NAV_GROUPS: NavModuleItem['group'][] = [

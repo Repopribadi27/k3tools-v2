@@ -20,10 +20,8 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
-import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import { BlurFade } from '@/components/ui/blur-fade';
-import { BorderBeam } from '@/components/ui/border-beam';
 import { cn } from '@/lib/utils';
 
 export function LoginScreen() {
@@ -70,7 +68,7 @@ export function LoginScreen() {
   }
 
   return (
-    <div className="relative min-h-screen w-full bg-[var(--bg-canvas)] flex flex-col lg:flex-row overflow-hidden">
+    <div className="relative min-h-dvh w-full bg-[var(--bg-canvas)] flex flex-col lg:flex-row overflow-hidden">
       <div className="fixed right-4 top-4 z-30">
         <AnimatedThemeToggler
           theme={theme}
@@ -81,13 +79,6 @@ export function LoginScreen() {
 
       {/* Left Column: Engineering & Live Telemetry Showcase */}
       <div className="relative z-10 hidden lg:flex lg:w-[49%] lg:max-w-[660px] flex-col justify-between border-r border-[var(--border-default)] bg-[var(--bg-surface)]/95 px-12 py-11 overflow-hidden">
-        <AnimatedGridPattern
-          numSquares={28}
-          maxOpacity={0.18}
-          duration={3.5}
-          repeatDelay={0.8}
-          className="[mask-image:radial-gradient(520px_circle_at_35%_35%,white,transparent)]"
-        />
 
         <div className="relative z-10 flex items-center gap-3">
           <K3Logo className="h-10 w-10" />
@@ -110,7 +101,7 @@ export function LoginScreen() {
           </BlurFade>
 
           <BlurFade delay={0.08} direction="up">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-[1.1]">
+            <h1 className="font-display text-5xl font-bold tracking-[-0.02em] text-balance text-[var(--text-primary)] leading-[1.08]">
               Keselamatan kerja, terkelola dengan presisi operasional.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] max-w-md">
@@ -122,8 +113,7 @@ export function LoginScreen() {
 
           {/* Live Mini Telemetry Card */}
           <BlurFade delay={0.14} direction="up">
-            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-canvas)]/90 p-4 backdrop-blur-sm">
-              <BorderBeam size={110} duration={7} colorFrom="#10b981" colorTo="#38bdf8" />
+            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4 shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between text-xs mb-3">
                 <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[var(--accent)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
@@ -137,7 +127,7 @@ export function LoginScreen() {
                 {[
                   { label: 'Skor K3', val: '94/100', tone: 'text-[var(--status-ok)]' },
                   { label: 'IBPR Terpetakan', val: '23 Risiko', tone: 'text-[var(--text-primary)]' },
-                  { label: 'Regulasi JDIH', val: '27 Aktif', tone: 'text-[#38bdf8]' },
+                  { label: 'Regulasi JDIH', val: '27 Aktif', tone: 'text-[var(--status-info)]' },
                 ].map((stat) => (
                   <div
                     key={stat.label}
@@ -197,10 +187,10 @@ export function LoginScreen() {
       <div className="relative z-10 flex flex-1 items-center justify-center p-6 sm:p-10">
         <div className="k3-grid-backdrop pointer-events-none absolute inset-0 -z-10" />
         <BlurFade delay={0.05} direction="up" className="w-full max-w-[425px]">
-          <div className="mb-7 flex items-center gap-3 lg:hidden">
-            <K3Logo className="h-10 w-10" />
+          <div className="mb-8 flex flex-col items-center gap-3 text-center lg:hidden">
+            <K3Logo className="h-14 w-14" />
             <div>
-              <div className="font-display text-xl font-bold text-[var(--text-primary)]">
+              <div className="font-display text-2xl font-bold text-[var(--text-primary)]">
                 K3<span className="text-[var(--accent)]">Tools</span>
               </div>
               <div className="font-mono text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
@@ -209,8 +199,8 @@ export function LoginScreen() {
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)]/95 p-6 sm:p-8 shadow-2xl backdrop-blur-sm">
-            <BorderBeam size={130} duration={9} colorFrom="#10b981" colorTo="#38bdf8" />
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-[var(--shadow-elevated)] k3-panel-in">
+            <span aria-hidden="true" className="k3-hazard absolute inset-x-0 top-0 h-1.5" />
 
             <div className="flex items-center justify-between gap-2 mb-5">
               <div>

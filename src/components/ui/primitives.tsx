@@ -8,30 +8,40 @@ import {
   Clock,
   Info,
   ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 
 export function K3Logo({ className = 'h-9 w-9' }: { className?: string }) {
+  // Lambang K3 PATEN (Kepmenaker): roda gigi 11 gerigi hijau #2FBF71,
+  // cakram putih, palang hijau. Warna & bentuk TIDAK mengikuti tema —
+  // dilarang diubah. Lihat DESIGN.md.
+  const teeth = Array.from({ length: 11 }, (_, i) => (i * 360) / 11);
   return (
-    <div
-      className={cn(
-        'relative inline-flex items-center justify-center rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] shrink-0',
-        className
-      )}
-      aria-hidden="true"
+    <svg
+      viewBox="0 0 48 48"
+      className={cn('shrink-0', className)}
+      role="img"
+      aria-label="Lambang Keselamatan dan Kesehatan Kerja (K3)"
     >
-      <svg viewBox="0 0 40 40" className="h-[62%] w-[62%]" fill="none">
-        <path
-          d="M20 4L32.8 11.4V26.2L20 33.6L7.2 26.2V11.4L20 4Z"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinejoin="round"
+      <circle cx="24" cy="24" r="18.4" fill="#2FBF71" />
+      {teeth.map((deg) => (
+        <rect
+          key={deg}
+          x="22.05"
+          y="1.1"
+          width="3.9"
+          height="6.6"
+          rx="0.9"
+          fill="#2FBF71"
+          transform={`rotate(${deg} 24 24)`}
         />
-        <path
-          d="M17.4 13.5H22.6V17.4H26.5V22.6H22.6V26.5H17.4V22.6H13.5V17.4H17.4V13.5Z"
-          fill="currentColor"
-        />
-      </svg>
-    </div>
+      ))}
+      <circle cx="24" cy="24" r="12.2" fill="#FFFFFF" />
+      <path
+        d="M21 14.8h6v6.2h6.2v6H27v6.2h-6V27h-6.2v-6H21z"
+        fill="#2FBF71"
+      />
+    </svg>
   );
 }
 
@@ -47,13 +57,13 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3.5 border-b border-[var(--border-default)] pb-4 mb-5 sm:gap-4 sm:pb-5 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="k3-enter flex flex-col gap-3.5 border-b border-[var(--border-default)] pb-4 mb-5 sm:gap-4 sm:pb-5 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <div className="flex items-center gap-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           <span>{eyebrow}</span>
         </div>
-        <h1 className="mt-1.5 font-display text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-4xl">
           {title}
         </h1>
         <p className="mt-1 max-w-2xl text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -79,7 +89,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        'rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]',
+        'rounded-xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] shadow-[var(--shadow-card)] k3-panel-in',
         padding && 'p-3.5 sm:p-5',
         className
       )}
@@ -101,9 +111,15 @@ export function PanelHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div className="min-w-0">
-        <h2 className="font-display text-base font-semibold tracking-tight text-[var(--text-primary)]">
-          {title}
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="h-4 w-[3px] shrink-0 rounded-full bg-[var(--accent)]"
+          />
+          <h2 className="font-display text-[17px] font-bold tracking-tight text-[var(--text-primary)]">
+            {title}
+          </h2>
+        </div>
         {subtitle && (
           <p className="text-xs text-[var(--text-muted)] mt-0.5">{subtitle}</p>
         )}
@@ -127,14 +143,14 @@ export function Button({
     <button
       {...props}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,color,transform,box-shadow] duration-150 ease-out active:scale-[0.96] disabled:opacity-50 disabled:pointer-events-none cursor-pointer whitespace-nowrap',
         size === 'sm' && 'h-9 px-3 text-xs min-h-[38px] sm:min-h-[36px]',
         size === 'md' && 'h-10 px-4 text-sm min-h-[42px]',
         size === 'lg' && 'h-11 px-5 text-sm min-h-[44px]',
         variant === 'primary' &&
-          'bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] font-semibold',
+          'bg-[image:var(--btn-grad)] text-[var(--bg-canvas)] hover:opacity-90 border border-transparent k3-sheen',
         variant === 'secondary' &&
-          'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]',
+          'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-subtle)]',
         variant === 'ghost' &&
           'bg-transparent text-[var(--text-secondary)] border border-[var(--border-default)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]',
         variant === 'danger' &&
@@ -175,6 +191,10 @@ export function RiskBadge({ category }: { category: RiskCategory | string }) {
         cfg.cls
       )}
     >
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--bg-canvas)]"
+      />
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>{category}</span>
     </span>
@@ -248,30 +268,125 @@ export function EmptyState({
   description,
   action,
   icon: Icon,
+  tone = 'neutral',
 }: {
   title: string;
   description: string;
   action?: React.ReactNode;
   icon?: React.ComponentType<{ className?: string }>;
+  tone?: 'neutral' | 'positive';
 }) {
+  const positive = tone === 'positive';
+  const ShownIcon = Icon ?? (positive ? ShieldCheck : undefined);
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)]/40 px-6 py-10 text-center">
-      {Icon && (
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
-          <Icon className="h-5 w-5" />
+    <div
+      className={cn(
+        'relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border px-6 py-10 text-center shadow-[var(--shadow-card)]',
+        positive
+          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]/40'
+          : 'border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)]/40'
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="k3-dot-matrix pointer-events-none absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_65%_65%_at_50%_38%,black,transparent)]"
+      />
+      {ShownIcon && (
+        <div
+          className={cn(
+            'relative mb-3 flex h-12 w-12 items-center justify-center rounded-xl border',
+            positive
+              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)]'
+          )}
+        >
+          <ShownIcon className="h-[22px] w-[22px]" />
         </div>
       )}
-      <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-[var(--text-muted)] leading-relaxed">
+      <h3 className="relative text-sm font-semibold text-[var(--text-primary)]">
+        {title}
+      </h3>
+      <p className="relative mt-1 max-w-md text-xs text-[var(--text-muted)] leading-relaxed">
         {description}
       </p>
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="relative mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function UrgencyBar({ days }: { days: number | null }) {
+  if (days === null) return null;
+  const pct =
+    days < 0 ? 100 : Math.max(6, Math.min(100, 100 - (days / 90) * 100));
+  const color =
+    days < 2
+      ? 'var(--status-danger)'
+      : days <= 7
+        ? 'var(--status-warn)'
+        : 'var(--status-ok)';
+  return (
+    <div
+      className="mt-2.5 h-[3px] w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+      role="presentation"
+    >
+      <div
+        className="k3-fill h-full rounded-full"
+        style={{
+          width: `${pct}%`,
+          backgroundColor: color,
+          backgroundImage: `linear-gradient(90deg, color-mix(in srgb, ${color} 55%, white), ${color})`,
+        }}
+      />
+    </div>
+  );
+}
+
+export function SkeletonBlock({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        'k3-shimmer rounded-xl bg-[var(--bg-elevated)]',
+        className
+      )}
+      aria-hidden="true"
+    />
+  );
+}
+
+export function KpiSkeleton() {
+  return (
+    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
+      <SkeletonBlock className="h-3 w-24" />
+      <SkeletonBlock className="mt-3 h-8 w-20" />
+      <SkeletonBlock className="mt-3 h-3 w-32" />
+    </div>
+  );
+}
+
+export function TableSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div
+      className="overflow-hidden rounded-xl border border-[var(--border-default)]"
+      aria-hidden="true"
+    >
+      <SkeletonBlock className="h-9 w-full rounded-none" />
+      {Array.from({ length: rows }).map((_, i) => (
+        <div
+          key={i}
+          className="flex h-10 items-center gap-3 border-t border-[var(--border-default)] px-3"
+        >
+          <SkeletonBlock className="h-3 w-16 shrink-0" />
+          <SkeletonBlock className="h-3 w-[42%]" />
+          <SkeletonBlock className="ml-auto h-3 w-24 shrink-0" />
+          <SkeletonBlock className="h-3 w-20 shrink-0" />
+        </div>
+      ))}
     </div>
   );
 }
 
 export const fieldInputClass =
-  'w-full min-h-[42px] sm:min-h-[38px] rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none';
+  'w-full min-h-[42px] sm:min-h-[38px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-[border-color,box-shadow] duration-150 focus:border-[var(--accent)] focus:outline-none focus:shadow-[var(--ring-soft)]';
 
 export const fieldLabelClass =
   'block text-xs font-medium text-[var(--text-secondary)] mb-1.5';

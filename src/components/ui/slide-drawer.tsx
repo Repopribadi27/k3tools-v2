@@ -26,9 +26,19 @@ export function SlideDrawer({
   const mounted = useIsMounted();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
+  const focusedRef = useRef(false);
   useEffect(() => {
-    if (!open) return;
-    closeBtnRef.current?.focus();
+    if (!open) {
+      focusedRef.current = false;
+      return;
+    }
+    // Fokuskan tombol tutup HANYA saat drawer baru terbuka. Versi lama
+    // menjalankan .focus() di setiap render ulang induk (onClose inline),
+    // mencuri fokus dari input — keyboard mobile tertutup setelah 1 huruf.
+    if (!focusedRef.current) {
+      focusedRef.current = true;
+      closeBtnRef.current?.focus();
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };

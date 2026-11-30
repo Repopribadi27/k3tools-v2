@@ -26,6 +26,7 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
+import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
 import type { InspectionItem, InspectionRecord } from '@/types/hse';
 
@@ -177,18 +178,14 @@ export function InspeksiView() {
               <label htmlFor="ins-type" className={fieldLabelClass}>
                 Jenis Checklist
               </label>
-              <select
+              <ManagedSelect
                 id="ins-type"
                 value={type}
-                onChange={(e) => handleTypeChange(e.target.value)}
+                onChange={(v) => handleTypeChange(v)}
+                optionsKey="jenis-inspeksi"
+                defaults={Object.keys(CHECKLIST_TEMPLATES)}
                 className={fieldInputClass}
-              >
-                {Object.keys(CHECKLIST_TEMPLATES).map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
             <div>
               <label htmlFor="ins-by" className={fieldLabelClass}>

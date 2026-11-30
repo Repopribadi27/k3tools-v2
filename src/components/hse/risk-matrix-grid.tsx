@@ -80,7 +80,8 @@ export function RiskMatrixGrid({
                     className={cn(
                       'relative flex flex-col items-center justify-center rounded-lg border transition-colors duration-150 cursor-pointer',
                       compact ? 'h-10 sm:h-11 px-0.5 sm:px-1' : 'h-12 sm:h-14 px-1 sm:px-2',
-                      CELL_COLORS[cat]
+                      CELL_COLORS[cat],
+                      cat === 'Ekstrim' && count > 0 && 'k3-cell-pulse'
                     )}
                   >
                     {isSelected && (

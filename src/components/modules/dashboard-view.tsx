@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
@@ -17,11 +17,14 @@ import {
   Grid3X3,
   ListChecks,
   Megaphone,
+  Minus,
   Plus,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
   Triangle,
+  TrendingDown,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import {
@@ -51,10 +54,8 @@ import {
 } from '@/lib/hse/calculations';
 import { useHse } from '@/lib/store/hse-store';
 import { cn, useIsMounted } from '@/lib/utils';
-import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { BlurFade } from '@/components/ui/blur-fade';
-import { BorderBeam } from '@/components/ui/border-beam';
 import { RiskMatrixGrid } from '@/components/hse/risk-matrix-grid';
 import SpotlightCard from '@/components/react-bits/SpotlightCard/SpotlightCard';
 import {
@@ -65,6 +66,7 @@ import {
   PanelHeader,
   RiskBadge,
   StatusPill,
+  UrgencyBar,
 } from '@/components/ui/primitives';
 import type { ModuleSlug } from '@/types/hse';
 
@@ -111,14 +113,68 @@ function MiniSparkBars({
             style={{
               height: `${hPct}%`,
               backgroundColor: color,
-              opacity: v > 0 ? 0.9 : 0.2,
+              opacity: i === values.length - 1 ? 1 : v > 0 ? 0.42 : 0.16,
               transformOrigin: 'bottom',
             }}
-            className="flex-1 rounded-[2px]"
+            className="flex-1 rounded-full"
           />
         );
       })}
     </div>
+  );
+}
+
+function LiveClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const time = now
+    .toLocaleTimeString('id-ID', { hour12: false })
+    .replace(/\./g, ':');
+  return (
+    <div className="text-right">
+      <div className="font-mono text-sm font-bold tabular-nums text-[var(--hero-fg)]">
+        {time}
+      </div>
+      <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--hero-dim)]">
+        {formatDateId(todayIso())}
+      </div>
+    </div>
+  );
+}
+
+function DeltaChip({
+  delta,
+  neutral = false,
+}: {
+  delta: number;
+  neutral?: boolean;
+}) {
+  if (delta === 0)
+    return (
+      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold text-[var(--text-muted)]">
+        <Minus className="h-3 w-3" />0 vs bln lalu
+      </span>
+    );
+  const up = delta > 0;
+  const Icon = up ? TrendingUp : TrendingDown;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold',
+        neutral
+          ? 'text-[var(--text-muted)]'
+          : up
+            ? 'text-[var(--status-ok)]'
+            : 'text-[var(--status-warn)]'
+      )}
+    >
+      <Icon className="h-3 w-3" />
+      {up ? '+' : ''}
+      {delta} vs bln lalu
+    </span>
   );
 }
 
@@ -132,6 +188,11 @@ export function DashboardView({
   const [selectedArea, setSelectedArea] = useState<string>('Semua Area');
   const [chartTab, setChartTab] = useState<'ops' | 'incidents' | 'pyramid' | 'matrix'>('ops');
   const [hoveredTier, setHoveredTier] = useState<number | null>(null);
+  const [hiddenSeries, setHiddenSeries] = useState<string[]>([]);
+  const toggleSeries = (key: string) =>
+    setHiddenSeries((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
 
   const currentYear = new Date().getFullYear();
   const today = todayIso();
@@ -220,6 +281,14 @@ export function DashboardView({
   );
   const scoreData = useMemo(() => computeK3Score(db), [db]);
   const streak = useMemo(() => dailyStreak(db), [db]);
+  const penaltyTarget = (label: string): ModuleSlug =>
+    label.startsWith('Temuan')
+      ? 'temuan'
+      : label.startsWith('Kepatuhan')
+        ? 'kepatuhan'
+        : label.startsWith('APAR')
+          ? 'apar'
+          : 'harian';
 
   const openFindings = useMemo(
     () => scopedFindings.filter((f) => f.status !== 'Close'),
@@ -243,6 +312,34 @@ export function DashboardView({
   const inspThisMonth = useMemo(
     () => scopedInspections.filter((i) => (i.date || '').startsWith(monthPrefix)).length,
     [scopedInspections, monthPrefix]
+  );
+
+  const prevMonthPrefix = useMemo(() => {
+    const [y, m] = monthPrefix.split('-').map(Number);
+    const d = new Date(y, m - 2, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }, [monthPrefix]);
+  const inspLastMonth = useMemo(
+    () =>
+      scopedInspections.filter((i) => (i.date || '').startsWith(prevMonthPrefix)).length +
+      scopedDaily.filter((d) => (d.date || '').startsWith(prevMonthPrefix)).length,
+    [scopedInspections, scopedDaily, prevMonthPrefix]
+  );
+  const findingsThisMonth = useMemo(
+    () => scopedFindings.filter((f) => (f.date || '').startsWith(monthPrefix)).length,
+    [scopedFindings, monthPrefix]
+  );
+  const findingsLastMonth = useMemo(
+    () => scopedFindings.filter((f) => (f.date || '').startsWith(prevMonthPrefix)).length,
+    [scopedFindings, prevMonthPrefix]
+  );
+  const tbmToday = useMemo(
+    () => scopedTbm.filter((t) => t.date === today).length,
+    [scopedTbm, today]
+  );
+  const aparExpired = useMemo(
+    () => scopedApar.filter((a) => a.exp && a.exp < today).length,
+    [scopedApar, today]
   );
 
   const dailyDoneToday = useMemo(
@@ -388,7 +485,7 @@ export function DashboardView({
         benchmark: 'Rasio Bird: 600',
         count: unsafeEvents,
         desc: 'Akar masalah proaktif: perilaku & kondisi tidak aman serta temuan K3.',
-        color: '#10b981',
+        color: '#2fbf71',
         target: 'temuan' as ModuleSlug,
       },
     ];
@@ -418,7 +515,7 @@ export function DashboardView({
       {
         name: 'Close',
         value: scopedFindings.filter((f) => f.status === 'Close').length,
-        color: '#10b981',
+        color: '#2fbf71',
       },
     ],
     [scopedFindings]
@@ -634,16 +731,21 @@ export function DashboardView({
           ? 'Selamat sore'
           : 'Selamat malam';
 
-  const scoreColor =
+  const scoreGrad: [string, string] =
     scoreData.score >= 90
-      ? 'var(--status-ok)'
+      ? ['#34d399', '#059669']
       : scoreData.score >= 75
-        ? '#84cc16'
+        ? ['#a3e635', '#65a30d']
         : scoreData.score >= 60
-          ? 'var(--status-warn)'
-          : 'var(--status-danger)';
+          ? ['#fbbf24', '#d97706']
+          : ['#f87171', '#dc2626'];
   const circumference = 2 * Math.PI * 52;
   const dashOffset = circumference * (1 - scoreData.score / 100);
+  const gearCircumference = 2 * Math.PI * 57;
+  const gearTeeth = Array.from({ length: 12 }, (_, i) => {
+    const coveredDeg = scoreData.score * 3.6;
+    return Math.min(1, Math.max(0, (coveredDeg - i * 30) / 30));
+  });
 
   const spotlightStyle = {
     '--spotlight-card-surface': 'var(--bg-surface)',
@@ -655,127 +757,162 @@ export function DashboardView({
     <div className="space-y-6">
       {/* Command Center Top Banner with Animated Grid & Border Beam */}
       <BlurFade delay={0} direction="up">
-        <section className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 sm:p-6">
-          <AnimatedGridPattern
-            numSquares={18}
-            maxOpacity={0.14}
-            duration={4}
-            repeatDelay={1}
-            className="[mask-image:radial-gradient(460px_circle_at_92%_15%,white,transparent)]"
-          />
-          <BorderBeam size={140} duration={10} colorFrom="#10b981" colorTo="#38bdf8" />
-
-          <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[var(--accent)]">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-                  </span>
-                  Live Telemetry K3
+        <section className="grid grid-cols-2 gap-3 lg:grid-cols-12">
+          {/* Tile salam — satu-satunya tile tinta */}
+          <div className="k3-hero relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[image:var(--hero-grad)] k3-hero-pan k3-sheen p-5 shadow-[var(--shadow-card)] col-span-2 lg:col-span-8 sm:p-6">
+            <span aria-hidden="true" className="k3-hazard-dash absolute inset-x-0 top-0 h-1.5" />
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[var(--accent)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
                 </span>
-                <span>·</span>
-                <span>Streak Inspeksi: {streak} hari</span>
-                <span>·</span>
-                <span>
-                  Hari Ini:{' '}
-                  <strong
-                    className={
-                      dailyDoneToday
-                        ? 'text-[var(--status-ok)]'
-                        : 'text-[var(--status-warn)]'
-                    }
-                  >
-                    {dailyDoneToday ? 'Sudah Inspeksi' : 'Belum Inspeksi'}
-                  </strong>
-                </span>
-              </div>
-
-              <h1 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-                {greeting}, {user?.name}
-              </h1>
-              <p className="mt-1 max-w-2xl text-sm text-[var(--text-secondary)]">
-                Pusat kendali operasional HSE terintegrasi. Pantau risiko aktif,
-                tindak lanjut temuan, kesiapan APAR, dan kepatuhan regulasi secara
-                real-time.
-              </p>
+                Live Telemetry K3
+              </span>
+              <LiveClock />
             </div>
+            <h1 className="mt-3 font-display text-3xl font-bold tracking-[-0.02em] text-[var(--hero-fg)] sm:text-4xl">
+              {greeting}, {user?.name}
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--hero-dim)]">
+              Pusat kendali operasional HSE terintegrasi. Pantau risiko aktif,
+              tindak lanjut temuan, kesiapan APAR, dan kepatuhan regulasi secara
+              real-time.
+            </p>
+          </div>
 
-            <div className="flex flex-col items-stretch gap-3 shrink-0 sm:items-end">
-              {/* Global Area Filter */}
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 px-3 py-1.5 backdrop-blur-sm">
-                <Filter className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
-                <span className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Area:
-                </span>
-                <select
-                  aria-label="Filter Area Kerja Dashboard"
-                  value={activeArea}
-                  onChange={(e) => setSelectedArea(e.target.value)}
-                  className="max-w-[230px] bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none cursor-pointer"
-                >
-                  {availableAreas.map((area) => (
-                    <option
-                      key={area}
-                      value={area}
-                      className="bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                    >
-                      {area}
-                    </option>
-                  ))}
-                </select>
-                {isAreaFiltered && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedArea('Semua Area')}
-                    title="Reset filter area"
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border-default)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                  >
-                    <RotateCcw className="h-2.5 w-2.5" />
-                    Reset
-                  </button>
-                )}
+          {/* Tile status hari ini — kertas, berdekorasi roda gigi */}
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] col-span-2 lg:col-span-4">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 144 144"
+              className="k3-spin-slow absolute -bottom-10 -right-10 h-36 w-36"
+            >
+              {Array.from({ length: 12 }).map((_, i) => (
+                <rect
+                  key={i}
+                  x="68.5"
+                  y="4"
+                  width="7"
+                  height="11"
+                  rx="2"
+                  transform={`rotate(${i * 30} 72 72)`}
+                  fill="var(--bg-subtle)"
+                />
+              ))}
+              <circle
+                cx="72"
+                cy="72"
+                r="57"
+                fill="none"
+                stroke="var(--bg-subtle)"
+                strokeWidth="5"
+              />
+            </svg>
+            <div className="relative">
+              <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
+                Hari Ini
               </div>
-
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                <Button size="md" onClick={() => onNavigate('harian')} className="w-full sm:w-auto">
-                  <ListChecks className="h-4 w-4" />
-                  <span>Inspeksi Harian</span>
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={() => onNavigate('tbm')}
-                  className="w-full sm:w-auto"
-                >
-                  <Megaphone className="h-4 w-4" />
-                  <span>TBM ({scopedTbm.length})</span>
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  onClick={() => onNavigate('temuan')}
-                  className="w-full sm:w-auto"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Catat Temuan</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="md"
-                  onClick={() => onNavigate('izin')}
-                  className="w-full sm:w-auto"
-                >
-                  <FileKey2 className="h-4 w-4" />
-                  <span>Izin Kerja</span>
-                </Button>
+              <div
+                className={cn(
+                  'mt-1.5 font-display text-[22px] font-bold leading-tight',
+                  dailyDoneToday
+                    ? 'text-[var(--status-ok)]'
+                    : 'text-[var(--status-warn)]'
+                )}
+              >
+                {dailyDoneToday ? 'Sudah Inspeksi' : 'Belum Inspeksi'}
+              </div>
+              <div className="mt-1 text-xs text-[var(--text-secondary)]">
+                Streak Inspeksi: <strong>{streak} hari</strong>
               </div>
             </div>
           </div>
 
+          {/* Tile aksi cepat 2x2 */}
+          <button
+            type="button"
+            onClick={() => onNavigate('harian')}
+            className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)] active:scale-[0.98] col-span-1 lg:col-span-3"
+          >
+            <span className="k3-diamond flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+              <ListChecks className="h-4 w-4" />
+            </span>
+            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+              Inspeksi Harian
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('tbm')}
+            className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)] active:scale-[0.98] col-span-1 lg:col-span-3"
+          >
+            <span className="k3-diamond flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+              <Megaphone className="h-4 w-4" />
+            </span>
+            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+              TBM ({scopedTbm.length})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('temuan')}
+            className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[image:var(--hero-grad)] p-4 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)] active:scale-[0.98] col-span-1 lg:col-span-3"
+          >
+            <span className="k3-diamond flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-[#FFF7ED]">
+              <Plus className="h-4 w-4" />
+            </span>
+            <span className="text-[13px] font-semibold text-[#FFF7ED]">
+              Catat Temuan
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('izin')}
+            className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-elevated)] active:scale-[0.98] col-span-1 lg:col-span-3"
+          >
+            <span className="k3-diamond flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+              <FileKey2 className="h-4 w-4" />
+            </span>
+            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+              Izin Kerja
+            </span>
+          </button>
+
+          {/* Tile filter area — bilah ramping */}
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-3 shadow-[var(--shadow-card)] col-span-2 lg:col-span-12">
+            <Filter className="h-4 w-4 shrink-0 text-[var(--accent-ink)]" />
+            <span className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
+              Area:
+            </span>
+            <select
+              aria-label="Filter Area Kerja Dashboard"
+              value={activeArea}
+              onChange={(e) => setSelectedArea(e.target.value)}
+              className="min-w-0 flex-1 cursor-pointer bg-transparent text-sm font-semibold text-[var(--text-primary)] outline-none"
+            >
+              {availableAreas.map((area) => (
+                <option key={area} value={area}>
+                  {area}
+                </option>
+              ))}
+            </select>
+            {isAreaFiltered && (
+              <button
+                type="button"
+                onClick={() => setSelectedArea('Semua Area')}
+                title="Reset filter area"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[var(--border-default)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <RotateCcw className="h-2.5 w-2.5" />
+                Reset
+              </button>
+            )}
+          </div>
+
+          {/* Perlu perhatian — tanpa kotak, langsung di kanvas */}
           {alerts.length > 0 && (
-            <div className="relative z-10 mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border-default)] pt-4">
+            <div className="flex flex-wrap items-center gap-2 px-1 col-span-2 lg:col-span-12">
               <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] mr-1">
                 Perlu Perhatian:
               </span>
@@ -804,31 +941,150 @@ export function DashboardView({
         </section>
       </BlurFade>
 
+      {/* Ticker aktivitas terakhir — berjalan terus, berhenti saat hover */}
+      {activityFeed.length > 0 && (
+        <BlurFade delay={0.01} direction="up">
+          <div className="k3-marquee flex items-center gap-3 overflow-hidden rounded-full border border-[var(--border-default)] bg-[image:var(--surface-grad)] py-1.5 pl-3.5 pr-2 shadow-[var(--shadow-card)]">
+            <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              </span>
+              Terkini
+            </span>
+            <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_5%,black_95%,transparent)]">
+              <div className="k3-marquee-track flex w-max items-center gap-7 whitespace-nowrap">
+                {[...activityFeed.slice(0, 8), ...activityFeed.slice(0, 8)].map(
+                  (ev, i) => (
+                    <button
+                      key={`${ev.id}-${i}`}
+                      type="button"
+                      onClick={() => onNavigate(ev.target)}
+                      className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                    >
+                      <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', ev.tone)} />
+                      {ev.title}
+                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                        {formatDateId(ev.date)}
+                      </span>
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          </div>
+        </BlurFade>
+      )}
+
+      {/* Fokus Hari Ini — misi harian yang bisa diketuk */}
+      <BlurFade delay={0.02} direction="up">
+        <Panel>
+          <PanelHeader
+            title="Fokus Hari Ini"
+            subtitle="Empat hal yang menentukan skor kesiapan hari ini — ketuk untuk membuka modulnya"
+          />
+          <div className="k3-stagger grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            {[
+              {
+                label: 'Inspeksi Harian',
+                status: dailyDoneToday ? 'Sudah dilakukan' : 'Belum dilakukan',
+                tone: dailyDoneToday ? 'ok' : 'warn',
+                Icon: ListChecks,
+                target: 'harian',
+              },
+              {
+                label: 'Toolbox Meeting',
+                status: tbmToday > 0 ? `${tbmToday} sesi hari ini` : 'Belum ada sesi',
+                tone: tbmToday > 0 ? 'ok' : 'warn',
+                Icon: Megaphone,
+                target: 'tbm',
+              },
+              {
+                label: 'Temuan Lewat Tenggat',
+                status:
+                  overdueFindings.length > 0
+                    ? `${overdueFindings.length} perlu ditutup`
+                    : 'Tidak ada',
+                tone: overdueFindings.length > 0 ? 'danger' : 'ok',
+                Icon: AlertTriangle,
+                target: 'temuan',
+              },
+              {
+                label: 'APAR Kedaluwarsa',
+                status:
+                  aparExpired > 0
+                    ? `${aparExpired} unit lewat isi ulang`
+                    : 'Semua unit layak',
+                tone: aparExpired > 0 ? 'danger' : 'ok',
+                Icon: Flame,
+                target: 'apar',
+              },
+            ].map((item) => {
+              const Icon = item.Icon;
+              const chipCls =
+                item.tone === 'danger'
+                  ? 'border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] text-[var(--status-danger)]'
+                  : item.tone === 'ok'
+                    ? 'border-[var(--status-ok)]/30 bg-[var(--status-ok-bg)] text-[var(--status-ok)]'
+                    : 'border-[var(--status-warn)]/30 bg-[var(--status-warn-bg)] text-[var(--status-warn)]';
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => onNavigate(item.target as ModuleSlug)}
+                  className="group flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-elevated)] active:scale-[0.98]"
+                >
+                  <span
+                    className={cn(
+                      'k3-diamond flex h-9 w-9 shrink-0 rotate-45 items-center justify-center rounded-lg border',
+                      chipCls
+                    )}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {item.label}
+                    </span>
+                    <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                      {item.status}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Panel>
+      </BlurFade>
+
       {/* Primary KPI Grid with Interactive SpotlightCards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <BlurFade delay={0.04} direction="up">
-          <SpotlightCard
+          <SpotlightCard title="Buka modul Inspeksi Rutin" onClick={() => onNavigate('inspeksi')}
             theme={theme}
-            spotlightColor="#10b981"
-            intensity={0.14}
-            borderGlow={0.55}
+            spotlightColor="#2fbf71"
+            intensity={0.45}
+            borderGlow={0}
             style={spotlightStyle}
-            className="!rounded-xl !p-5 h-full flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+            className="!rounded-2xl !p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)] cursor-pointer"
           >
             <div>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                   Inspeksi Bulan Ini
                 </span>
-                <ClipboardCheck className="h-4 w-4 text-[var(--text-muted)]" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg rotate-45 k3-diamond border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+                  <ClipboardCheck className="h-[18px] w-[18px]" />
+                </span>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <div className="font-display text-3xl font-bold text-[var(--text-primary)]">
+                <div className="font-display text-4xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
                   <AnimatedNumber value={inspThisMonth} />
                 </div>
                 <span className="text-xs text-[var(--text-muted)]">
                   total {scopedInspections.length} riwayat
                 </span>
+                <DeltaChip delta={inspThisMonth - inspLastMonth} />
               </div>
             </div>
             <MiniSparkBars values={inspSparkline} color="var(--text-muted)" />
@@ -836,28 +1092,31 @@ export function DashboardView({
         </BlurFade>
 
         <BlurFade delay={0.07} direction="up">
-          <SpotlightCard
+          <SpotlightCard title="Buka modul Temuan" onClick={() => onNavigate('temuan')}
             theme={theme}
-            spotlightColor="#10b981"
-            intensity={0.16}
-            borderGlow={0.6}
+            spotlightColor="#2fbf71"
+            intensity={0.45}
+            borderGlow={0}
             style={spotlightStyle}
-            className="!rounded-xl !p-5 h-full flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+            className="!rounded-2xl !p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)] cursor-pointer"
           >
             <div>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                   Temuan Terbuka
                 </span>
-                <AlertTriangle className="h-4 w-4 text-[var(--status-warn)]" />
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg rotate-45 k3-diamond border border-[var(--status-warn)]/30 bg-[var(--status-warn)]/10 text-[var(--status-warn)]">
+                  <AlertTriangle className="h-[18px] w-[18px]" />
+                </span>
               </div>
               <div className="mt-3 flex items-baseline gap-2">
-                <div className="font-display text-3xl font-bold text-[var(--accent)]">
+                <div className="font-display text-4xl font-bold tracking-[-0.02em] text-[var(--accent)]">
                   <AnimatedNumber value={openFindings.length} />
                 </div>
                 <span className="text-xs text-[var(--text-muted)]">
                   {closeRate}% close rate
                 </span>
+                <DeltaChip delta={findingsThisMonth - findingsLastMonth} neutral />
               </div>
             </div>
             <MiniSparkBars values={findingsSparkline} color="var(--accent)" />
@@ -865,11 +1124,11 @@ export function DashboardView({
         </BlurFade>
 
         <BlurFade delay={0.1} direction="up">
-          <SpotlightCard
+          <SpotlightCard title="Buka modul Temuan" onClick={() => onNavigate('temuan')}
             theme={theme}
-            spotlightColor={overdueFindings.length > 0 ? '#ef4444' : '#10b981'}
-            intensity={0.16}
-            borderGlow={0.65}
+            spotlightColor={overdueFindings.length > 0 ? '#ef4444' : '#2fbf71'}
+            intensity={0.45}
+            borderGlow={0}
             style={{
               '--spotlight-card-surface':
                 overdueFindings.length > 0
@@ -881,25 +1140,34 @@ export function DashboardView({
                   : 'var(--border-default)',
               '--spotlight-card-shadow': 'none',
             } as React.CSSProperties}
-            className="!rounded-xl !p-5 h-full flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+            className="!rounded-2xl !p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)] cursor-pointer"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 Lewat Tenggat (Overdue)
               </span>
-              <ShieldAlert
+              <span
                 className={cn(
-                  'h-4 w-4',
+                  'flex h-9 w-9 items-center justify-center rounded-lg rotate-45 k3-diamond border',
                   overdueFindings.length > 0
-                    ? 'text-[var(--status-danger)] animate-pulse'
-                    : 'text-[var(--text-muted)]'
+                    ? 'border-[var(--status-danger)]/30 bg-[var(--status-danger)]/10'
+                    : 'border-[var(--border-default)] bg-[var(--bg-elevated)]'
                 )}
-              />
+              >
+                <ShieldAlert
+                  className={cn(
+                    'h-[18px] w-[18px]',
+                    overdueFindings.length > 0
+                      ? 'text-[var(--status-danger)] animate-pulse'
+                      : 'text-[var(--text-muted)]'
+                  )}
+                />
+              </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <div
                 className={cn(
-                  'font-display text-3xl font-bold',
+                  'font-display text-4xl font-bold tracking-[-0.02em]',
                   overdueFindings.length > 0
                     ? 'text-[var(--status-danger)]'
                     : 'text-[var(--text-primary)]'
@@ -927,22 +1195,24 @@ export function DashboardView({
         </BlurFade>
 
         <BlurFade delay={0.13} direction="up">
-          <SpotlightCard
+          <SpotlightCard title="Buka modul Kecelakaan & Statistik" onClick={() => onNavigate('kecelakaan')}
             theme={theme}
-            spotlightColor="#38bdf8"
-            intensity={0.14}
-            borderGlow={0.55}
+            spotlightColor="#4cc984"
+            intensity={0.45}
+            borderGlow={0}
             style={spotlightStyle}
-            className="!rounded-xl !p-5 h-full flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
+            className="!rounded-2xl !p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)] cursor-pointer"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 Frequency Rate {currentYear}
               </span>
-              <Activity className="h-4 w-4 text-[var(--accent)]" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg rotate-45 k3-diamond border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <Activity className="h-[18px] w-[18px]" />
+                </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
-              <div className="font-display text-3xl font-bold text-[var(--text-primary)]">
+              <div className="font-display text-4xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
                 <AnimatedNumber value={yearStats.fr} decimals={2} />
               </div>
               <span className="text-xs text-[var(--text-muted)]">
@@ -959,10 +1229,11 @@ export function DashboardView({
 
       {/* 6 Secondary Safety Pulse Indicators */}
       <BlurFade delay={0.14} direction="up">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="k3-stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[
             {
               label: `Insiden ${currentYear}`,
+              target: 'kecelakaan',
               val: String(yearStats.incCount),
               sub: `${yearStats.nearMissCount} near miss`,
               Icon: AlertOctagon,
@@ -970,6 +1241,7 @@ export function DashboardView({
             },
             {
               label: 'Close Rate',
+              target: 'temuan',
               val: `${closeRate}%`,
               sub: `${scopedFindings.length - openFindings.length}/${scopedFindings.length} temuan`,
               Icon: CheckCircle2,
@@ -977,6 +1249,7 @@ export function DashboardView({
             },
             {
               label: 'Kritikal Aktif',
+              target: 'temuan',
               val: String(criticalActive),
               sub: 'Ekstrim + Tinggi',
               Icon: ShieldAlert,
@@ -984,6 +1257,7 @@ export function DashboardView({
             },
             {
               label: 'Man Power',
+              target: 'kecelakaan',
               val: latestManpower ? String(latestManpower.total) : '–',
               sub: latestManpower ? formatDateId(latestManpower.date) : 'Belum tercatat',
               Icon: Users,
@@ -991,6 +1265,7 @@ export function DashboardView({
             },
             {
               label: 'Hari Tanpa Insiden',
+              target: 'kecelakaan',
               val: safeWorkdays === null ? 'Zero' : String(safeWorkdays),
               sub: safeWorkdays === null ? 'Belum ada insiden' : 'hari berturut-turut',
               Icon: ShieldCheck,
@@ -998,6 +1273,7 @@ export function DashboardView({
             },
             {
               label: 'Izin Kerja Aktif',
+              target: 'izin',
               val: String(scopedPermits.filter((p) => p.status === 'Aktif').length),
               sub: `${scopedApar.length} APAR · ${scopedTbm.length} TBM`,
               Icon: Flame,
@@ -1008,8 +1284,11 @@ export function DashboardView({
             return (
               <div
                 key={item.label}
+                role="button"
+                tabIndex={0}
+                onClick={() => onNavigate(item.target as ModuleSlug)}
                 className={cn(
-                  'rounded-xl border border-[var(--border-default)] border-l-[3px] bg-[var(--bg-surface)] px-3.5 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]',
+                  'cursor-pointer rounded-2xl border border-[var(--border-default)] border-l-[3px] bg-[var(--bg-surface)] px-3.5 py-3.5 shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-elevated)]',
                   item.accent
                 )}
               >
@@ -1019,7 +1298,7 @@ export function DashboardView({
                   </span>
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                 </div>
-                <div className="mt-1 font-display text-xl font-bold text-[var(--text-primary)] tabular-nums">
+                <div className="mt-1 font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">
                   {item.val}
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)] truncate">
@@ -1029,6 +1308,162 @@ export function DashboardView({
             );
           })}
         </div>
+      </BlurFade>
+
+<BlurFade delay={0.16} direction="up">
+        <Panel>
+          <PanelHeader
+            title="Skor Kesiapan K3 Hari Ini"
+            subtitle="Kalkulasi otomatis dari kepatuhan, APAR & temuan"
+          />
+          <div className="flex flex-col items-center py-2 lg:flex-row lg:gap-10">
+            <div className="relative h-44 w-44 shrink-0">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 144 144"
+                className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2"
+              >
+                {gearTeeth.map((frac, i) => (
+                  <g key={i}>
+                    <rect
+                      x="68.5"
+                      y="4"
+                      width="7"
+                      height="11"
+                      rx="2"
+                      transform={`rotate(${i * 30} 72 72)`}
+                      fill="var(--bg-subtle)"
+                    />
+                    {frac > 0 && (
+                      <rect
+                        x="68.5"
+                        y="4"
+                        width="7"
+                        height="11"
+                        rx="2"
+                        transform={`rotate(${i * 30} 72 72)`}
+                        fill={scoreGrad[1]}
+                        fillOpacity={frac}
+                      />
+                    )}
+                  </g>
+                ))}
+                <defs>
+                  <linearGradient id="gradScoreGear" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={scoreGrad[0]} />
+                    <stop offset="100%" stopColor={scoreGrad[1]} />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="72"
+                  cy="72"
+                  r="57"
+                  fill="none"
+                  stroke="var(--bg-subtle)"
+                  strokeWidth="5"
+                />
+                <g transform="rotate(-90 72 72)">
+                  <motion.circle
+                    cx="72"
+                    cy="72"
+                    r="57"
+                    fill="none"
+                    stroke="url(#gradScoreGear)"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={gearCircumference}
+                    initial={{ strokeDashoffset: gearCircumference }}
+                    animate={{
+                      strokeDashoffset:
+                        gearCircumference * (1 - scoreData.score / 100),
+                    }}
+                    transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
+                  />
+                </g>
+              </svg>
+              <svg viewBox="0 0 120 120" className="relative h-full w-full -rotate-90">
+                <defs>
+                  <linearGradient id="gradScore" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={scoreGrad[0]} />
+                    <stop offset="100%" stopColor={scoreGrad[1]} />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke="var(--bg-subtle)"
+                  strokeWidth="9"
+                />
+                <motion.circle
+                  cx="60"
+                  cy="60"
+                  r="52"
+                  fill="none"
+                  stroke="url(#gradScore)"
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  initial={{ strokeDashoffset: circumference }}
+                  animate={{ strokeDashoffset: dashOffset }}
+                  transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display text-5xl font-bold text-[var(--text-primary)] tabular-nums">
+                  <AnimatedNumber value={scoreData.score} />
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                  {scoreData.grade}
+                </span>
+              </div>
+            </div>
+
+            {scoreData.penalties.length > 0 ? (
+              <ul className="mt-4 w-full space-y-2 border-t border-[var(--border-default)] pt-4 lg:mt-0 lg:w-auto lg:min-w-[320px] lg:flex-1 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                {scoreData.penalties.map((p) => (
+                  <li key={p.label}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(penaltyTarget(p.label))}
+                      className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-[var(--bg-elevated)]"
+                    >
+                    <span className="text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                      {p.label}
+                      {p.count > 1 ? ` (${p.count})` : ''}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="font-mono font-semibold text-[var(--status-danger)] tabular-nums">
+                        −{p.count * p.weight}
+                      </span>
+                      <ArrowUpRight className="h-3 w-3 shrink-0 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100" />
+                    </span>
+                    </button>
+                  </li>
+                ))}
+                                    <li className="mt-3 flex w-full items-center justify-between gap-2 border-t border-[var(--border-default)] pt-3 text-xs">
+                  <span className="text-[var(--text-muted)]">
+                  Potensi pulih jika semua ditindak
+                  </span>
+                  <span className="font-mono font-semibold text-[var(--status-ok)] tabular-nums">
+                  +
+                  {scoreData.penalties.reduce(
+                  (a, p) => a + p.count * p.weight,
+                  0
+                  )}{' '}
+                  pts
+                  </span>
+                  </li>
+              </ul>
+
+            ) : (
+              <p className="mt-3 text-center text-xs text-[var(--status-ok)]">
+                Semua indikator patuh tanpa pengurang hari ini.
+              </p>
+            )}
+          </div>
+        </Panel>
       </BlurFade>
 
       {/* Main Bento Cockpit */}
@@ -1091,31 +1526,53 @@ export function DashboardView({
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18 }}
                   >
-                    <div className="mb-3 flex flex-wrap items-center gap-4 text-[11px] text-[var(--text-secondary)]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-sm bg-[#10b981]" />
-                        Inspeksi ({scopedInspections.length + scopedDaily.length})
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-sm bg-[#f59e0b]" />
-                        Temuan Bahaya ({scopedFindings.length})
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="h-2.5 w-2.5 rounded-sm bg-[#38bdf8]" />
-                        Toolbox Meeting ({scopedTbm.length})
-                      </span>
+                    <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+                      {[
+                        {
+                          key: 'inspeksi',
+                          label: `Inspeksi (${scopedInspections.length + scopedDaily.length})`,
+                          color: '#2fbf71',
+                        },
+                        {
+                          key: 'temuan',
+                          label: `Temuan Bahaya (${scopedFindings.length})`,
+                          color: '#f59e0b',
+                        },
+                        {
+                          key: 'tbm',
+                          label: `Toolbox Meeting (${scopedTbm.length})`,
+                          color: '#2dd4bf',
+                        },
+                      ].map((sItem) => (
+                        <button
+                          key={sItem.key}
+                          type="button"
+                          aria-pressed={!hiddenSeries.includes(sItem.key)}
+                          onClick={() => toggleSeries(sItem.key)}
+                          className={cn(
+                            'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-default)] px-2.5 py-1 transition-[opacity,border-color] duration-150 hover:border-[var(--border-strong)]',
+                            hiddenSeries.includes(sItem.key) && 'opacity-40'
+                          )}
+                        >
+                          <span
+                            className="h-2.5 w-2.5 rounded-sm"
+                            style={{ backgroundColor: sItem.color }}
+                          />
+                          {sItem.label}
+                        </button>
+                      ))}
                     </div>
                     <div className="h-[215px] sm:h-[250px] w-full min-w-0">
                       {mounted ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart
                             data={opsChartData}
-                            margin={{ top: 10, right: 8, left: -24, bottom: 0 }}
+                            margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                           >
                             <defs>
                               <linearGradient id="gradInsp" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                                <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                                <stop offset="5%" stopColor="#2fbf71" stopOpacity={0.35} />
+                                <stop offset="95%" stopColor="#2fbf71" stopOpacity={0.02} />
                               </linearGradient>
                               <linearGradient id="gradFind" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.32} />
@@ -1143,43 +1600,53 @@ export function DashboardView({
                               contentStyle={{
                                 backgroundColor: 'var(--bg-elevated)',
                                 borderColor: 'var(--border-strong)',
-                                borderRadius: '10px',
+                                borderRadius: '12px',
+                                boxShadow: 'var(--shadow-elevated)',
                                 fontSize: '12px',
                                 color: 'var(--text-primary)',
                               }}
                             />
                             <Area
-                              type="monotone"
+                              type="linear"
                               dataKey="inspeksi"
                               name="Inspeksi (Harian + Rutin)"
-                              stroke="#10b981"
+                              hide={hiddenSeries.includes('inspeksi')}
+                              stroke="#2fbf71"
                               strokeWidth={2.2}
                               fill="url(#gradInsp)"
-                              animationDuration={650}
+                              dot={{ r: 2.5, fill: '#2fbf71', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                              activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                              animationDuration={900} animationBegin={90}
                             />
                             <Area
-                              type="monotone"
+                              type="linear"
                               dataKey="temuan"
                               name="Temuan Bahaya"
+                              hide={hiddenSeries.includes('temuan')}
                               stroke="#f59e0b"
                               strokeWidth={2}
                               fill="url(#gradFind)"
-                              animationDuration={750}
+                              dot={{ r: 2.5, fill: '#f59e0b', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                              activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                              animationDuration={900}
                             />
                             <Area
-                              type="monotone"
+                              type="linear"
                               dataKey="tbm"
                               name="Toolbox Meeting"
-                              stroke="#38bdf8"
+                              hide={hiddenSeries.includes('tbm')}
+                              stroke="#2dd4bf"
                               strokeWidth={1.8}
-                              fill="#38bdf8"
+                              fill="#2dd4bf"
                               fillOpacity={0.08}
-                              animationDuration={850}
+                              dot={{ r: 2, fill: '#2dd4bf', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                              activeDot={{ r: 3.5, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                              animationDuration={900} animationBegin={180}
                             />
                           </AreaChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="h-full w-full rounded-xl bg-[var(--bg-elevated)] animate-pulse" />
+                        <div className="k3-shimmer h-full w-full rounded-xl bg-[var(--bg-elevated)]" />
                       )}
                     </div>
                   </motion.div>
@@ -1213,8 +1680,9 @@ export function DashboardView({
                         {mounted ? (
                           <ResponsiveContainer width="100%" height="100%">
                             <ComposedChart
+                              barCategoryGap="28%"
                               data={monthlyChartData}
-                              margin={{ top: 10, right: 8, left: -24, bottom: 0 }}
+                              margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                             >
                               <CartesianGrid
                                 strokeDasharray="3 3"
@@ -1222,12 +1690,15 @@ export function DashboardView({
                                 vertical={false}
                               />
                               <XAxis
+                                interval="preserveStartEnd"
+                                tickMargin={6}
                                 dataKey="month"
                                 tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                                 axisLine={{ stroke: 'var(--border-default)' }}
                                 tickLine={false}
                               />
                               <YAxis
+                                width={36}
                                 allowDecimals={false}
                                 tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
                                 axisLine={false}
@@ -1237,41 +1708,55 @@ export function DashboardView({
                                 contentStyle={{
                                   backgroundColor: 'var(--bg-elevated)',
                                   borderColor: 'var(--border-strong)',
-                                  borderRadius: '10px',
+                                  borderRadius: '12px',
+                                  boxShadow: 'var(--shadow-elevated)',
                                   fontSize: '12px',
                                   color: 'var(--text-primary)',
                                 }}
                               />
+                              <defs>
+                                <linearGradient id="gradInsidenDash" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#f87171" />
+                                  <stop offset="100%" stopColor="#dc2626" />
+                                </linearGradient>
+                                <linearGradient id="gradNearMissDash" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stopColor="#5eead4" />
+                                  <stop offset="100%" stopColor="#14b8a6" />
+                                </linearGradient>
+                              </defs>
                               <Bar
                                 dataKey="insiden"
                                 name="Kecelakaan Kerja"
-                                fill="#ef4444"
+                                fill="url(#gradInsidenDash)"
+                                background={{ fill: 'var(--bg-subtle)', radius: 4 }}
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={20}
-                                animationDuration={700}
+                                animationDuration={900} animationBegin={90}
                               />
                               <Bar
                                 dataKey="nearMiss"
                                 name="Near Miss"
-                                fill="#38bdf8"
+                                fill="url(#gradNearMissDash)"
+                                background={{ fill: 'var(--bg-subtle)', radius: 4 }}
                                 radius={[4, 4, 0, 0]}
                                 maxBarSize={20}
-                                animationDuration={700}
+                                animationDuration={900}
                               />
                               <Line
-                                type="monotone"
+                                type="linear"
                                 dataKey="total"
                                 name="Total Laporan"
                                 stroke="var(--accent)"
                                 strokeWidth={2}
                                 strokeDasharray="4 4"
-                                dot={{ r: 3, fill: 'var(--accent)' }}
+                                dot={{ r: 3, fill: 'var(--accent)', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
+                                activeDot={{ r: 4.5, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
                                 animationDuration={900}
                               />
                             </ComposedChart>
                           </ResponsiveContainer>
                         ) : (
-                          <div className="h-full w-full rounded-xl bg-[var(--bg-elevated)] animate-pulse" />
+                          <div className="k3-shimmer h-full w-full rounded-xl bg-[var(--bg-elevated)]" />
                         )}
                       </div>
                     )}
@@ -1297,27 +1782,27 @@ export function DashboardView({
                         {[
                           {
                             tier: 1,
-                            points: '160,8 206,56 114,56',
-                            textY: 42,
+                            points: '160,8 195,56 125,56',
+                            textY: 37,
                             color: '#ef4444',
                           },
                           {
                             tier: 2,
-                            points: '108,62 212,62 244,110 76,110',
+                            points: '120,62 200,62 235,110 85,110',
                             textY: 91,
                             color: '#f97316',
                           },
                           {
                             tier: 3,
-                            points: '70,116 250,116 280,164 40,164',
+                            points: '81,116 239,116 274,164 46,164',
                             textY: 145,
                             color: '#eab308',
                           },
                           {
                             tier: 4,
-                            points: '34,170 286,170 314,218 6,218',
-                            textY: 200,
-                            color: '#10b981',
+                            points: '41,170 279,170 314,218 6,218',
+                            textY: 199,
+                            color: '#2fbf71',
                           },
                         ].map((shape) => {
                           const data = pyramidTiers[shape.tier - 1];
@@ -1328,10 +1813,11 @@ export function DashboardView({
                               onMouseEnter={() => setHoveredTier(shape.tier)}
                               onMouseLeave={() => setHoveredTier(null)}
                               onClick={() => onNavigate(data.target)}
-                              className="cursor-pointer transition-opacity"
+                              className="k3-tier-in cursor-pointer transition-opacity"
                               style={{
                                 opacity:
                                   hoveredTier === null || isHovered ? 1 : 0.45,
+                                animationDelay: `${(shape.tier - 1) * 90}ms`,
                               }}
                             >
                               <polygon
@@ -1370,7 +1856,7 @@ export function DashboardView({
                             onMouseLeave={() => setHoveredTier(null)}
                             onClick={() => onNavigate(t.target)}
                             className={cn(
-                              'w-full rounded-xl border p-2.5 text-left transition-all cursor-pointer',
+                              'w-full rounded-xl border p-2.5 text-left transition-colors cursor-pointer',
                               active
                                 ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)]'
                                 : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/60 hover:bg-[var(--bg-elevated)]/60'
@@ -1455,18 +1941,21 @@ export function DashboardView({
                 }
               />
 
-              <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="k3-stagger mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {riskDist.map((item, idx) => {
                   const barColors: Record<string, string> = {
-                    Ekstrim: 'bg-[var(--status-danger)]',
-                    Tinggi: 'bg-[var(--status-high)]',
-                    Sedang: 'bg-[var(--status-warn)]',
-                    Rendah: 'bg-[var(--status-ok)]',
+                    Ekstrim: 'k3-grad-danger',
+                    Tinggi: 'k3-grad-high',
+                    Sedang: 'k3-grad-warn',
+                    Rendah: 'k3-grad-ok',
                   };
                   return (
                     <div
                       key={item.cat}
-                      className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onNavigate('temuan')}
+                      className="cursor-pointer rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--border-strong)]"
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-[var(--text-secondary)]">
@@ -1476,13 +1965,13 @@ export function DashboardView({
                           {item.count}
                         </span>
                       </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${item.pct}%` }}
                           transition={{
                             delay: 0.1 + idx * 0.05,
-                            duration: 0.55,
+                            duration: 0.9,
                             ease: [0.23, 1, 0.32, 1],
                           }}
                           className={cn('h-full rounded-full', barColors[item.cat])}
@@ -1600,7 +2089,7 @@ export function DashboardView({
                   description="Semua aktivitas yang Anda simpan akan tampil kronologis di sini."
                 />
               ) : (
-                <div className="space-y-1.5">
+                <div className="k3-stagger space-y-1.5">
                   {activityFeed.map((ev) => (
                     <button
                       key={ev.id}
@@ -1630,72 +2119,7 @@ export function DashboardView({
 
         {/* Right Sticky Rail */}
         <div className="space-y-6 lg:col-span-4 lg:sticky lg:top-20">
-          <BlurFade delay={0.16} direction="up">
-            <Panel>
-              <PanelHeader
-                title="Skor Kesiapan K3 Hari Ini"
-                subtitle="Kalkulasi otomatis dari kepatuhan, APAR & temuan"
-              />
-              <div className="flex flex-col items-center py-2">
-                <div className="relative h-36 w-36">
-                  <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r="52"
-                      fill="none"
-                      stroke="var(--bg-subtle)"
-                      strokeWidth="9"
-                    />
-                    <motion.circle
-                      cx="60"
-                      cy="60"
-                      r="52"
-                      fill="none"
-                      stroke={scoreColor}
-                      strokeWidth="9"
-                      strokeLinecap="round"
-                      strokeDasharray={circumference}
-                      initial={{ strokeDashoffset: circumference }}
-                      animate={{ strokeDashoffset: dashOffset }}
-                      transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-display text-4xl font-bold text-[var(--text-primary)] tabular-nums">
-                      <AnimatedNumber value={scoreData.score} />
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                      {scoreData.grade}
-                    </span>
-                  </div>
-                </div>
-
-                {scoreData.penalties.length > 0 ? (
-                  <ul className="mt-4 w-full space-y-2 border-t border-[var(--border-default)] pt-4">
-                    {scoreData.penalties.map((p) => (
-                      <li
-                        key={p.label}
-                        className="flex items-center justify-between gap-2 text-xs"
-                      >
-                        <span className="text-[var(--text-secondary)]">
-                          {p.label}
-                          {p.count > 1 ? ` (${p.count})` : ''}
-                        </span>
-                        <span className="font-mono font-semibold text-[var(--status-danger)] tabular-nums">
-                          −{p.count * p.weight}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-center text-xs text-[var(--status-ok)]">
-                    Semua indikator patuh tanpa pengurang hari ini.
-                  </p>
-                )}
-              </div>
-            </Panel>
-          </BlurFade>
+          
 
           <BlurFade delay={0.19} direction="up">
             <Panel>
@@ -1710,7 +2134,7 @@ export function DashboardView({
                 />
               ) : (
                 <div>
-                  <div className="h-[175px] w-full">
+                  <div className="relative h-[175px] w-full">
                     {mounted && (
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
@@ -1724,7 +2148,7 @@ export function DashboardView({
                             outerRadius={70}
                             paddingAngle={3}
                             stroke="none"
-                            animationDuration={750}
+                            animationDuration={900}
                           >
                             {findingDonutData.map((entry) => (
                               <Cell key={entry.name} fill={entry.color} />
@@ -1734,7 +2158,8 @@ export function DashboardView({
                             contentStyle={{
                               backgroundColor: 'var(--bg-elevated)',
                               borderColor: 'var(--border-strong)',
-                              borderRadius: '10px',
+                              borderRadius: '12px',
+                              boxShadow: 'var(--shadow-elevated)',
                               fontSize: '12px',
                               color: 'var(--text-primary)',
                             }}
@@ -1742,6 +2167,14 @@ export function DashboardView({
                         </PieChart>
                       </ResponsiveContainer>
                     )}
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="font-display text-[26px] font-bold leading-none text-[var(--text-primary)] tabular-nums">
+                        {db.findings.length}
+                      </span>
+                      <span className="mt-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--text-muted)]">
+                        Total Temuan
+                      </span>
+                    </div>
                   </div>
                   <div className="mt-2 space-y-2 border-t border-[var(--border-default)] pt-3">
                     {findingDonutData.map((item) => (
@@ -1791,8 +2224,9 @@ export function DashboardView({
                       whileTap={{ scale: 0.99 }}
                       transition={{ duration: 0.14 }}
                       onClick={() => onNavigate(item.target)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/50 p-3 text-left hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                      className="block w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/50 p-3 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                     >
+                      <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
                           {item.title}
@@ -1806,6 +2240,8 @@ export function DashboardView({
                         </div>
                       </div>
                       <DueCountdownBadge days={daysUntil(item.date)} />
+                      </div>
+                      <UrgencyBar days={daysUntil(item.date)} />
                     </motion.button>
                   ))}
                 </div>
@@ -1836,10 +2272,10 @@ export function DashboardView({
                 ].map((m) => (
                   <div
                     key={m.k}
-                    className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-2.5"
+                    className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3 shadow-[var(--shadow-card)]"
                   >
                     <div className="text-[10px] text-[var(--text-muted)]">{m.k}</div>
-                    <div className="mt-0.5 font-display text-base font-bold text-[var(--text-primary)] tabular-nums">
+                    <div className="mt-0.5 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
                       {m.v}
                     </div>
                   </div>

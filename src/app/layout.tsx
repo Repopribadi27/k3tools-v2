@@ -1,24 +1,24 @@
 import type { Metadata, Viewport } from 'next';
 import {
+  Bricolage_Grotesque,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
-  Space_Grotesk,
+  Manrope,
 } from 'next/font/google';
 import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
 import { HseProvider } from '@/lib/store/hse-store';
 import './globals.css';
 
-const spaceGrotesk = Space_Grotesk({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-space-grotesk',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-bricolage',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const manrope = Manrope({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-manrope',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -39,8 +39,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f5f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#090b0e' },
+    { media: '(prefers-color-scheme: light)', color: '#faf9f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#131110' },
   ],
 };
 
@@ -52,13 +52,13 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} dark`}
+      className={`${bricolage.variable} ${manrope.variable} ${jetbrainsMono.variable} dark`}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='light'?'light':'dark';var c=m==='light'?'#f4f5f3':'#090b0e';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='light'?'light':'dark';var c=m==='light'?'#faf9f6':'#131110';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
           }}
         />
       </head>

@@ -57,6 +57,8 @@ interface HseContextValue {
   enterLocalDemo: (name?: string) => void;
   signOut: () => Promise<void>;
   forceCloudSync: () => Promise<void>;
+  addCustomOption: (key: string, value: string) => void;
+  removeCustomOption: (key: string, value: string) => void;
   resetToSeed: () => void;
   wipeAllData: () => void;
   importDatabase: (incoming: Partial<HseDatabase>) => void;
@@ -119,6 +121,17 @@ const getDensitySnapshot = (): 'comfortable' | 'compact' => {
   }
 };
 
+function canonicalStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object')
+    return JSON.stringify(value) ?? '';
+  if (Array.isArray(value))
+    return `[${value.map(canonicalStringify).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([k, v]) => `${JSON.stringify(k)}:${canonicalStringify(v)}`);
+  return `{${entries.join(',')}}`;
+}
+
 export function HseProvider({ children }: { children: React.ReactNode }) {
   const supabaseEnabled = isSupabaseConfigured();
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -143,6 +156,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
   const dbRef = useRef<HseDatabase>(db);
   const userRef = useRef<UserProfile | null>(user);
   const schemaModeRef = useRef<SchemaMode>(schemaMode);
+  const dirtyRef = useRef(false);
+  const lastPushAtRef = useRef(0);
 
   useEffect(() => {
     dbRef.current = db;
@@ -154,7 +169,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle('light', mode === 'light');
     document.documentElement.classList.toggle('dark', mode === 'dark');
     document.documentElement.style.colorScheme = mode;
-    const color = mode === 'light' ? '#f4f5f3' : '#090b0e';
+    const color = mode === 'light' ? '#faf9f6' : '#131110';
     let meta = document.querySelector<HTMLMetaElement>(
       'meta[data-k3-theme-color]'
     );
@@ -228,6 +243,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       setSchemaMode(nextMode);
       setSyncState('sinkron');
       setLastSavedAt(new Date().toISOString());
+      dirtyRef.current = false;
+      lastPushAtRef.current = Date.now();
     } catch {
       setSyncState('gagal');
     }
@@ -368,6 +385,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
 
   const updateDb = useCallback(
     (updater: (prev: HseDatabase) => HseDatabase) => {
+      dirtyRef.current = true;
       setDb((prev) => {
         const next = updater(prev);
         const now = new Date().toISOString();
@@ -504,6 +522,85 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     toast.success('Sinkronisasi Supabase selesai');
   }, [pushNow]);
 
+  const pullRemote = useCallback(async () => {
+    const currentUser = userRef.current;
+    if (!currentUser?.cloud || dirtyRef.current) return;
+    if (Date.now() - lastPushAtRef.current < 5000) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    try {
+      const { db: remoteDb, mode } = await loadFromSupabase(sb, currentUser.id);
+      setSchemaMode(mode);
+      if (
+        remoteDb &&
+        canonicalStringify(remoteDb) !== canonicalStringify(dbRef.current)
+      ) {
+        setDb(remoteDb);
+        writeLocalDb(currentUser.email, remoteDb);
+        setSyncState('sinkron');
+        setLastSavedAt(new Date().toISOString());
+        toast.success('Auto sinkron: data diperbarui dari cloud');
+      }
+    } catch {
+      // Tarik data yang gagal tidak boleh mengganggu pekerjaan pengguna.
+    }
+  }, []);
+
+  // Auto sinkron: tarik perubahan dari perangkat lain setiap 20 detik,
+  // setiap kali tab kembali aktif/fokus, dan saat koneksi pulih.
+  useEffect(() => {
+    if (!user?.cloud) return;
+    const onWake = () => {
+      if (document.visibilityState === 'visible') void pullRemote();
+    };
+    const interval = setInterval(onWake, 20000);
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
+    window.addEventListener('online', onWake);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', onWake);
+      window.removeEventListener('online', onWake);
+    };
+  }, [user?.cloud, pullRemote]);
+
+  const addCustomOption = useCallback(
+    (key: string, value: string) => {
+      const v = value.trim();
+      if (!v) return;
+      updateDb((prev) => {
+        const cur = prev.customOptions?.[key] ?? [];
+        if (cur.includes(v)) return prev;
+        return {
+          ...prev,
+          customOptions: {
+            ...(prev.customOptions ?? {}),
+            [key]: [...cur, v],
+          },
+        };
+      });
+    },
+    [updateDb]
+  );
+
+  const removeCustomOption = useCallback(
+    (key: string, value: string) => {
+      updateDb((prev) => {
+        const cur = prev.customOptions?.[key] ?? [];
+        return {
+          ...prev,
+          customOptions: {
+            ...(prev.customOptions ?? {}),
+            [key]: cur.filter((x) => x !== value),
+          },
+        };
+      });
+    },
+    [updateDb]
+  );
+
   const resetToSeed = useCallback(() => {
     const seeded = createSeedDatabase();
     updateDb(() => seeded);
@@ -547,6 +644,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       enterLocalDemo,
       signOut,
       forceCloudSync,
+      addCustomOption,
+      removeCustomOption,
       resetToSeed,
       wipeAllData,
       importDatabase,
@@ -569,6 +668,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       enterLocalDemo,
       signOut,
       forceCloudSync,
+      addCustomOption,
+      removeCustomOption,
       resetToSeed,
       wipeAllData,
       importDatabase,

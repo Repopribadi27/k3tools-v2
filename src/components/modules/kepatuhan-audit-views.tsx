@@ -31,6 +31,7 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
+import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
 import type { ComplianceStatus, ProgramStatus } from '@/types/hse';
 
@@ -624,18 +625,14 @@ export function KepatuhanView() {
               <label htmlFor="cp-jenis" className={fieldLabelClass}>
                 Jenis Kewajiban
               </label>
-              <select
+              <ManagedSelect
                 id="cp-jenis"
                 value={jenis}
-                onChange={(e) => setJenis(e.target.value)}
+                onChange={(v) => setJenis(v)}
+                optionsKey="jenis-kewajiban"
+                defaults={Object.keys(COMPLIANCE_PRESETS)}
                 className={fieldInputClass}
-              >
-                {Object.keys(COMPLIANCE_PRESETS).map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
             <div>
               <label htmlFor="cp-due" className={fieldLabelClass}>
@@ -1134,7 +1131,7 @@ export function ProgramView() {
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
-            className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
+            className="k3-fill h-full rounded-full bg-[var(--accent)]"
             style={{ width: `${pct}%` }}
           />
         </div>

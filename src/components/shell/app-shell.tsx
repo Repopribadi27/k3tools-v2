@@ -31,6 +31,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { ClipboardCheck, FileBarChart2, Gauge, ShieldCheck } from 'lucide-react';
 import { computeK3Score, todayIso } from '@/lib/hse/calculations';
 import { NAV_GROUPS, NAV_MODULES } from '@/lib/hse/navigation';
 import { useHse } from '@/lib/store/hse-store';
@@ -62,6 +63,14 @@ const DOCK_ACTIONS: Array<{
   { label: 'Cari Cepat (⌘K)', icon: Search, action: 'palette' },
 ];
 
+const GROUP_ICONS: Record<string, typeof Gauge> = {
+  Utama: Gauge,
+  Operasional: ClipboardCheck,
+  'Sarana & Kepatuhan': ShieldCheck,
+  'Laporan & Sistem': FileBarChart2,
+};
+
+
 export function AppShell({
   activeModule,
   onSelectModule,
@@ -71,6 +80,7 @@ export function AppShell({
     user,
     db,
     syncState,
+    lastSavedAt,
     theme,
     density,
     toggleTheme,
@@ -80,6 +90,7 @@ export function AppShell({
   } = useHse();
 
   const [railCollapsed, setRailCollapsed] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moduleSwitcherOpen, setModuleSwitcherOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -164,6 +175,9 @@ export function AppShell({
 
   const activeNav = NAV_MODULES.find((m) => m.slug === activeModule);
   const openFindingsCount = db.findings.filter((f) => f.status !== 'Close').length;
+  const shellMonthPrefix = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+  const inspThisMonthCount = db.inspections.filter((i) => (i.date || '').startsWith(shellMonthPrefix)).length;
+  const incidentsThisYearCount = db.incidents.filter((i) => (i.date || '').startsWith(String(new Date().getFullYear()))).length;
   const today = todayIso();
   const overdueFindingsCount = db.findings.filter(
     (f) => f.status !== 'Close' && f.deadline && f.deadline < today
@@ -188,6 +202,15 @@ export function AppShell({
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+  // Grup berisi modul aktif selalu terbuka — sidebar tidak pernah tampil kosong.
+  useEffect(() => {
+    const activeGroup = NAV_MODULES.find((m) => m.slug === activeModule)?.group;
+    if (!activeGroup) return;
+    setCollapsedGroups((prev) =>
+      prev[activeGroup] ? { ...prev, [activeGroup]: false } : prev
+    );
+  }, [activeModule]);
 
   const syncBadge = () => {
     if (!user?.cloud) {
@@ -234,32 +257,39 @@ export function AppShell({
       <div className="flex h-full flex-col">
         <div
           className={cn(
-            'flex items-center gap-3 border-b border-[var(--border-default)] px-3 py-4',
-            isMobile && 'pt-[calc(1rem+env(safe-area-inset-top,0px))]',
-            compact && 'justify-center px-2'
+            'p-2.5 pb-1',
+            isMobile && 'pt-[calc(0.625rem+env(safe-area-inset-top,0px))]'
           )}
         >
-          <K3Logo className="h-9 w-9" />
-          {!compact && (
-            <div className="min-w-0 flex-1">
-              <div className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] truncate">
-                K3<span className="text-[var(--accent)]">Tools</span>
+          <div
+            className={cn(
+              'k3-hero relative overflow-hidden flex items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[image:var(--hero-grad)] px-3.5 py-3 text-[var(--hero-fg)] shadow-[var(--shadow-card)]',
+              compact && 'justify-center px-2'
+            )}
+          >
+            <span aria-hidden="true" className="k3-hazard-dash absolute inset-x-0 top-0 h-1" />
+            <K3Logo className="h-10 w-10 shrink-0" />
+            {!compact && (
+              <div className="min-w-0 flex-1">
+                <div className="font-display text-[17px] font-bold tracking-tight text-[var(--hero-fg)] truncate">
+                  K3<span className="text-[var(--accent)]">Tools</span>
+                </div>
+                <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[var(--hero-dim)] truncate">
+                  HSE Telemetry v2
+                </div>
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] truncate">
-                HSE Telemetry v2
-              </div>
-            </div>
-          )}
-          {isMobile && (
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Tutup menu"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-default)] text-[var(--text-secondary)]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+            )}
+            {isMobile && (
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Tutup menu"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--hero-dim)] text-[var(--hero-dim)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--hero-fg)] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         <nav
@@ -268,13 +298,52 @@ export function AppShell({
         >
           {NAV_GROUPS.map((group) => {
             const items = NAV_MODULES.filter((m) => m.group === group);
+            const GroupIcon = GROUP_ICONS[group];
             return (
               <div key={group}>
                 {!compact && (
-                  <div className="px-2.5 pb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                    {group}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedGroups((prev) => ({
+                        ...prev,
+                        [group]: !prev[group],
+                      }))
+                    }
+                    aria-expanded={!collapsedGroups[group]}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    <span
+                      className={cn(
+                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors',
+                        items.some((i) => i.slug === activeModule)
+                          ? 'k3-sheen border-[var(--accent-border)] bg-[var(--accent)] text-[var(--accent-fg)]'
+                          : 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--accent)]'
+                      )}
+                    >
+                      {GroupIcon ? <GroupIcon className="h-3.5 w-3.5" /> : null}
+                    </span>
+                    <span className="flex-1 text-left">{group}</span>
+                    <span className="rounded-full bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold normal-case tracking-normal text-[var(--text-muted)]">
+                      {items.length}
+                    </span>
+                    <ChevronDown
+                      className={cn(
+                        'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
+                        collapsedGroups[group] && '-rotate-90'
+                      )}
+                    />
+                  </button>
                 )}
+                <AnimatePresence initial={false}>
+                  {(compact || !collapsedGroups[group]) && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                      className="overflow-hidden"
+                    >
                 <div className="space-y-0.5">
                   {items.map((item) => {
                     const Icon = item.icon;
@@ -283,32 +352,37 @@ export function AppShell({
                       <button
                         key={item.slug}
                         type="button"
+                        aria-current={active ? 'page' : undefined}
                         onClick={() => {
                           onSelectModule(item.slug);
                           setMobileMenuOpen(false);
                         }}
                         title={compact ? item.label : undefined}
                         className={cn(
-                          'group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors cursor-pointer min-h-[38px]',
+                          'group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-[color,background-color,transform] duration-150 hover:translate-x-[2px] cursor-pointer min-h-[38px]',
                           compact && 'justify-center px-0',
                           active
-                            ? 'text-[var(--text-primary)]'
+                            ? 'text-[var(--text-primary)] font-semibold'
                             : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                         )}
                       >
                         {active && (
                           <motion.span
                             layoutId={isMobile ? 'k3-nav-mobile' : 'k3-nav-desktop'}
-                            transition={{ type: 'spring', duration: 0.34, bounce: 0.12 }}
-                            className="absolute inset-0 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)]"
+                            transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
+                            className="absolute inset-0 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)]"
                           />
                         )}
-                        <Icon
+                        <span
                           className={cn(
-                            'relative z-10 h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-105',
-                            active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                            'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors duration-150',
+                            active
+                              ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                              : 'text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'
                           )}
-                        />
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
                         {!compact && (
                           <>
                             <span className="relative z-10 flex-1 truncate text-left">
@@ -325,6 +399,9 @@ export function AppShell({
                     );
                   })}
                 </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
@@ -341,20 +418,40 @@ export function AppShell({
               type="button"
               onClick={() => void forceCloudSync()}
               className={cn(
-                'flex w-full items-center justify-between rounded-lg border px-2.5 py-2 font-mono text-[11px] transition-colors cursor-pointer active:scale-[0.98]',
+                'w-full rounded-xl border p-3 text-left transition-colors cursor-pointer active:scale-[0.98]',
                 syncInfo.cls
               )}
             >
-              <span className="inline-flex items-center gap-1.5">
-                <SyncIcon
-                  className={cn(
-                    'h-3.5 w-3.5',
-                    syncState === 'antre' && 'animate-spin'
-                  )}
-                />
-                <span>{syncInfo.label}</span>
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] text-current">
+                  <SyncIcon
+                    className={cn(
+                      'h-4 w-4',
+                      syncState === 'antre' && 'animate-spin'
+                    )}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[12.5px] font-bold leading-tight">
+                    {user?.cloud ? 'Auto Sync Supabase' : 'Penyimpanan Lokal'}
+                    {syncState === 'sinkron' && (
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--status-ok)] opacity-70" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] opacity-80">
+                    {syncInfo.label}
+                    {lastSavedAt
+                      ? ` • ${new Date(lastSavedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`
+                      : ''}
+                  </span>
+                </span>
+                <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider opacity-60">
+                  Ketuk
+                </span>
               </span>
-              <span className="text-[10px] opacity-80">Ketuk sinkron</span>
             </button>
           )}
           {!isMobile && (
@@ -378,13 +475,67 @@ export function AppShell({
             </button>
           )}
 
+          {!compact && (
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-3">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  Ringkasan Langsung
+                </span>
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-70" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div>
+                  <div
+                    className={cn(
+                      'font-display text-lg font-bold tabular-nums',
+                      openFindingsCount > 0
+                        ? 'text-[var(--status-danger)]'
+                        : 'text-[var(--text-primary)]'
+                    )}
+                  >
+                    {openFindingsCount}
+                  </div>
+                  <div className="mt-0.5 text-[9.5px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    Temuan
+                  </div>
+                </div>
+                <div>
+                  <div className="font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
+                    {inspThisMonthCount}
+                  </div>
+                  <div className="mt-0.5 text-[9.5px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    Inspeksi
+                  </div>
+                </div>
+                <div>
+                  <div
+                    className={cn(
+                      'font-display text-lg font-bold tabular-nums',
+                      incidentsThisYearCount > 0
+                        ? 'text-[var(--status-warn)]'
+                        : 'text-[var(--text-primary)]'
+                    )}
+                  >
+                    {incidentsThisYearCount}
+                  </div>
+                  <div className="mt-0.5 text-[9.5px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    Insiden
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div
             className={cn(
-              'flex items-center gap-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/60 p-2.5',
+              'flex items-center gap-2.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 p-2.5 shadow-[var(--shadow-card)]',
               compact && 'justify-center p-2'
             )}
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] font-display text-xs font-bold text-[var(--accent)] shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)] border border-transparent font-display text-xs font-bold text-[var(--accent-fg)] shadow-[var(--glow-accent)] shrink-0">
               {initials}
             </div>
             {!compact && (
@@ -417,10 +568,17 @@ export function AppShell({
   return (
     <div
       className={cn(
-        'min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex',
+        'min-h-dvh bg-[var(--bg-canvas)] text-[var(--text-primary)] flex',
         density === 'compact' && 'k3-density-compact'
       )}
     >
+      <a
+        href="#k3-main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-[var(--accent)] focus:px-3.5 focus:py-2 focus:text-[13px] focus:font-semibold focus:text-[var(--accent-fg)]"
+      >
+        Lewati ke konten utama
+      </a>
+
       {/* Desktop Sidebar */}
       <aside
         className={cn(
@@ -471,31 +629,31 @@ export function AppShell({
       <div className="no-print sticky top-0 z-30 px-2.5 sm:px-5 lg:px-7 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1 pointer-events-none">
         <header
           className={cn(
-            'pointer-events-auto relative mx-auto flex max-w-[1380px] min-h-[54px] items-center justify-between gap-2 rounded-2xl border px-2.5 sm:px-3.5 transition-all duration-300',
+            'pointer-events-auto relative mx-auto flex max-w-[1380px] min-h-[54px] items-center justify-between gap-2 rounded-2xl border px-2.5 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-300',
             scrolled
-              ? 'border-[var(--border-strong)] shadow-[0_14px_36px_-14px_rgba(0,0,0,0.52)]'
-              : 'border-[var(--border-default)] shadow-[0_4px_18px_-10px_rgba(0,0,0,0.28)]'
+              ? 'border-[var(--border-strong)] shadow-[var(--shadow-elevated)]'
+              : 'border-[var(--border-default)] shadow-[var(--shadow-card)]'
           )}
         >
           {/* Isolated glass background so fixed overlays aren't trapped */}
           <span
             aria-hidden="true"
             className={cn(
-              'pointer-events-none absolute inset-0 -z-10 rounded-2xl backdrop-blur-xl transition-colors duration-300',
-              scrolled ? 'bg-[var(--bg-surface)]/86' : 'bg-[var(--bg-surface)]/72'
+              'pointer-events-none absolute inset-0 -z-10 rounded-2xl transition-colors duration-300',
+              scrolled ? 'bg-[var(--bg-surface)]' : 'bg-[var(--bg-surface)]'
             )}
           />
           {/* Subtle top specular reflection line */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)]/45 to-transparent"
+            className="hidden"
           />
 
           {/* Scroll velocity progress hairline docked along navbar bottom */}
           <motion.div
             style={{ scaleX }}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] origin-left rounded-full bg-gradient-to-r from-[var(--accent)] via-[#38bdf8] to-[var(--accent)] opacity-85"
+            className="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] origin-left rounded-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent-border)] to-[var(--accent)] opacity-85"
           />
 
           {/* Left Cluster: Mobile Menu + Animated Module Switcher + Live Health Pulse */}
@@ -550,7 +708,7 @@ export function AppShell({
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.97 }}
                       transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                      className="absolute left-0 top-[calc(100%+0.5rem)] z-50 w-[min(90vw,340px)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-3 shadow-2xl backdrop-blur-xl"
+                      className="absolute left-0 top-[calc(100%+0.5rem)] z-50 w-[min(90vw,340px)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 p-3 shadow-[var(--shadow-elevated)] backdrop-blur-xl"
                     >
                       <div className="mb-2 flex items-center justify-between px-1">
                         <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -625,7 +783,7 @@ export function AppShell({
                 type="button"
                 onClick={() => onSelectModule('temuan')}
                 title="Temuan lewat tenggat — klik untuk tindak lanjut"
-                className="hidden md:inline-flex xl:hidden 2xl:inline-flex items-center gap-1.5 rounded-full border border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-danger)] hover:brightness-110 transition-all cursor-pointer shrink-0"
+                className="hidden md:inline-flex xl:hidden 2xl:inline-flex items-center gap-1.5 rounded-full border border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-danger)] hover:brightness-110 transition-[filter] cursor-pointer shrink-0"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-danger)] animate-pulse" />
                 <span>{overdueFindingsCount} Overdue</span>
@@ -656,7 +814,7 @@ export function AppShell({
                   {active && (
                     <motion.span
                       layoutId="k3-top-nav-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
                       className="absolute inset-0 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)]"
                     />
                   )}
@@ -668,7 +826,7 @@ export function AppShell({
                   />
                   <span className="relative z-10">{item.label}</span>
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="relative z-10 rounded-full bg-[var(--status-danger-bg)] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[var(--status-danger)]">
+                    <span className="relative z-10 animate-pulse rounded-full bg-[var(--status-danger-bg)] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[var(--status-danger)]">
                       {item.badge}
                     </span>
                   )}
@@ -682,7 +840,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="hidden md:flex items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/75 px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+              className="hidden md:flex items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/75 px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               <Search className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span className="hidden 2xl:inline">Cari cepat...</span>
@@ -694,7 +852,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setEmergencyOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] px-2.5 text-xs font-semibold text-[var(--status-danger)] hover:brightness-110 transition-all active:scale-95 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] px-2.5 text-xs font-semibold text-[var(--status-danger)] hover:brightness-110 transition-[filter,transform] active:scale-[0.96] cursor-pointer"
               title="Panduan Tanggap Darurat & P3K (E)"
             >
               <span className="relative flex h-2 w-2 shrink-0 sm:hidden">
@@ -780,8 +938,10 @@ export function AppShell({
 
       {/* Main Content */}
       <main
+        id="k3-main"
+        tabIndex={-1}
         className={cn(
-          'mx-auto w-full max-w-[1380px] flex-1',
+          'mx-auto w-full min-w-0 max-w-[1380px] flex-1 k3-dotgrid',
           density === 'compact'
             ? 'px-3.5 pt-3 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-20 lg:px-7'
             : 'px-3.5 pt-4 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-20 lg:px-8 lg:pt-5'
@@ -794,7 +954,7 @@ export function AppShell({
       {/* Floating Island Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi Cepat Mobile"
-        className="no-print fixed inset-x-3 bottom-[max(0.65rem,env(safe-area-inset-bottom,0px))] z-30 overflow-hidden rounded-[22px] border border-[var(--border-strong)] bg-[var(--bg-surface)]/90 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.58)] backdrop-blur-xl md:hidden"
+        className="no-print fixed inset-x-3 bottom-[max(0.65rem,env(safe-area-inset-bottom,0px))] z-30 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-elevated)] k3-dock-in md:hidden"
       >
         <span
           aria-hidden="true"
@@ -833,23 +993,27 @@ export function AppShell({
                   }
                 }}
                 className={cn(
-                  'relative flex flex-col items-center justify-center gap-0.5 rounded-2xl min-h-[48px] px-1 text-[10px] font-medium transition-colors active:scale-95 cursor-pointer',
+                  'relative flex flex-col items-center justify-center gap-0.5 rounded-2xl min-h-[48px] px-1 text-[10px] font-medium transition-colors active:scale-[0.96] cursor-pointer',
                   active
                     ? 'text-[var(--accent)] font-semibold'
                     : 'text-[var(--text-muted)]'
                 )}
               >
-                {active && (
+                {active && tab.slug !== 'temuan' && (
                   <motion.span
                     layoutId="k3-mobile-nav-capsule"
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
                     className="absolute inset-0 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)]"
                   />
                 )}
                 <motion.div
                   animate={active ? { y: -1, scale: 1.06 } : { y: 0, scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                  className="relative z-10"
+                  transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
+                  className={cn(
+                    'relative z-10',
+                    tab.slug === 'temuan' &&
+                      'flex h-10 w-10 -translate-y-2.5 items-center justify-center rounded-full border border-[var(--border-default)] bg-[image:var(--btn-grad)] text-[var(--bg-canvas)] shadow-[var(--glow-accent)]'
+                  )}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                   {tab.badge !== undefined && tab.badge > 0 && (

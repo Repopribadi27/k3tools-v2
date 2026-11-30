@@ -284,6 +284,7 @@ export async function loadFromSupabase(
         })
       ),
       emergencyContacts: DEFAULT_EMERGENCY_CONTACTS,
+      customOptions: {},
     };
     return { db, mode: 'normalized' };
   }

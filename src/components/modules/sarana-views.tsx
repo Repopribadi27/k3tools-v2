@@ -33,6 +33,7 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
+import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
 import type { AparCondition, PermitStatus } from '@/types/hse';
 
@@ -893,19 +894,21 @@ export function IzinView() {
               <label htmlFor="pt-jenis" className={fieldLabelClass}>
                 Jenis Pekerjaan
               </label>
-              <select
+              <ManagedSelect
                 id="pt-jenis"
                 value={jenis}
-                onChange={(e) => setJenis(e.target.value)}
+                onChange={(v) => setJenis(v)}
+                optionsKey="jenis-izin-kerja"
+                defaults={[
+                  'Pekerjaan Panas',
+                  'Bekerja di Ketinggian',
+                  'Ruang Terbatas',
+                  'Pekerjaan Listrik',
+                  'Penggalian',
+                  'Umum',
+                ]}
                 className={fieldInputClass}
-              >
-                <option value="Pekerjaan Panas">Pekerjaan Panas</option>
-                <option value="Bekerja di Ketinggian">Bekerja di Ketinggian</option>
-                <option value="Ruang Terbatas">Ruang Terbatas</option>
-                <option value="Pekerjaan Listrik">Pekerjaan Listrik</option>
-                <option value="Penggalian">Penggalian</option>
-                <option value="Umum">Umum</option>
-              </select>
+              />
             </div>
           </div>
           <div>
@@ -1482,17 +1485,19 @@ export function AparView() {
               <label htmlFor="ap2-jenis" className={fieldLabelClass}>
                 Media / Jenis
               </label>
-              <select
+              <ManagedSelect
                 id="ap2-jenis"
                 value={jenis}
-                onChange={(e) => setJenis(e.target.value)}
+                onChange={(v) => setJenis(v)}
+                optionsKey="jenis-apar"
+                defaults={[
+                  'Serbuk Kimia (Powder)',
+                  'CO2',
+                  'Foam',
+                  'Clean Agent',
+                ]}
                 className={fieldInputClass}
-              >
-                <option value="Serbuk Kimia (Powder)">Serbuk Kimia (Powder)</option>
-                <option value="CO2">CO2</option>
-                <option value="Foam">Foam</option>
-                <option value="Clean Agent">Clean Agent</option>
-              </select>
+              />
             </div>
             <div>
               <label htmlFor="ap2-cond" className={fieldLabelClass}>

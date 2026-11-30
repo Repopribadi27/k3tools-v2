@@ -25,6 +25,7 @@ import {
   PengaturanView,
   RegulasiView,
 } from '@/components/modules/regulasi-laporan-pengaturan-views';
+import { AnalitikView } from '@/components/modules/analitik-view';
 import type { ModuleSlug } from '@/types/hse';
 
 export default function HomePage() {
@@ -33,7 +34,7 @@ export default function HomePage() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] text-[var(--text-secondary)]">
         <K3Logo className="h-12 w-12 animate-pulse" />
         <span className="font-mono text-xs tracking-wider uppercase">
           Memuat Workspace K3Tools...
@@ -85,6 +86,8 @@ export default function HomePage() {
         return <RegulasiView />;
       case 'laporan':
         return <LaporanView />;
+      case 'analitik':
+        return <AnalitikView />;
       case 'pengaturan':
         return <PengaturanView />;
     }
@@ -98,10 +101,10 @@ export default function HomePage() {
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={activeModule}
-          initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, y: -6, filter: 'blur(3px)' }}
-          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          initial={{ opacity: 0, y: 18, scale: 0.995 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ type: 'spring', duration: 0.38, bounce: 0 }}
         >
           {renderModule()}
         </motion.div>

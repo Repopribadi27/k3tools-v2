@@ -42,6 +42,7 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
+import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
 import type { IncidentRecord, IncidentType, InjuryCategory } from '@/types/hse';
 
@@ -112,7 +113,7 @@ export function KecelakaanView() {
         (i.jenis || 'Kecelakaan Kerja') === 'Kecelakaan Kerja'
     );
     const colors: Record<InjuryCategory, string> = {
-      Ringan: '#10b981',
+      Ringan: '#2fbf71',
       Sedang: '#eab308',
       Berat: '#f97316',
       Fatal: '#ef4444',
@@ -353,7 +354,7 @@ export function KecelakaanView() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart
                     data={multiYearTrend}
-                    margin={{ top: 10, right: 12, left: -18, bottom: 0 }}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -375,20 +376,22 @@ export function KecelakaanView() {
                     />
                     <Legend wrapperStyle={{ fontSize: '12px' }} />
                     <Line
-                      type="monotone"
+                      type="linear"
                       dataKey="FR"
-                      stroke="#10b981"
+                      stroke="#2fbf71"
                       strokeWidth={2.5}
                       dot={{ r: 4 }}
                       connectNulls
+                      animationDuration={900}
                     />
                     <Line
-                      type="monotone"
+                      type="linear"
                       dataKey="SR"
                       stroke="#f97316"
                       strokeWidth={2.5}
                       dot={{ r: 4 }}
                       connectNulls
+                      animationDuration={900}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -413,7 +416,7 @@ export function KecelakaanView() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={injuryBreakdown}
-                    margin={{ top: 10, right: 12, left: -18, bottom: 0 }}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -437,7 +440,7 @@ export function KecelakaanView() {
                         color: 'var(--text-primary)',
                       }}
                     />
-                    <Bar dataKey="jumlah" name="Jumlah Kasus" radius={[6, 6, 0, 0]}>
+                    <Bar dataKey="jumlah" name="Jumlah Kasus" radius={[6, 6, 0, 0]} animationDuration={900}>
                       {injuryBreakdown.map((item) => (
                         <Cell key={item.kategori} fill={item.color} />
                       ))}
@@ -624,17 +627,19 @@ export function KecelakaanView() {
               <label htmlFor="kc-jenis" className={fieldLabelClass}>
                 Jenis Laporan
               </label>
-              <select
+              <ManagedSelect
                 id="kc-jenis"
                 value={jenis}
-                onChange={(e) => setJenis(e.target.value as IncidentType)}
+                onChange={(v) => setJenis(v as IncidentType)}
+                optionsKey="jenis-laporan-insiden"
+                defaults={[
+                  'Kecelakaan Kerja',
+                  'Near Miss',
+                  'Kondisi Tidak Aman',
+                  'Tindakan Tidak Aman',
+                ]}
                 className={fieldInputClass}
-              >
-                <option value="Kecelakaan Kerja">Kecelakaan Kerja</option>
-                <option value="Near Miss">Near Miss</option>
-                <option value="Kondisi Tidak Aman">Kondisi Tidak Aman</option>
-                <option value="Tindakan Tidak Aman">Tindakan Tidak Aman</option>
-              </select>
+              />
             </div>
           </div>
 
