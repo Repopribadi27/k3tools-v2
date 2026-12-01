@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/primitives';
 import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
-import type { ComplianceStatus, ProgramStatus } from '@/types/hse';
+import type { AuditRecord, ComplianceStatus, ProgramStatus } from '@/types/hse';
 
 /* ===================== MODUL 10: MAN POWER ===================== */
 export function ManpowerView() {
@@ -49,6 +49,14 @@ export function ManpowerView() {
       [...db.manpower].sort((a, b) => (b.date || '').localeCompare(a.date || '')),
     [db.manpower]
   );
+
+  const areaSuggestions = useMemo(() => {
+    const set = new Set<string>();
+    db.manpower.forEach((r) => {
+      if (r.area) set.add(r.area);
+    });
+    return Array.from(set).slice(0, 6);
+  }, [db.manpower]);
 
   const lastDate = rows[0]?.date || '';
   const lastRows = lastDate ? rows.filter((r) => r.date === lastDate) : [];
@@ -87,6 +95,7 @@ export function ManpowerView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Users}
         eyebrow="Modul 10 — Man Power"
         title="Rekap Kehadiran Pekerja"
         description="Catat jumlah pekerja hadir dan absen per area atau proyek setiap hari. Total hari terakhir otomatis tampil sebagai indikator Man Power di Dashboard."
@@ -182,9 +191,23 @@ export function ManpowerView() {
                 required
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                placeholder="mis. Area Produksi & Finishing"
+                placeholder="mis. Area Operasional / Proyek / Gudang"
                 className={fieldInputClass}
               />
+              {areaSuggestions.length > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {areaSuggestions.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setArea(s)}
+                      className="rounded-md border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer transition-colors"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div>
               <label htmlFor="mp-hadir" className={fieldLabelClass}>
@@ -407,6 +430,7 @@ export function KepatuhanView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Scale}
         eyebrow="Modul 11 — Kepatuhan Regulasi"
         title="Kalender Kewajiban K3 Berkala"
         description="Pantau riksa uji peralatan, MCU pekerja, pengukuran lingkungan kerja, perpanjangan SKP/SIO, dan laporan triwulan P2K3."
@@ -713,7 +737,7 @@ export function AuditView() {
   const [date, setDate] = useState(todayIso());
   const [area, setArea] = useState('');
   const [auditor, setAuditor] = useState('');
-  const [jenis, setJenis] = useState<'Internal' | 'Eksternal'>('Internal');
+  const [jenis, setJenis] = useState<AuditRecord['jenis']>('Internal');
   const [status, setStatus] = useState<'Terjadwal' | 'Selesai'>('Terjadwal');
   const [temuan, setTemuan] = useState('0');
   const [note, setNote] = useState('');
@@ -756,6 +780,7 @@ export function AuditView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={ShieldCheck}
         eyebrow="Modul 12 — Audit SMK3"
         title="Audit Internal & Eksternal"
         description="Jadwalkan dan dokumentasikan hasil audit K3 beserta jumlah temuan dan auditor pelaksana."
@@ -958,17 +983,20 @@ export function AuditView() {
               <label htmlFor="au-jenis" className={fieldLabelClass}>
                 Jenis
               </label>
-              <select
+              <ManagedSelect
                 id="au-jenis"
                 value={jenis}
-                onChange={(e) =>
-                  setJenis(e.target.value as 'Internal' | 'Eksternal')
-                }
+                onChange={setJenis}
+                optionsKey="jenis-audit"
+                defaults={[
+                  'Internal',
+                  'Eksternal',
+                  'SMK3',
+                  'ISO 45001',
+                  'Pelanggan / Vendor',
+                ]}
                 className={fieldInputClass}
-              >
-                <option value="Internal">Internal</option>
-                <option value="Eksternal">Eksternal</option>
-              </select>
+              />
             </div>
           </div>
           <div>
@@ -981,7 +1009,7 @@ export function AuditView() {
               required
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              placeholder="mis. Seluruh Pabrik / Area Produksi"
+              placeholder="mis. Seluruh Fasilitas / Area Proyek / Unit Bisnis"
               className={fieldInputClass}
             />
           </div>
@@ -1098,6 +1126,7 @@ export function ProgramView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={CalendarCheck2}
         eyebrow="Modul 13 — Program Kerja K3"
         title="Rencana & Realisasi Program K3"
         description="Lacak progres pelaksanaan program kerja tahunan K3 bersama PIC dan target jadwalnya."

@@ -114,9 +114,10 @@ export function LoginScreen() {
           {/* Live Mini Telemetry Card */}
           <BlurFade delay={0.14} direction="up">
             <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center justify-between text-xs mb-3">
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-65" />
+              <div className="flex items-center justify-between text-xs mb-3 pt-0.5">
                 <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[var(--accent)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
+                  <span className="k3-breathe h-2 w-2 rounded-full bg-[var(--accent)]" />
                   LIVE TELEMETRY PREVIEW
                 </span>
                 <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
@@ -149,8 +150,8 @@ export function LoginScreen() {
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 {
-                  title: '16 Modul Terintegrasi',
-                  desc: 'Inspeksi, Kanban Temuan, IBPR, APD, PTW & APAR',
+                  title: '18 Modul Terintegrasi',
+                  desc: 'Inspeksi, Kanban Temuan, IBPR, APD, PTW, APAR & Analitik',
                 },
                 {
                   title: 'Supabase + Offline-First',
@@ -185,7 +186,7 @@ export function LoginScreen() {
 
       {/* Right Column: Auth Form */}
       <div className="relative z-10 flex flex-1 items-center justify-center p-6 sm:p-10">
-        <div className="k3-grid-backdrop pointer-events-none absolute inset-0 -z-10" />
+        <div className="k3-dotgrid pointer-events-none absolute inset-0 -z-10 opacity-70" />
         <BlurFade delay={0.05} direction="up" className="w-full max-w-[425px]">
           <div className="mb-8 flex flex-col items-center gap-3 text-center lg:hidden">
             <K3Logo className="h-14 w-14" />
@@ -200,7 +201,7 @@ export function LoginScreen() {
           </div>
 
           <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-[var(--shadow-elevated)] k3-panel-in">
-            <span aria-hidden="true" className="k3-hazard absolute inset-x-0 top-0 h-1.5" />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-70" />
 
             <div className="flex items-center justify-between gap-2 mb-5">
               <div>

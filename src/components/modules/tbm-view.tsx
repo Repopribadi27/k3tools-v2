@@ -11,14 +11,16 @@ import {
   Megaphone,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
   ShieldAlert,
   Trash2,
   UserCheck,
   Users,
+  X,
 } from 'lucide-react';
 import { useHse } from '@/lib/store/hse-store';
-import { createUid } from '@/lib/hse/constants';
+import { TBM_DEFAULT_TOPICS, createUid } from '@/lib/hse/constants';
 import { exportCsv, formatDateId, todayIso } from '@/lib/hse/calculations';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { BlurFade } from '@/components/ui/blur-fade';
@@ -35,14 +37,7 @@ import { SlideDrawer } from '@/components/ui/slide-drawer';
 import { cn } from '@/lib/utils';
 import type { TbmRecord } from '@/types/hse';
 
-const TBM_TOPIC_PRESETS = [
-  'Penggunaan APD Wajib & Keselamatan Area Kerja',
-  'Prosedur LOTO & Isolasi Energi Mesin',
-  'Pekerjaan Panas (Hot Work) & Kesiapan APAR',
-  'Keselamatan Forklift & Area Pergudangan',
-  'Bahaya Debu, Kebisingan & Bahan Kimia B3',
-  'Simulasi Tanggap Darurat & Jalur Evakuasi',
-];
+const TBM_TOPICS_KEY = '__k3_tbm_topics__';
 
 interface TbmFormState {
   date: string;
@@ -76,6 +71,56 @@ export function TbmView() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<TbmFormState>(() => createDefaultForm(today));
+  const [newTopicPreset, setNewTopicPreset] = useState('');
+
+  const hasCustomTopics = TBM_TOPICS_KEY in (db.customOptions || {});
+  const topicPresets = useMemo(
+    () =>
+      hasCustomTopics
+        ? db.customOptions?.[TBM_TOPICS_KEY] || []
+        : TBM_DEFAULT_TOPICS,
+    [db.customOptions, hasCustomTopics]
+  );
+
+  const handleAddTopicPreset = (rawLabel: string) => {
+    const clean = rawLabel.trim();
+    if (!clean) return;
+    if (topicPresets.some((t) => t.toLowerCase() === clean.toLowerCase())) {
+      toast.info('Topik preset tersebut sudah tersedia');
+      return;
+    }
+    const next = [...topicPresets, clean];
+    updateDb((prev) => ({
+      ...prev,
+      customOptions: {
+        ...(prev.customOptions || {}),
+        [TBM_TOPICS_KEY]: next,
+      },
+    }));
+    setNewTopicPreset('');
+    toast.success('Preset topik TBM ditambahkan');
+  };
+
+  const handleRemoveTopicPreset = (label: string) => {
+    const next = topicPresets.filter((t) => t !== label);
+    updateDb((prev) => ({
+      ...prev,
+      customOptions: {
+        ...(prev.customOptions || {}),
+        [TBM_TOPICS_KEY]: next,
+      },
+    }));
+    toast.success(`Preset topik "${label}" dihapus`);
+  };
+
+  const handleResetTopicPresets = () => {
+    updateDb((prev) => {
+      const nextCustom = { ...(prev.customOptions || {}) };
+      delete nextCustom[TBM_TOPICS_KEY];
+      return { ...prev, customOptions: nextCustom };
+    });
+    toast.success('Preset topik TBM dipulihkan ke bawaan');
+  };
 
   const areas = useMemo(() => {
     const set = new Set<string>();
@@ -204,6 +249,7 @@ export function TbmView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Megaphone}
         eyebrow="Modul 07 — Briefing & Komunikasi K3"
         title="Toolbox Meeting (TBM) & Safety Talk"
         description="Dokumentasikan briefing keselamatan kerja harian sebelum shift dimulai, daftar bahaya utama, jumlah peserta, serta instruksi pencegahan lapangan."
@@ -532,21 +578,96 @@ export function TbmView() {
               type="text"
               value={form.topic}
               onChange={(e) => setForm((p) => ({ ...p, topic: e.target.value }))}
-              placeholder="cth. Prosedur LOTO sebelum perawatan mesin saw"
+              placeholder="cth. Prosedur LOTO, Inspeksi Kerja Panas, atau Keselamatan Area"
               className={fieldInputClass}
               required
             />
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {TBM_TOPIC_PRESETS.map((preset) => (
-                <button
-                  key={preset}
+            <div className="mt-2 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                  Preset Topik Cepat ({topicPresets.length})
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {form.topic.trim() &&
+                    !topicPresets.some(
+                      (t) => t.toLowerCase() === form.topic.trim().toLowerCase()
+                    ) && (
+                      <button
+                        type="button"
+                        onClick={() => handleAddTopicPreset(form.topic)}
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] transition-colors cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" />
+                        <span>Simpan ke Preset</span>
+                      </button>
+                    )}
+                  {hasCustomTopics && (
+                    <button
+                      type="button"
+                      onClick={handleResetTopicPresets}
+                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-2.5 w-2.5" />
+                      <span>Pulihkan</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {topicPresets.map((preset) => (
+                  <span
+                    key={preset}
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-md border pl-2 pr-1 py-1 text-[11px] transition-colors',
+                      form.topic === preset
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] font-medium'
+                        : 'border-[var(--border-default)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]'
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setForm((p) => ({ ...p, topic: preset }))}
+                      className="text-left hover:text-[var(--accent)] cursor-pointer transition-colors"
+                    >
+                      + {preset}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveTopicPreset(preset)}
+                      title={`Hapus preset "${preset}"`}
+                      aria-label={`Hapus preset ${preset}`}
+                      className="rounded p-0.5 text-[var(--text-muted)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)] cursor-pointer transition-colors"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={newTopicPreset}
+                  onChange={(e) => setNewTopicPreset(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddTopicPreset(newTopicPreset);
+                    }
+                  }}
+                  placeholder="Tambah preset topik kustom (semua industri)..."
+                  className={cn(fieldInputClass, 'h-8 py-1 text-xs')}
+                />
+                <Button
                   type="button"
-                  onClick={() => setForm((p) => ({ ...p, topic: preset }))}
-                  className="rounded-md border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer transition-colors"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleAddTopicPreset(newTopicPreset)}
+                  disabled={!newTopicPreset.trim()}
                 >
-                  + {preset}
-                </button>
-              ))}
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Tambah</span>
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -561,7 +682,7 @@ export function TbmView() {
               onChange={(e) =>
                 setForm((p) => ({ ...p, hazards: e.target.value }))
               }
-              placeholder="cth. Titik jepit pisau gergaji, debu halus kayu, dan kebisingan > 85 dBA"
+              placeholder="cth. Energi mekanik/listrik, bahan kimia B3, pekerjaan ketinggian, atau kebisingan > 85 dBA"
               className={fieldInputClass}
             />
           </div>

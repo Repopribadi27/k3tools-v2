@@ -221,6 +221,7 @@ export function KecelakaanView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Activity}
         eyebrow="Modul 05 — Kecelakaan & Statistik"
         title="Statistik Kecelakaan (PER.03/MEN/1998)"
         description="Kalkulasi otomatis Frequency Rate (FR), Severity Rate (SR), ALTR, Incidence Rate, dan Safe-T Score dibandingkan tahun sebelumnya."
@@ -657,22 +658,26 @@ export function KecelakaanView() {
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="kc-cat" className={fieldLabelClass}>
                 Kategori Cedera
               </label>
-              <select
+              <ManagedSelect
                 id="kc-cat"
                 value={cat}
-                onChange={(e) => setCat(e.target.value as InjuryCategory)}
+                onChange={(v) => setCat(v as InjuryCategory)}
+                optionsKey="kategori-cedera"
+                defaults={[
+                  'Ringan',
+                  'Sedang',
+                  'Berat',
+                  'Fatal',
+                  'First Aid (P3K)',
+                  'Perawatan Medis (MTC)',
+                ]}
                 className={fieldInputClass}
-              >
-                <option value="Ringan">Ringan</option>
-                <option value="Sedang">Sedang</option>
-                <option value="Berat">Berat</option>
-                <option value="Fatal">Fatal</option>
-              </select>
+              />
             </div>
             <div>
               <label htmlFor="kc-lti" className={fieldLabelClass}>

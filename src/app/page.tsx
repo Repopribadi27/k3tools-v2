@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useHse } from '@/lib/store/hse-store';
 import { LoginScreen } from '@/components/auth/login-screen';
 import { AppShell } from '@/components/shell/app-shell';
+import { ShiftHandoverDrawer } from '@/components/shell/shift-handover-drawer';
 import { K3Logo } from '@/components/ui/primitives';
 import { DashboardView } from '@/components/modules/dashboard-view';
 import { InspeksiView } from '@/components/modules/inspeksi-view';
@@ -31,6 +32,7 @@ import type { ModuleSlug } from '@/types/hse';
 export default function HomePage() {
   const { user, authReady } = useHse();
   const [activeModule, setActiveModule] = useState<ModuleSlug>('dashboard');
+  const [handoverOpen, setHandoverOpen] = useState(false);
 
   if (!authReady) {
     return (
@@ -55,7 +57,12 @@ export default function HomePage() {
   const renderModule = () => {
     switch (activeModule) {
       case 'dashboard':
-        return <DashboardView onNavigate={handleSelectModule} />;
+        return (
+          <DashboardView
+            onNavigate={handleSelectModule}
+            onOpenHandover={() => setHandoverOpen(true)}
+          />
+        );
       case 'inspeksi':
         return <InspeksiView />;
       case 'harian':
@@ -97,6 +104,7 @@ export default function HomePage() {
     <AppShell
       activeModule={activeModule}
       onSelectModule={handleSelectModule}
+      onOpenHandover={() => setHandoverOpen(true)}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
@@ -109,6 +117,10 @@ export default function HomePage() {
           {renderModule()}
         </motion.div>
       </AnimatePresence>
+      <ShiftHandoverDrawer
+        open={handoverOpen}
+        onClose={() => setHandoverOpen(false)}
+      />
     </AppShell>
   );
 }

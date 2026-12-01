@@ -3,18 +3,23 @@
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
+  Building2,
+  Check,
   CloudUpload,
   Database,
   Download,
   ExternalLink,
+  FileBarChart2,
   Printer,
   RefreshCw,
   Search,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { REGULATIONS } from '@/lib/hse/constants';
+import { INDUSTRY_PROFILES, REGULATIONS, createUid } from '@/lib/hse/constants';
 import {
   calcRiskCategory,
   dailyScore,
@@ -58,6 +63,7 @@ export function RegulasiView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={BookOpen}
         eyebrow="Modul 14 — Perpustakaan Regulasi"
         title="Regulasi K3 Terverifikasi (27 Dasar Hukum)"
         description="Akses cepat ke teks resmi peraturan K3 di JDIH Kemnaker beserta referensi pendukungnya."
@@ -220,6 +226,7 @@ export function LaporanView() {
     <div className="space-y-6">
       <div className="no-print">
         <PageHeader
+          icon={FileBarChart2}
           eyebrow="Modul 15 — Laporan Resmi"
           title="Laporan K3 Siap Cetak"
           description="Ringkasan tahunan terstruktur untuk rapat P2K3 atau pelaporan manajemen. Klik Cetak / Simpan PDF untuk menyimpan dokumen formal bersih."
@@ -409,6 +416,7 @@ export function PengaturanView() {
     schemaMode,
     lastSavedAt,
     supabaseEnabled,
+    updateDb,
     forceCloudSync,
     resetToSeed,
     wipeAllData,
@@ -417,6 +425,51 @@ export function PengaturanView() {
 
   const [newPass, setNewPass] = useState('');
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const [replaceSampleIbpr, setReplaceSampleIbpr] = useState(true);
+  const activeSectorId =
+    db.customOptions?.['__k3_industry_profile__']?.[0] ||
+    INDUSTRY_PROFILES[0]?.id ||
+    'universal-manufaktur';
+
+  const handleApplyIndustryProfile = (profileId: string) => {
+    const profile = INDUSTRY_PROFILES.find((p) => p.id === profileId);
+    if (!profile) return;
+
+    updateDb((prev) => {
+      const nextCustom: Record<string, string[]> = {
+        ...(prev.customOptions || {}),
+        __k3_industry_profile__: [profile.id],
+        __k3_daily_groups__: [JSON.stringify(profile.dailyGroups)],
+        __k3_tbm_topics__: [...profile.tbmTopics],
+        __k3_ptw_precautions__: [...profile.ptwPrecautions],
+      };
+
+      const nextIbpr = replaceSampleIbpr
+        ? [
+            ...prev.ibpr.filter((r) => !r.contoh),
+            ...profile.ibprStarters.map((item) => ({
+              id: createUid(),
+              area: item.area,
+              bahaya: item.bahaya,
+              risiko: item.risiko,
+              frekuensi: item.frekuensi,
+              keparahan: item.keparahan,
+              cat: calcRiskCategory(item.frekuensi, item.keparahan),
+              pengendalian: item.pengendalian,
+              contoh: true,
+            })),
+          ]
+        : prev.ibpr;
+
+      return {
+        ...prev,
+        customOptions: nextCustom,
+        ibpr: nextIbpr,
+      };
+    });
+
+    toast.success(`Profil sektor "${profile.label}" diterapkan ke Inspeksi Harian, TBM, PTW${replaceSampleIbpr ? ' & IBPR' : ''}`);
+  };
 
   const handleExportJson = () => {
     const blob = new Blob([JSON.stringify(db, null, 2)], {
@@ -583,10 +636,83 @@ export function PengaturanView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={SlidersHorizontal}
         eyebrow="Modul 16 — Pengaturan & Backup"
-        title="Pengaturan Supabase, Backup & Ekspor"
-        description="Kelola sinkronisasi cloud Supabase, ekspor cadangan JSON (kompatibel penuh dengan K3Tools v1), serta ekspor Excel per modul."
+        title="Pengaturan Sektor, Supabase & Backup"
+        description="Sesuaikan profil sektor industri universal (Inspeksi Harian, TBM, PTW, IBPR), kelola sinkronisasi cloud Supabase, serta backup JSON & ekspor Excel."
       />
+
+      {/* Profil Sektor Industri Universal */}
+      <Panel>
+        <PanelHeader
+          icon={Building2}
+          title="Profil Sektor & Template K3 Universal"
+          subtitle="Terapkan paket checklist Inspeksi Harian, topik TBM, syarat PTW, dan contoh bahaya IBPR sesuai bidang usaha Anda."
+          right={
+            <label className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={replaceSampleIbpr}
+                onChange={(e) => setReplaceSampleIbpr(e.target.checked)}
+                className="accent-[var(--accent)] h-3.5 w-3.5 rounded"
+              />
+              <span>Sertakan contoh IBPR sektor</span>
+            </label>
+          }
+        />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {INDUSTRY_PROFILES.map((profile) => {
+            const isActive = activeSectorId === profile.id;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                onClick={() => handleApplyIndustryProfile(profile.id)}
+                className={cn(
+                  'group relative flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer',
+                  isActive
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]/70 shadow-sm'
+                    : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/60 hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)]/70'
+                )}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--text-primary)]">
+                      <Sparkles
+                        className={cn(
+                          'h-3.5 w-3.5 shrink-0',
+                          isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                        )}
+                      />
+                      <span>{profile.label}</span>
+                    </span>
+                    {isActive && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-fg)]">
+                        <Check className="h-3 w-3" />
+                        <span>Aktif</span>
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {profile.desc}
+                  </p>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[10px] text-[var(--text-muted)]">
+                  <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 border border-[var(--border-default)]">
+                    {profile.dailyGroups.length} grup harian
+                  </span>
+                  <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 border border-[var(--border-default)]">
+                    {profile.tbmTopics.length} topik TBM
+                  </span>
+                  <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 border border-[var(--border-default)]">
+                    {profile.ptwPrecautions.length} syarat PTW
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Panel>
 
       {/* Supabase Sync Panel */}
       <Panel>

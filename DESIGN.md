@@ -1,77 +1,77 @@
 ---
 name: K3Tools v2
-description: Sistem desain K3Tools — instrumen command center HSE Indonesia. Mode Operate, dark-first, hijau K3 paten.
+description: Sistem desain K3Tools — instrumen command center HSE Indonesia (18 modul). Mode Operate, Obsidian Telemetry (Gelap) & Mineral Frost Pine Ink (Terang), harmonis dengan Lambang K3 #2FBF71 paten.
 colors:
-  canvas-dark: "#07090c"
-  surface-dark: "#0e1116"
-  elevated-dark: "#161a21"
-  subtle-dark: "#1f242e"
-  canvas-light: "#f3f5f3"
+  canvas-dark: "#080c10"
+  surface-dark: "#0e141a"
+  elevated-dark: "#151e27"
+  subtle-dark: "#1e2935"
+  canvas-light: "#f2f6f4"
   surface-light: "#ffffff"
-  elevated-light: "#ecefeb"
-  subtle-light: "#e0e4e0"
-  accent: "#10b981"
-  accent-hover: "#34d399"
-  accent-light-theme: "#059669"
-  status-ok: "#10b981"
-  status-warn: "#eab308"
-  status-high: "#f97316"
-  status-danger: "#ef4444"
+  elevated-light: "#e8efec"
+  subtle-light: "#dbe5e1"
+  accent: "#2fbf71"
+  accent-hover: "#4ade80"
+  accent-light-theme: "#047857"
+  hero-grad-dark: "linear-gradient(135deg, #0a3629 0%, #0b242c 54%, #0f1924 100%)"
+  hero-grad-light: "linear-gradient(135deg, #064e3b 0%, #0a3a37 54%, #0d2b35 100%)"
+  k3-patent-green: "#2fbf71"
+  status-ok: "#2fbf71"
+  status-warn: "#f59e0b"
+  status-high: "#fb923c"
+  status-danger: "#f43f5e"
   status-info: "#38bdf8"
-  text-primary-dark: "#f2f4f7"
-  text-secondary-dark: "#9ba4b0"
-  text-muted-dark: "#677280"
+  text-primary-dark: "#f1f6f4"
+  text-secondary-dark: "#9fb0aa"
+  text-muted-dark: "#6b7f79"
 typography:
   display:
-    fontFamily: "Space Grotesk"
+    fontFamily: "Bricolage Grotesque"
     usage: "Judul halaman, angka skor hero, wordmark"
   body:
-    fontFamily: "Plus Jakarta Sans"
+    fontFamily: "Manrope"
     usage: "Seluruh teks UI, tabel, formulir"
   data:
     fontFamily: "JetBrains Mono"
     usage: "Angka data, badge, label eyebrow, kode dokumen — selalu tabular-nums"
 rounded:
-  control: 8px
+  control: 12px
   panel: 16px
   pill: 9999px
 spacing:
   panel-padding-mobile: 14px
   panel-padding-desktop: 20px
-  section-gap: 24px
+  section-gap: 20px
 ---
 
 # K3Tools v2 — Design System
 
-Dokumen ini adalah sistem desain terkunci untuk K3Tools v2. Agent atau developer mana pun yang mengerjakan repo ini mengikuti dokumen ini di atas selera pribadi. Diperbarui terakhir pada perombakan UI/UX 30 Nov 2026 (konsultasi Gemini + skill Impeccable & Hallmark).
+Dokumen ini adalah sistem desain terkunci untuk K3Tools v2. Agent atau developer mana pun yang mengerjakan repo ini mengikuti dokumen ini di atas selera pribadi. Diperbarui terakhir pada perombakan Ronde 34 (30 Nov 2026 — Obsidian-Emerald Harmonization, Cockpit Redesign, Shift Handover & Mobile Native).
 
 ## Identitas
 
 - **Mode: Operate.** Pengguna adalah petugas HSE yang menyelesaikan tugas — memindai data, mengisi inspeksi, menutup temuan. Kecepatan pindai dan konsistensi mengalahkan ekspresi. Brand hidup di detail yang presisi, bukan dekorasi.
-- **Hijau K3 adalah paten.** Keluarga warna aksen selalu emerald K3 (`#10b981` dark / `#059669` light). Tidak diganti, tidak dicampur gradien ungu-biru, tidak ditambah warna brand kedua. Biru `#38bdf8` hanya untuk status info dan aksen garis laser yang sudah ada.
-- **Dark-first.** Tema gelap adalah mode operasi utama (kantor & malam); tema terang adalah mode lapangan/silau. Keduanya setara secara struktur — token yang sama, nilai berbeda.
+- **Harmoni Obsidian-Emerald & Lambang K3 #2FBF71.** Seluruh warna kanvas gelap (`#080c10 → #1e2935`), kertas mineral terang (`#f2f6f4`), gradien hero (`#0a3629 → #0f1924`), dan CTA primer (`--btn-grad` emerald) diturunkan dari satu keluarga rona zamrud-slate agar menyatu mulus dengan **Lambang K3** paten `#2FBF71` tanpa tabrakan warna coklat-oranye. Biru langit (`#38bdf8`) khusus untuk info/telemetri, amber/oranye (`#f59e0b` / `#fb923c`) untuk eskalasi risiko, dan crimson-rose (`#f43f5e` / `#be123c`) untuk bahaya/overdue.
+- **Dark-first + Outdoor High-Contrast (`.k3-outdoor`).** Tema gelap Obsidian adalah operasi utama; tema terang Mineral Frost untuk kenyamanan membaca dokumen; serta toggle `.k3-outdoor` untuk kontras tinggi di lapangan terik.
 
 ## Warna & Permukaan
 
-Semua warna lewat variabel token di `src/app/globals.css` (`--bg-*`, `--text-*`, `--accent-*`, `--status-*`). Dilarang menulis hex literal di komponen, kecuali warna status dinamis dari data (mis. warna cincin skor).
+Semua warna lewat variabel token di `src/app/globals.css` (`--bg-*`, `--text-*`, `--accent-*`, `--status-*`, `--surface-grad`, `--hero-grad`, `--btn-grad`). Dilarang menulis hex literal di komponen, kecuali warna status data pada grafik/cincin skor.
 
-Tangga permukaan (gelap): canvas `#07090c` → surface `#0e1116` → elevated `#161a21` → subtle `#1f242e`. Setiap tingkat harus terasa sebagai pengangkatan fisik, bukan sekadar ganti abu.
+Tangga permukaan (gelap): canvas `#080c10` → surface `#0e141a` (`--surface-grad`) → elevated `#151e27` → subtle `#1e2935`. Setiap tingkat terasa sebagai pengangkatan presisi instrumen.
 
 ## Kedalaman (Depth System)
 
-Kedalaman datang dari token bayangan, bukan dari border yang dipertegas:
-
-- `--shadow-card` — untuk Panel dan kartu: inset specular 1px di tepi atas (cahaya dari atas) + bayangan jatuh ber-offset lembut. Panel selalu memakai ini.
-- `--shadow-elevated` — untuk modal, dropdown, kartu login, popover.
-- `--glow-accent` — hanya untuk tombol primer, logo K3, dan elemen hero (cincin skor). Glow adalah aksen langka; kalau semua menyala, tidak ada yang menyala.
+- `--shadow-card` — untuk Panel dan kartu datar editorial.
+- `--shadow-elevated` — untuk modal, popover notifikasi, dropdown, kartu login.
 - `--ring-soft` — halo fokus untuk field input; `:focus-visible` global memakai outline aksen + halo `--accent-soft`.
 
 ## Tipografi
 
-- Judul halaman: Space Grotesk 700, tracking `-0.02em`.
+- Judul halaman: Bricolage Grotesque 700, tracking `-0.02em`.
 - Angka KPI & data: JetBrains Mono dengan `tabular-nums` agar kolom tidak bergeser.
 - Badge & header tabel: mono/uppercase 11px, tracking lebar.
-- Isi teks: Plus Jakarta Sans 13–14px, line-height 1.5. Ukuran input di HP minimal 16px (mencegah zoom iOS) — sudah diatur di globals.css.
+- Isi teks: Manrope 13–14px, line-height 1.5. Ukuran input di HP minimal 16px (mencegah zoom iOS).
 
 ## Gerak (Motion System)
 
@@ -300,3 +300,35 @@ Yang SENGAJA tidak dikerjakan: efek dekoratif baru (melanggar aturan anti-slop r
 - **Standar tabel (untuk refactor modul berikutnya):** baris 40px (toggle kepadatan 34/40/48), header sticky 11px uppercase tracking 0.06em, pemisah baris `--bg-elevated`, hover `#161a21` 80ms, angka & kode aset mono 12px tabular, badge status dot + tint.
 - **Standar formulir (untuk refactor modul berikutnya):** section card bernomor mono, validasi onBlur + scroll ke error pertama saat submit gagal, autosave draf debounce 800ms dengan indikator status mono, sticky bottom action bar.
 - **Mobile lapangan:** target sentuh minimum 44px (kontrol lapangan 48px, gap ≥ 8px); tidak ada aksi hover-only di < 768px. Mode kontras luar ruang (`.k3-outdoor`) adalah pekerjaan lanjutan yang belum diimplementasikan.
+
+## Ronde 33 — Interlock Segel, Simulasi Pemulihan, Notifikasi Shift & Zero-Slop (30 Nov 2026)
+
+- **Quick Dock desktop non-intrusif (`app-shell.tsx`)**: Quick Dock kini ringkas di posisi awal (`dockVisible = false`) sebagai tombol pill `Dock (D)` di sudut kanan bawah agar kartu KPI baris atas di viewport `1440×900` tidak pernah tertutup. Menekan tombol `Dock` atau tombol pintas `D` membentangkan dock magnetik penuh.
+- **Lapor Temuan Cepat Global (`quick-capture-drawer.tsx`, pintasan `N`)**: Petugas HSE dapat mencatat temuan bahaya baru beserta perhitungan otomatis kategori matriks IBPR 5×5 dari modul mana pun lewat tombol `+ Lapor` di navbar, Quick Dock, maupun Command Palette `⌘K`.
+- **Pusat Peringatan Shift Live (`app-shell.tsx`)**: Ikon lonceng dengan penghitung aktif di header menampilkan daftar prioritas langsung dari store (Temuan Overdue, Risiko Ekstrim, APAR kedaluwarsa/≤30 hari, Kepatuhan, Inspeksi Harian & TBM hari ini) dengan navigasi satu ketuk ke modul terkait.
+- **Pembersihan anti-slop (`dashboard-view.tsx`, `login-screen.tsx`)**: Border satu sisi (`border-l-[3px]`) pada 6 tile denyut sekunder diganti titik status + ikon semantik bersih; aksen spotlight KPI diselaraskan (`#fb923c` oranye temuan, `#2dd4bf` teal telemetri); Login diperbarui menjadi **18 Modul Terintegrasi** dengan latar `.k3-dotgrid` & `.k3-hazard-dash`.
+- **Simulasi Pemulihan Skor K3 (`dashboard-view.tsx`, `animated-number.tsx`)**: Setiap item penalti di panel *Skor Kesiapan K3 Hari Ini* kini memiliki tombol *Simulasi* yang menghitung ulang proyeksi skor + warna gradien + keaktifan 12 gigi roda secara langsung (`AnimatedNumber` kini berinterpolasi mulus dari nilai sebelumnya tanpa kembali ke nol).
+- **K3SealButton aktif + Slider Before/After (`temuan-view.tsx`, `harian-view.tsx`, `sarana-views.tsx`)**: Penutupan temuan berstatus `Close` pada CAPA, pengesahan checklist harian shift yang lengkap, dan penutupan izin kerja PTW kini memakai interlock tekan-tahan 650ms `K3SealButton` dengan stempel WIB. Panel CAPA juga menampilkan slider perbandingan interaktif Before/After ketika kedua bukti foto tersedia.
+- **Analitik Multi-Triwulan & Rasio Proaktif (`analitik-view.tsx`)**: Penambahan filter rentang waktu (`1 Tahun`, `TW 1–4`) beranimasi `layoutId`, filter area kerja, penghitung angka animasi, dan bilah indeks *Proaktif vs Reaktif*.
+
+## Ronde 34 — Palet Harmonis Obsidian-Emerald, Kokpit Eksekutif, Shift Handover & Mobile Native (30 Nov 2026)
+
+- **Sinkronisasi palet warna penuh (`globals.css`, `layout.tsx`, `primitives.tsx`)**: Menggantikan benturan warna coklat-terakota + oranye + tombol krem dengan satu sistem harmonis bertumpu pada **Lambang K3 `#2FBF71`**:
+  - Gelap: kanvas slate-obsidian (`#080c10 → #1e2935`), hero pine-emerald (`#0a3629 → #0f1924`), tombol primer luminous emerald (`#34d399 → #10b981`), teks primer `#f1f6f4`.
+  - Terang: kanvas mineral frost (`#f2f6f4`), hero pine-slate pekat (`#064e3b → #0d2b35`), aksen emerald kontras AA `#047857`, teks tinta slate-pine `#0c1a16`.
+  - Penjaga Lambang K3 di sidebar memakai wadah bersih agar silang/gerigi hijau paten tidak bertabrakan dengan warna latar.
+- **Kokpit Dashboard Eksekutif (`dashboard-view.tsx`)**: Filter area disematkan di header hero, bar aksi cepat horisontal (*swipeable* di HP), serta panel **Skor Kesiapan K3 (Roda 12 Gerigi Presisi + Simulasi Pemulihan)** diangkat langsung ke *above-the-fold* sejajar banner salam; misi *Fokus Hari Ini* menjadi *segmented rail* bebas card-in-card.
+- **Fitur Krusial HSE (`shift-handover.ts`, `shift-handover-drawer.tsx`, pintasan `H`)**: Penambahan logbook **Serah Terima Shift** ber-interlock `K3SealButton` (lengkap dengan verifikasi PTW/LOTO/APAR & kondisi area) dan tombol 1-klik **Salin Laporan WA** untuk laporan harian grup lapangan.
+- **Optimalisasi Mobile Native (`slide-drawer.tsx`, `app-shell.tsx`, `globals.css`)**: Seluruh drawer otomatis menjadi **Bottom Sheet** (`rounded-t-3xl`) di layar `< 640px`, header mobile dipadatkan agar judul modul penuh terbaca, KPI mobile menjadi grid 2×2 ringkas, efek `.k3-hover-lift` dikunci ke `@media (hover: hover) and (pointer: fine)` agar bebas sticky hover, dan **Mode Kontras Lapangan (`.k3-outdoor`)** kini aktif di navbar & menu mobile.
+
+## Ronde 35 — Estetika Terbuka, Universalitas Multi-Industri & Kustomisasi Penuh (30 Nov 2026)
+
+- **Identitas Sidebar & Hero Light-Mode Selaras (`app-shell.tsx`, `globals.css`, `dashboard-view.tsx`, `shift-handover-drawer.tsx`, `login-screen.tsx`)**:
+  - Menghapus kotak gelap/putih berlapis serta `.k3-hazard-dash` di header sidebar (termasuk mode mini `compact`) sehingga `K3Logo` `#2FBF71` tampil bersih langsung di atas `--bg-surface`.
+  - Tema Terang kini menggunakan kanvas hero mineral-dew lembut (`linear-gradient(135deg, #e7f6ee 0%, #eaf4fa 55%, #ffffff 100%)`), teks `--hero-fg: #0c1a16`, dan tombol aksi frosted `bg-[var(--bg-surface)]/80` yang menyatu mulus dengan seluruh kartu di sekitarnya.
+- **Ikonografi Terstruktur (`primitives.tsx`, seluruh modul)**: Menambahkan emblem badge berbingkai pada `PageHeader` dan `PanelHeader` dengan ikon Lucide kontekstual di seluruh modul agar ritme visual cepat dipindai tanpa ornamentasi berlebih.
+- **Kustomisasi & Penghapusan Universal Semua Sektor (`managed-select.tsx`, `constants.ts`, modul K3)**:
+  - `ManagedSelect` mendukung penambahan opsi kustom maupun penyembunyian/penghapusan opsi bawaan (`__hidden__*`) serta tombol *Pulihkan bawaan*.
+  - `HarianView` mendukung *Kustomisasi Item* (tambah/hapus kategori & poin periksa, pulihkan bawaan); `InspeksiView` mendukung hapus poin & simpan template per jenis inspeksi; `TbmView` mendukung tambah/hapus preset topik; `IzinView` mendukung tambah/hapus syarat PTW; `TemuanView` mendukung sumber temuan kustom & tombol hapus CAPA; `KecelakaanView` & `AuditView` memperluas jenis laporan/cedera/audit; `IbprView` menyediakan pembersihan cepat data contoh (`Bersihkan Contoh`).
+  - `PengaturanView` menghadirkan **5 Profil Sektor Industri Universal** (`Umum & Manufaktur`, `Konstruksi & Proyek Sipil`, `Energi, Migas & Laboratorium B3`, `Gudang, Ritel & Logistik`, `Perkantoran, Klinik & Fasilitas`) untuk mengganti template Inspeksi Harian, TBM, PTW, dan starter IBPR dalam satu klik.
+

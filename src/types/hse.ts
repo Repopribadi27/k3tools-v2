@@ -20,9 +20,15 @@ export type IncidentType =
   | 'Kecelakaan Kerja'
   | 'Near Miss'
   | 'Kondisi Tidak Aman'
-  | 'Tindakan Tidak Aman';
+  | 'Tindakan Tidak Aman'
+  | (string & {});
 
-export type InjuryCategory = 'Ringan' | 'Sedang' | 'Berat' | 'Fatal';
+export type InjuryCategory =
+  | 'Ringan'
+  | 'Sedang'
+  | 'Berat'
+  | 'Fatal'
+  | (string & {});
 
 export type PermitStatus = 'Aktif' | 'Selesai' | 'Ditutup';
 
@@ -170,7 +176,7 @@ export interface AuditRecord {
   date: string;
   area: string;
   auditor: string;
-  jenis: 'Internal' | 'Eksternal';
+  jenis: 'Internal' | 'Eksternal' | (string & {});
   status: 'Terjadwal' | 'Selesai';
   temuan: number;
   note: string;

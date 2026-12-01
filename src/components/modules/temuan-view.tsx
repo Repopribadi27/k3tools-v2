@@ -41,7 +41,9 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
+import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
+import { K3SealButton } from '@/components/ui/seal-button';
 import type {
   FindingRecord,
   FindingStatus,
@@ -63,6 +65,7 @@ export function TemuanView() {
   // Create form state
   const [date, setDate] = useState(todayIso());
   const [location, setLocation] = useState('');
+  const [source, setSource] = useState('Observasi Lapangan');
   const [pic, setPic] = useState('');
   const [desc, setDesc] = useState('');
   const [freq, setFreq] = useState<FrequencyLevel>('Sedang');
@@ -78,6 +81,7 @@ export function TemuanView() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDate, setEditDate] = useState(todayIso());
   const [editLocation, setEditLocation] = useState('');
+  const [editSource, setEditSource] = useState('Observasi Lapangan');
   const [editPic, setEditPic] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [editFreq, setEditFreq] = useState<FrequencyLevel>('Sedang');
@@ -90,6 +94,7 @@ export function TemuanView() {
   const [editClosedFoto, setEditClosedFoto] = useState('');
   const [editClosedFotoBlob, setEditClosedFotoBlob] = useState<Blob | null>(null);
   const [savingCapa, setSavingCapa] = useState(false);
+  const [compareSplit, setCompareSplit] = useState(50);
 
   const computedCat = calcRiskCategory(freq, sev);
   const editComputedCat = calcRiskCategory(editFreq, editSev);
@@ -124,6 +129,7 @@ export function TemuanView() {
     setEditingId(f.id);
     setEditDate(f.date || today);
     setEditLocation(f.location || '');
+    setEditSource(f.source || 'Observasi Lapangan');
     setEditPic(f.pic || '');
     setEditDesc(f.desc || '');
     setEditFreq(f.freq);
@@ -194,7 +200,7 @@ export function TemuanView() {
         pic: pic.trim(),
         deadline,
         status,
-        source: 'Manual',
+        source: source || 'Manual',
         foto: fotoUrl || undefined,
         actionNote: createActionNote.trim() || undefined,
         closedAt: status === 'Close' ? today : undefined,
@@ -219,8 +225,7 @@ export function TemuanView() {
     }
   };
 
-  const handleSaveCapa = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveCapaData = async () => {
     if (!editingId || !editDesc.trim()) {
       toast.error('Deskripsi temuan tidak boleh kosong.');
       return;
@@ -261,6 +266,7 @@ export function TemuanView() {
             ...f,
             date: editDate || today,
             location: editLocation.trim(),
+            source: editSource || f.source || 'Manual',
             pic: editPic.trim(),
             desc: editDesc.trim(),
             freq: editFreq,
@@ -276,11 +282,20 @@ export function TemuanView() {
         }),
       }));
 
-      toast.success('Detail temuan & CAPA diperbarui');
+      toast.success(
+        editStatus === 'Close'
+          ? 'Temuan resmi disahkan & ditutup'
+          : 'Detail temuan & CAPA diperbarui'
+      );
       setEditingId(null);
     } finally {
       setSavingCapa(false);
     }
+  };
+
+  const handleSaveCapa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveCapaData();
   };
 
   const handleStatusChange = (id: string, nextStatus: FindingStatus) => {
@@ -396,6 +411,7 @@ export function TemuanView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={AlertTriangle}
         eyebrow="Modul 04 — Temuan & Tindak Lanjut"
         title="Temuan Bahaya & Action Tracking"
         description="Kelola temuan inspeksi, near-miss, dan observasi lapangan dalam tampilan Tabel atau Kanban Board. Kategori risiko terhitung otomatis dari matriks IBPR 5×5."
@@ -983,18 +999,40 @@ export function TemuanView() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="fd-loc" className={fieldLabelClass}>
-              Lokasi / Area
-            </label>
-            <input
-              id="fd-loc"
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="mis. Gudang — Jalur Forklift"
-              className={fieldInputClass}
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="fd-loc" className={fieldLabelClass}>
+                Lokasi / Area
+              </label>
+              <input
+                id="fd-loc"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="mis. Area Kerja / Gudang / Proyek"
+                className={fieldInputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="fd-source" className={fieldLabelClass}>
+                Sumber Temuan
+              </label>
+              <ManagedSelect
+                id="fd-source"
+                value={source}
+                onChange={setSource}
+                optionsKey="sumber-temuan"
+                defaults={[
+                  'Inspeksi K3',
+                  'Inspeksi Harian',
+                  'Observasi Lapangan',
+                  'Laporan Pekerja',
+                  'Audit Internal',
+                  'Manual',
+                ]}
+                className={fieldInputClass}
+              />
+            </div>
           </div>
 
           <div>
@@ -1218,6 +1256,27 @@ export function TemuanView() {
           </div>
 
           <div>
+            <label htmlFor="ed-source" className={fieldLabelClass}>
+              Sumber Temuan
+            </label>
+            <ManagedSelect
+              id="ed-source"
+              value={editSource}
+              onChange={setEditSource}
+              optionsKey="sumber-temuan"
+              defaults={[
+                'Inspeksi K3',
+                'Inspeksi Harian',
+                'Observasi Lapangan',
+                'Laporan Pekerja',
+                'Audit Internal',
+                'Manual',
+              ]}
+              className={fieldInputClass}
+            />
+          </div>
+
+          <div>
             <label htmlFor="ed-desc" className={fieldLabelClass}>
               Deskripsi Temuan *
             </label>
@@ -1303,6 +1362,61 @@ export function TemuanView() {
               className={fieldInputClass}
             />
           </div>
+
+          {/* Interactive Before vs After Slider when both photos exist */}
+          {editFoto && editClosedFoto && (
+            <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 p-3 space-y-2.5">
+              <div className="flex items-center justify-between text-[10.5px] font-mono uppercase tracking-wider">
+                <span className="text-[var(--text-secondary)] font-semibold">
+                  Komparasi Geser Before / After
+                </span>
+                <span className="text-[var(--accent)] tabular-nums">
+                  {compareSplit}%
+                </span>
+              </div>
+              <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-[var(--border-default)] select-none">
+                <Image
+                  src={editFoto}
+                  alt="Kondisi awal sebelum perbaikan"
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{ clipPath: `inset(0 ${100 - compareSplit}% 0 0)` }}
+                >
+                  <Image
+                    src={editClosedFoto}
+                    alt="Kondisi sesudah perbaikan CAPA"
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+                <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] text-[#fff7ed]">
+                  AFTER CAPA
+                </span>
+                <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] text-[#fbbf24]">
+                  BEFORE
+                </span>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#fff7ed] shadow"
+                  style={{ left: `${compareSplit}%` }}
+                />
+              </div>
+              <input
+                type="range"
+                min={5}
+                max={95}
+                value={compareSplit}
+                onChange={(e) => setCompareSplit(Number(e.target.value))}
+                aria-label="Geser perbandingan foto before dan after"
+                className="w-full accent-[var(--accent)] cursor-ew-resize"
+              />
+            </div>
+          )}
 
           {/* Before / After Photo Evidence */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1397,17 +1511,40 @@ export function TemuanView() {
             </div>
           </div>
 
-          <div className="pt-2 flex justify-end gap-2 border-t border-[var(--border-default)]">
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)]">
             <Button
               type="button"
-              variant="ghost"
-              onClick={() => setEditingId(null)}
+              variant="danger"
+              size="sm"
+              onClick={() => {
+                if (editingId) handleDelete(editingId);
+              }}
             >
-              Tutup
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Hapus</span>
             </Button>
-            <Button type="submit" disabled={savingCapa}>
-              {savingCapa ? 'Menyimpan...' : 'Simpan Verifikasi CAPA'}
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setEditingId(null)}
+              >
+                Tutup
+              </Button>
+              {editStatus === 'Close' ? (
+                <K3SealButton
+                  label={savingCapa ? 'Menyimpan...' : 'Tahan untuk Sahkan Close'}
+                  variant="emerald"
+                  onSeal={() => {
+                    if (!savingCapa) void saveCapaData();
+                  }}
+                />
+              ) : (
+                <Button type="submit" disabled={savingCapa}>
+                  {savingCapa ? 'Menyimpan...' : 'Simpan Verifikasi CAPA'}
+                </Button>
+              )}
+            </div>
           </div>
         </form>
       </SlideDrawer>

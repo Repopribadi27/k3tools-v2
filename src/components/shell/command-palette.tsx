@@ -4,15 +4,18 @@ import React, { useEffect } from 'react';
 import { Command } from 'cmdk';
 import {
   BookOpen,
+  ClipboardCopy,
   CloudUpload,
   ExternalLink,
   Keyboard,
   Layers,
   Megaphone,
   Moon,
+  Plus,
   Search,
   ShieldAlert,
   Sun,
+  Users,
 } from 'lucide-react';
 import { REGULATIONS } from '@/lib/hse/constants';
 import { NAV_MODULES } from '@/lib/hse/navigation';
@@ -24,6 +27,8 @@ interface CommandPaletteProps {
   onOpenChange: (open: boolean) => void;
   onSelectModule: (slug: ModuleSlug) => void;
   onOpenShortcuts: () => void;
+  onQuickCapture?: () => void;
+  onOpenHandover?: () => void;
 }
 
 export function CommandPalette({
@@ -31,8 +36,10 @@ export function CommandPalette({
   onOpenChange,
   onSelectModule,
   onOpenShortcuts,
+  onQuickCapture,
+  onOpenHandover,
 }: CommandPaletteProps) {
-  const { db, theme, toggleTheme, toggleDensity, forceCloudSync } = useHse();
+  const { db, theme, outdoor, toggleTheme, toggleDensity, toggleOutdoor, forceCloudSync } = useHse();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -215,6 +222,51 @@ export function CommandPalette({
               heading="Aksi Cepat"
               className="mt-2 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-muted)]"
             >
+              {onQuickCapture && (
+                <Command.Item
+                  value="aksi lapor temuan cepat bahaya nearmiss"
+                  onSelect={() => {
+                    onOpenChange(false);
+                    onQuickCapture();
+                  }}
+                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-primary)] aria-selected:bg-[var(--accent-soft)]"
+                >
+                  <Plus className="h-4 w-4 text-[var(--accent)]" />
+                  <span className="flex-1">Lapor Temuan Cepat dari Sini</span>
+                  <kbd className="rounded border border-[var(--border-default)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    N
+                  </kbd>
+                </Command.Item>
+              )}
+              {onOpenHandover && (
+                <Command.Item
+                  value="aksi serah terima shift handover logbook laporan whatsapp"
+                  onSelect={() => {
+                    onOpenChange(false);
+                    onOpenHandover();
+                  }}
+                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-primary)] aria-selected:bg-[var(--accent-soft)]"
+                >
+                  <Users className="h-4 w-4 text-[var(--accent)]" />
+                  <span className="flex-1">Serah Terima Shift &amp; Salin Ringkasan WA</span>
+                  <kbd className="rounded border border-[var(--border-default)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                    H
+                  </kbd>
+                </Command.Item>
+              )}
+              <Command.Item
+                value="aksi kontras tinggi lapangan outdoor sunlight mode"
+                onSelect={() => {
+                  toggleOutdoor();
+                  onOpenChange(false);
+                }}
+                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-xs text-[var(--text-secondary)] aria-selected:bg-[var(--accent-soft)] aria-selected:text-[var(--text-primary)]"
+              >
+                <ClipboardCopy className="h-4 w-4 text-[var(--accent)]" />
+                <span>
+                  {outdoor ? 'Matikan' : 'Aktifkan'} Mode Kontras Lapangan (Outdoor)
+                </span>
+              </Command.Item>
               <Command.Item
                 value="aksi tema terang gelap toggle theme"
                 onSelect={() => {

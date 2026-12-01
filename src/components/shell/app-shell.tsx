@@ -11,12 +11,14 @@ import {
 import {
   Activity,
   AlertTriangle,
+  Bell,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Cloud,
   CloudOff,
+  Contrast,
   FileKey2,
   HardDrive,
   Keyboard,
@@ -26,13 +28,15 @@ import {
   LogOut,
   Megaphone,
   Menu,
+  Plus,
   RefreshCw,
   Rows3,
   Search,
+  UserCheck,
   X,
 } from 'lucide-react';
 import { ClipboardCheck, FileBarChart2, Gauge, ShieldCheck } from 'lucide-react';
-import { computeK3Score, todayIso } from '@/lib/hse/calculations';
+import { computeK3Score, daysUntil, todayIso } from '@/lib/hse/calculations';
 import { NAV_GROUPS, NAV_MODULES } from '@/lib/hse/navigation';
 import { useHse } from '@/lib/store/hse-store';
 import { cn } from '@/lib/utils';
@@ -41,11 +45,13 @@ import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import { Dock, DockIcon } from '@/components/ui/dock';
 import { CommandPalette } from '@/components/shell/command-palette';
 import { EmergencyDrawer } from '@/components/shell/emergency-drawer';
+import { QuickCaptureDrawer } from '@/components/shell/quick-capture-drawer';
 import type { ModuleSlug } from '@/types/hse';
 
 interface AppShellProps {
   activeModule: ModuleSlug;
   onSelectModule: (slug: ModuleSlug) => void;
+  onOpenHandover?: () => void;
   children: React.ReactNode;
 }
 
@@ -53,13 +59,15 @@ const DOCK_ACTIONS: Array<{
   slug?: ModuleSlug;
   label: string;
   icon: typeof ListChecks;
-  action?: 'palette' | 'emergency';
+  action?: 'palette' | 'emergency' | 'capture' | 'handover';
 }> = [
+  { label: 'Lapor Cepat (N)', icon: Plus, action: 'capture' },
   { slug: 'harian', label: 'Inspeksi Harian', icon: ListChecks },
   { slug: 'temuan', label: 'Temuan & Kanban', icon: AlertTriangle },
   { slug: 'tbm', label: 'Toolbox Meeting', icon: Megaphone },
   { slug: 'izin', label: 'Izin Kerja (PTW)', icon: FileKey2 },
-  { label: 'Darurat & P3K', icon: LifeBuoy, action: 'emergency' },
+  { label: 'Serah Terima Shift (H)', icon: UserCheck, action: 'handover' },
+  { label: 'Darurat & P3K (E)', icon: LifeBuoy, action: 'emergency' },
   { label: 'Cari Cepat (⌘K)', icon: Search, action: 'palette' },
 ];
 
@@ -74,6 +82,7 @@ const GROUP_ICONS: Record<string, typeof Gauge> = {
 export function AppShell({
   activeModule,
   onSelectModule,
+  onOpenHandover,
   children,
 }: AppShellProps) {
   const {
@@ -83,8 +92,10 @@ export function AppShell({
     lastSavedAt,
     theme,
     density,
+    outdoor,
     toggleTheme,
     toggleDensity,
+    toggleOutdoor,
     signOut,
     forceCloudSync,
   } = useHse();
@@ -95,7 +106,9 @@ export function AppShell({
   const [moduleSwitcherOpen, setModuleSwitcherOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
-  const [dockVisible, setDockVisible] = useState(true);
+  const [quickCaptureOpen, setQuickCaptureOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [dockVisible, setDockVisible] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [clockText, setClockText] = useState('--:--:--');
@@ -154,6 +167,8 @@ export function AppShell({
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
         setModuleSwitcherOpen(false);
+        setAlertsOpen(false);
+        setQuickCaptureOpen(false);
         setShortcutsOpen(false);
         return;
       }
@@ -161,6 +176,15 @@ export function AppShell({
       if (e.key === '/') {
         e.preventDefault();
         setPaletteOpen(true);
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        setQuickCaptureOpen(true);
+      } else if (e.key.toLowerCase() === 'h' && onOpenHandover) {
+        e.preventDefault();
+        onOpenHandover();
+      } else if (e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setDockVisible((prev) => !prev);
       } else if (e.key.toLowerCase() === 't') {
         toggleTheme();
       } else if (e.key.toLowerCase() === 'e') {
@@ -171,7 +195,7 @@ export function AppShell({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleTheme]);
+  }, [toggleTheme, onOpenHandover]);
 
   const activeNav = NAV_MODULES.find((m) => m.slug === activeModule);
   const openFindingsCount = db.findings.filter((f) => f.status !== 'Close').length;
@@ -183,6 +207,92 @@ export function AppShell({
     (f) => f.status !== 'Close' && f.deadline && f.deadline < today
   ).length;
   const k3Readiness = useMemo(() => computeK3Score(db).score, [db]);
+  const shiftAlerts = useMemo(() => {
+    const items: Array<{
+      id: string;
+      title: string;
+      detail: string;
+      tone: 'danger' | 'warn';
+      target: ModuleSlug;
+    }> = [];
+    if (overdueFindingsCount > 0) {
+      items.push({
+        id: 'overdue',
+        title: `${overdueFindingsCount} Temuan Lewat Tenggat`,
+        detail: 'Membutuhkan verifikasi & penutupan CAPA segera',
+        tone: 'danger',
+        target: 'temuan',
+      });
+    }
+    const extrimCount = db.findings.filter(
+      (f) => f.status !== 'Close' && f.cat === 'Ekstrim'
+    ).length;
+    if (extrimCount > 0) {
+      items.push({
+        id: 'extrim',
+        title: `${extrimCount} Risiko Ekstrim Terbuka`,
+        detail: 'Pantau pengendalian di Kanban & Register IBPR',
+        tone: 'danger',
+        target: 'temuan',
+      });
+    }
+    const aparExpired = db.apar.filter((a) => a.exp && a.exp < today).length;
+    if (aparExpired > 0) {
+      items.push({
+        id: 'apar-exp',
+        title: `${aparExpired} APAR Kedaluwarsa`,
+        detail: 'Jadwalkan pengisian ulang atau inspeksi ulang unit',
+        tone: 'danger',
+        target: 'apar',
+      });
+    }
+    const aparSoon = db.apar.filter((a) => {
+      const d = daysUntil(a.exp);
+      return d !== null && d >= 0 && d <= 30;
+    }).length;
+    if (aparSoon > 0) {
+      items.push({
+        id: 'apar-soon',
+        title: `${aparSoon} APAR Jatuh Tempo ≤ 30 Hari`,
+        detail: 'Persiapkan pengadaan atau servis terjadwal',
+        tone: 'warn',
+        target: 'apar',
+      });
+    }
+    const compDue = db.compliance.filter((c) => {
+      if (c.status === 'Selesai') return false;
+      const d = daysUntil(c.due);
+      return d !== null && d <= 14;
+    }).length;
+    if (compDue > 0) {
+      items.push({
+        id: 'comp-due',
+        title: `${compDue} Kepatuhan Mendekati Tenggat`,
+        detail: 'Periksa berkas riksa uji atau sertifikasi personil',
+        tone: 'warn',
+        target: 'kepatuhan',
+      });
+    }
+    if (!db.daily.some((r) => r.date === today)) {
+      items.push({
+        id: 'daily-missing',
+        title: 'Inspeksi Harian Shift Belum Dicatat',
+        detail: 'Pengisian checklist harian memberi +5 poin kesiapan',
+        tone: 'warn',
+        target: 'harian',
+      });
+    }
+    if (!db.tbm.some((t) => t.date === today)) {
+      items.push({
+        id: 'tbm-missing',
+        title: 'Belum Ada Toolbox Meeting Hari Ini',
+        detail: 'Catat pengarahan singkat sebelum pekerjaan dimulai',
+        tone: 'warn',
+        target: 'tbm',
+      });
+    }
+    return items;
+  }, [db.apar, db.compliance, db.daily, db.findings, db.tbm, overdueFindingsCount, today]);
   const CORE_NAV_PILLS: Array<{
     slug: ModuleSlug;
     label: string;
@@ -203,14 +313,7 @@ export function AppShell({
     .join('')
     .toUpperCase();
 
-  // Grup berisi modul aktif selalu terbuka — sidebar tidak pernah tampil kosong.
-  useEffect(() => {
-    const activeGroup = NAV_MODULES.find((m) => m.slug === activeModule)?.group;
-    if (!activeGroup) return;
-    setCollapsedGroups((prev) =>
-      prev[activeGroup] ? { ...prev, [activeGroup]: false } : prev
-    );
-  }, [activeModule]);
+  const activeGroupName = NAV_MODULES.find((m) => m.slug === activeModule)?.group;
 
   const syncBadge = () => {
     if (!user?.cloud) {
@@ -257,25 +360,29 @@ export function AppShell({
       <div className="flex h-full flex-col">
         <div
           className={cn(
-            'p-2.5 pb-1',
-            isMobile && 'pt-[calc(0.625rem+env(safe-area-inset-top,0px))]'
+            'px-3 pb-3 pt-3.5 border-b border-[var(--border-subtle)]',
+            isMobile && 'pt-[calc(0.85rem+env(safe-area-inset-top,0px))]'
           )}
         >
           <div
             className={cn(
-              'k3-hero relative overflow-hidden flex items-center gap-3 rounded-2xl border border-[var(--border-default)] bg-[image:var(--hero-grad)] px-3.5 py-3 text-[var(--hero-fg)] shadow-[var(--shadow-card)]',
-              compact && 'justify-center px-2'
+              'flex items-center gap-3',
+              compact && 'justify-center px-0'
             )}
           >
-            <span aria-hidden="true" className="k3-hazard-dash absolute inset-x-0 top-0 h-1" />
-            <K3Logo className="h-10 w-10 shrink-0" />
+            <K3Logo
+              className={cn(
+                'shrink-0 drop-shadow-sm',
+                compact ? 'h-8 w-8' : 'h-9 w-9'
+              )}
+            />
             {!compact && (
               <div className="min-w-0 flex-1">
-                <div className="font-display text-[17px] font-bold tracking-tight text-[var(--hero-fg)] truncate">
-                  K3<span className="text-[var(--accent)]">Tools</span>
+                <div className="font-display text-[17px] font-bold tracking-tight text-[var(--text-primary)] truncate leading-none">
+                  K3<span className="text-[var(--accent-ink)]">Tools</span>
                 </div>
-                <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[var(--hero-dim)] truncate">
-                  HSE Telemetry v2
+                <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--text-muted)] truncate">
+                  Universal HSE v2
                 </div>
               </div>
             )}
@@ -284,12 +391,55 @@ export function AppShell({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Tutup menu"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--hero-dim)] text-[var(--hero-dim)] transition-colors hover:bg-[var(--accent-soft)] hover:text-[var(--hero-fg)] cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
+          {isMobile && (
+            <div className="mt-2.5 space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setPaletteOpen(true);
+                }}
+                className="flex w-full items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/80 px-3 py-2.5 text-xs text-[var(--text-muted)] cursor-pointer active:scale-[0.98]"
+              >
+                <Search className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span className="flex-1 text-left">Cari modul, temuan, regulasi...</span>
+              </button>
+              <div className="grid grid-cols-2 gap-1.5">
+                {onOpenHandover && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenHandover();
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-2 text-[11px] font-semibold text-[var(--accent)] cursor-pointer"
+                  >
+                    <UserCheck className="h-3.5 w-3.5" />
+                    <span>Handover</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={toggleOutdoor}
+                  className={cn(
+                    'flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] font-semibold cursor-pointer',
+                    outdoor
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                  )}
+                >
+                  <Contrast className="h-3.5 w-3.5" />
+                  <span>{outdoor ? 'Lapangan On' : 'Kontras Site'}</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         <nav
@@ -299,6 +449,8 @@ export function AppShell({
           {NAV_GROUPS.map((group) => {
             const items = NAV_MODULES.filter((m) => m.group === group);
             const GroupIcon = GROUP_ICONS[group];
+            // Grup berisi modul aktif selalu terbuka — sidebar tidak pernah tampil kosong.
+            const isGroupCollapsed = Boolean(collapsedGroups[group]) && group !== activeGroupName;
             return (
               <div key={group}>
                 {!compact && (
@@ -310,7 +462,7 @@ export function AppShell({
                         [group]: !prev[group],
                       }))
                     }
-                    aria-expanded={!collapsedGroups[group]}
+                    aria-expanded={!isGroupCollapsed}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] cursor-pointer"
                   >
                     <span
@@ -330,13 +482,13 @@ export function AppShell({
                     <ChevronDown
                       className={cn(
                         'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
-                        collapsedGroups[group] && '-rotate-90'
+                        isGroupCollapsed && '-rotate-90'
                       )}
                     />
                   </button>
                 )}
                 <AnimatePresence initial={false}>
-                  {(compact || !collapsedGroups[group]) && (
+                  {(compact || !isGroupCollapsed) && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
@@ -614,11 +766,14 @@ export function AppShell({
         )}
       </AnimatePresence>
 
-      {/* Backdrop for Navbar Module Switcher */}
-      {moduleSwitcherOpen && (
+      {/* Backdrop for Navbar Popovers */}
+      {(moduleSwitcherOpen || alertsOpen) && (
         <div
           className="no-print fixed inset-0 z-20"
-          onClick={() => setModuleSwitcherOpen(false)}
+          onClick={() => {
+            setModuleSwitcherOpen(false);
+            setAlertsOpen(false);
+          }}
           aria-hidden="true"
         />
       )}
@@ -667,7 +822,7 @@ export function AppShell({
               <Menu className="h-[18px] w-[18px]" />
             </button>
 
-            <div className="relative min-w-0 max-w-[180px] sm:max-w-[220px] xl:max-w-[195px] 2xl:max-w-[240px]">
+            <div className="relative min-w-0 flex-1 sm:flex-initial sm:max-w-[220px] xl:max-w-[195px] 2xl:max-w-[240px]">
               <button
                 type="button"
                 onClick={() => setModuleSwitcherOpen((v) => !v)}
@@ -835,8 +990,124 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Right Cluster: Omni-Search + Shift Clock + Darurat SOS + Utilities */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right Cluster: Quick Capture + Alerts + Omni-Search + Darurat SOS + Utilities */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setQuickCaptureOpen(true)}
+              title="Lapor Temuan Cepat (N)"
+              aria-label="Lapor Temuan Cepat"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-xl bg-[image:var(--btn-grad)] text-xs font-semibold text-[var(--accent-fg)] k3-sheen hover:brightness-105 active:scale-[0.96] transition-[filter,transform] cursor-pointer"
+            >
+              <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+              <span className="hidden 2xl:inline">Lapor</span>
+            </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setModuleSwitcherOpen(false);
+                  setAlertsOpen((v) => !v);
+                }}
+                aria-expanded={alertsOpen}
+                aria-label="Pusat Peringatan Shift"
+                title={`Pusat Peringatan Shift (${shiftAlerts.length})`}
+                className={cn(
+                  'relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border transition-colors cursor-pointer active:scale-95',
+                  alertsOpen
+                    ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                <Bell className="h-4 w-4" />
+                {shiftAlerts.length > 0 && (
+                  <span
+                    className={cn(
+                      'absolute -right-1 -top-1 flex min-w-[16px] h-4 items-center justify-center rounded-full px-1 font-mono text-[9px] font-bold text-white shadow-sm',
+                      shiftAlerts.some((a) => a.tone === 'danger')
+                        ? 'bg-[var(--status-danger)]'
+                        : 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                    )}
+                  >
+                    {shiftAlerts.length}
+                  </span>
+                )}
+              </button>
+
+              <AnimatePresence>
+                {alertsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                    transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                    className="fixed inset-x-3 top-[70px] z-50 sm:inset-x-auto sm:absolute sm:right-0 sm:top-[calc(100%+0.5rem)] sm:w-[360px] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-elevated)]"
+                  >
+                    <div className="mb-2.5 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+                      <div>
+                        <div className="font-display text-sm font-bold text-[var(--text-primary)]">
+                          Pusat Peringatan Shift
+                        </div>
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                          {shiftLabel} · {shiftAlerts.length} Prioritas Aktif
+                        </div>
+                      </div>
+                      <span className="font-mono text-[10px] text-[var(--accent)]">
+                        K3 {k3Readiness}%
+                      </span>
+                    </div>
+
+                    {shiftAlerts.length === 0 ? (
+                      <div className="flex flex-col items-center gap-2 py-6 text-center">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--status-ok)]/30 bg-[var(--status-ok-bg)] text-[var(--status-ok)]">
+                          <ShieldCheck className="h-5 w-5" />
+                        </span>
+                        <div className="text-xs font-semibold text-[var(--text-primary)]">
+                          Semua Kendali Shift Normal
+                        </div>
+                        <p className="text-[11px] text-[var(--text-muted)]">
+                          Tidak ada temuan lewat tenggat, APAR kedaluwarsa, atau agenda hari ini yang terlewat.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="k3-scroll-contain max-h-[54vh] space-y-1.5 overflow-y-auto pr-0.5">
+                        {shiftAlerts.map((al) => (
+                          <button
+                            key={al.id}
+                            type="button"
+                            onClick={() => {
+                              onSelectModule(al.target);
+                              setAlertsOpen(false);
+                            }}
+                            className="group flex w-full items-start gap-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                          >
+                            <span
+                              className={cn(
+                                'mt-1.5 h-2 w-2 shrink-0 rounded-full',
+                                al.tone === 'danger'
+                                  ? 'bg-[var(--status-danger)] k3-breathe'
+                                  : 'bg-[var(--status-warn)]'
+                              )}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
+                                {al.title}
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-[var(--text-muted)] leading-snug">
+                                {al.detail}
+                              </div>
+                            </div>
+                            <ChevronRight className="mt-1 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -852,19 +1123,21 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setEmergencyOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] px-2.5 text-xs font-semibold text-[var(--status-danger)] hover:brightness-110 transition-[filter,transform] active:scale-[0.96] cursor-pointer"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-auto items-center justify-center gap-1.5 rounded-xl border border-[var(--status-danger)]/40 bg-[var(--status-danger-bg)] sm:px-2.5 text-xs font-semibold text-[var(--status-danger)] hover:brightness-110 transition-[filter,transform] active:scale-[0.96] cursor-pointer"
               title="Panduan Tanggap Darurat & P3K (E)"
+              aria-label="Panduan Tanggap Darurat & P3K"
             >
-              <span className="relative flex h-2 w-2 shrink-0 sm:hidden">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--status-danger)] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--status-danger)]" />
-              </span>
               <LifeBuoy className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Darurat</span>
             </button>
 
-            <div className="hidden lg:flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ok)] animate-pulse" />
+            <button
+              type="button"
+              onClick={() => onOpenHandover?.()}
+              title="Buka Serah Terima Shift & Salin WA (H)"
+              className="hidden 2xl:flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-border)] cursor-pointer transition-colors"
+            >
+              <span className="k3-breathe h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" />
               <span className="text-[var(--text-muted)]">
                 {shiftLabel.replace('Shift ', '')}
               </span>
@@ -872,10 +1145,10 @@ export function AppShell({
               <span className="tabular-nums font-medium text-[var(--text-primary)]">
                 {clockText.slice(0, 5)}
               </span>
-              <span className="hidden 2xl:inline tabular-nums text-[var(--text-muted)]">
+              <span className="tabular-nums text-[var(--text-muted)]">
                 {clockText.slice(5)}
               </span>
-            </div>
+            </button>
 
             <button
               type="button"
@@ -897,11 +1170,18 @@ export function AppShell({
 
             <button
               type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-label="Pencarian global"
-              className="flex h-9 w-9 md:hidden items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/80 text-[var(--text-secondary)] active:scale-95 transition-transform"
+              onClick={toggleOutdoor}
+              title={outdoor ? 'Matikan mode kontras lapangan' : 'Aktifkan mode kontras lapangan (sinar matahari)'}
+              aria-label="Mode kontras lapangan"
+              aria-pressed={outdoor}
+              className={cn(
+                'hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border bg-[var(--bg-elevated)]/60 transition-colors cursor-pointer active:scale-95',
+                outdoor
+                  ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
             >
-              <Search className="h-4 w-4" />
+              <Contrast className="h-4 w-4" />
             </button>
 
             <button
@@ -921,7 +1201,11 @@ export function AppShell({
               <Rows3 className="h-4 w-4" />
             </button>
 
-            <AnimatedThemeToggler theme={theme} onToggleTheme={toggleTheme} />
+            <AnimatedThemeToggler
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl"
+            />
 
             <button
               type="button"
@@ -1012,7 +1296,7 @@ export function AppShell({
                   className={cn(
                     'relative z-10',
                     tab.slug === 'temuan' &&
-                      'flex h-10 w-10 -translate-y-2.5 items-center justify-center rounded-full border border-[var(--border-default)] bg-[image:var(--btn-grad)] text-[var(--bg-canvas)] shadow-[var(--glow-accent)]'
+                      'flex h-10 w-10 -translate-y-2.5 items-center justify-center rounded-full border border-[var(--border-default)] bg-[image:var(--btn-grad)] text-[var(--accent-fg)] shadow-[var(--glow-accent)]'
                   )}
                 >
                   <Icon className="h-[18px] w-[18px]" />
@@ -1044,12 +1328,15 @@ export function AppShell({
                   const Icon = item.icon;
                   const isActive = item.slug ? activeModule === item.slug : false;
                   const isEmergency = item.action === 'emergency';
+                  const isCapture = item.action === 'capture';
                   return (
                     <DockIcon
                       key={item.label}
                       onClick={() => {
                         if (item.action === 'palette') setPaletteOpen(true);
                         else if (item.action === 'emergency') setEmergencyOpen(true);
+                        else if (item.action === 'capture') setQuickCaptureOpen(true);
+                        else if (item.action === 'handover') onOpenHandover?.();
                         else if (item.slug) onSelectModule(item.slug);
                       }}
                       title={item.label}
@@ -1058,9 +1345,11 @@ export function AppShell({
                         'group border',
                         isEmergency
                           ? 'border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] text-[var(--status-danger)]'
-                          : isActive
-                            ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                            : 'border-transparent bg-[var(--bg-elevated)]/80 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                          : isCapture
+                            ? 'border-transparent bg-[image:var(--btn-grad)] text-[var(--accent-fg)]'
+                            : isActive
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                              : 'border-transparent bg-[var(--bg-elevated)]/80 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                       )}
                     >
                       <Icon className="h-[17px] w-[17px]" />
@@ -1081,14 +1370,22 @@ export function AppShell({
         <button
           type="button"
           onClick={() => setDockVisible((v) => !v)}
-          title={dockVisible ? 'Sembunyikan Quick Dock' : 'Tampilkan Quick Dock'}
-          aria-label={dockVisible ? 'Sembunyikan Quick Dock' : 'Tampilkan Quick Dock'}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/90 text-[var(--text-muted)] hover:text-[var(--text-primary)] shadow-lg backdrop-blur-md transition-colors cursor-pointer"
+          title={dockVisible ? 'Sembunyikan Quick Dock (D)' : 'Buka Quick Dock (D)'}
+          aria-label={dockVisible ? 'Sembunyikan Quick Dock' : 'Buka Quick Dock'}
+          className={cn(
+            'flex items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/92 text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-md transition-colors cursor-pointer',
+            dockVisible ? 'h-10 w-10' : 'h-9 gap-1.5 px-2.5'
+          )}
         >
           {dockVisible ? (
             <ChevronDown className="h-4 w-4" />
           ) : (
-            <ChevronUp className="h-4 w-4" />
+            <>
+              <ChevronUp className="h-3.5 w-3.5 text-[var(--accent)]" />
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                Dock
+              </span>
+            </>
           )}
         </button>
       </div>
@@ -1098,11 +1395,19 @@ export function AppShell({
         onClose={() => setEmergencyOpen(false)}
       />
 
+      <QuickCaptureDrawer
+        open={quickCaptureOpen}
+        onClose={() => setQuickCaptureOpen(false)}
+        onCreated={() => onSelectModule('temuan')}
+      />
+
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         onSelectModule={onSelectModule}
         onOpenShortcuts={() => setShortcutsOpen(true)}
+        onQuickCapture={() => setQuickCaptureOpen(true)}
+        onOpenHandover={onOpenHandover}
       />
 
       {shortcutsOpen && (
@@ -1135,6 +1440,9 @@ export function AppShell({
             <div className="divide-y divide-[var(--border-default)] text-xs">
               {[
                 { keys: 'Ctrl + K / /', desc: 'Buka pencarian & lompat modul' },
+                { keys: 'N', desc: 'Lapor temuan cepat dari modul mana pun' },
+                { keys: 'H', desc: 'Buka Serah Terima Shift & Salin WA' },
+                { keys: 'D', desc: 'Tampilkan / sembunyikan Quick Dock desktop' },
                 { keys: 'E', desc: 'Buka panduan Tanggap Darurat & P3K' },
                 { keys: 'T', desc: 'Ganti tema Terang / Gelap' },
                 { keys: '?', desc: 'Tampilkan daftar pintasan ini' },

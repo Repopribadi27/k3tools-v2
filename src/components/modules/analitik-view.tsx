@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Activity,
   AlertTriangle,
   ClipboardCheck,
+  Filter,
   Flame,
   Megaphone,
+  RotateCcw,
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react';
@@ -27,10 +30,18 @@ import {
   YAxis,
 } from 'recharts';
 import { useHse } from '@/lib/store/hse-store';
-import { PageHeader, Panel, PanelHeader } from '@/components/ui/primitives';
 import { cn } from '@/lib/utils';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import { PageHeader, Panel, PanelHeader } from '@/components/ui/primitives';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const QUARTERS: Array<{ id: 'all' | 'q1' | 'q2' | 'q3' | 'q4'; label: string; months: number[] }> = [
+  { id: 'all', label: '1 Tahun', months: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+  { id: 'q1', label: 'TW 1', months: [0, 1, 2] },
+  { id: 'q2', label: 'TW 2', months: [3, 4, 5] },
+  { id: 'q3', label: 'TW 3', months: [6, 7, 8] },
+  { id: 'q4', label: 'TW 4', months: [9, 10, 11] },
+];
 
 const TOOLTIP_STYLE = {
   backgroundColor: 'var(--bg-elevated)',
@@ -54,21 +65,23 @@ function StatCard({
   icon: Icon,
   tint,
   value,
+  suffix = '',
   label,
   sub,
 }: {
   icon: typeof Activity;
   tint: string;
-  value: string;
+  value: number;
+  suffix?: string;
   label: string;
   sub: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)]">
+    <div className="rounded-2xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] p-4 shadow-[var(--shadow-card)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="font-display text-3xl font-bold tabular-nums text-[var(--text-primary)]">
-            {value}
+            <AnimatedNumber value={value} suffix={suffix} />
           </div>
           <div className="mt-1 text-[12px] font-semibold text-[var(--text-secondary)]">{label}</div>
           <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{sub}</div>
@@ -88,39 +101,85 @@ export function AnalitikView() {
   const { db } = useHse();
   const year = new Date().getFullYear();
   const today = new Date().toISOString().slice(0, 10);
+  const [quarter, setQuarter] = useState<'all' | 'q1' | 'q2' | 'q3' | 'q4'>('all');
+  const [selectedArea, setSelectedArea] = useState('Semua Area');
+
+  const availableAreas = useMemo(() => {
+    const set = new Set<string>();
+    db.findings.forEach((f) => f.location?.trim() && set.add(f.location.trim()));
+    db.inspections.forEach((i) => i.area?.trim() && set.add(i.area.trim()));
+    db.tbm.forEach((t) => t.area?.trim() && set.add(t.area.trim()));
+    db.incidents.forEach((x) => x.loc?.trim() && set.add(x.loc.trim()));
+    db.apar.forEach((a) => a.lokasi?.trim() && set.add(a.lokasi.trim()));
+    return ['Semua Area', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
+  }, [db]);
+
+  const activeArea = availableAreas.includes(selectedArea) ? selectedArea : 'Semua Area';
+  const isAreaFiltered = activeArea !== 'Semua Area';
+  const quarterMeta = QUARTERS.find((q) => q.id === quarter) || QUARTERS[0];
 
   const data = useMemo(() => {
+    const monthIndices = quarterMeta.months;
+    const monthPrefixes = new Set(
+      monthIndices.map((m) => `${year}-${String(m + 1).padStart(2, '0')}`)
+    );
+    const inPeriod = (ds?: string) => {
+      if (!ds) return false;
+      if (quarter === 'all') return ds.startsWith(String(year));
+      return monthPrefixes.has(ds.slice(0, 7));
+    };
+
+    const scopedIncidents = db.incidents.filter(
+      (r) => (!isAreaFiltered || (r.loc || '').trim() === activeArea) && inPeriod(r.date)
+    );
+    const scopedInspections = db.inspections.filter(
+      (r) => (!isAreaFiltered || (r.area || '').trim() === activeArea) && inPeriod(r.date)
+    );
+    const scopedTbm = db.tbm.filter(
+      (r) => (!isAreaFiltered || (r.area || '').trim() === activeArea) && inPeriod(r.date)
+    );
+    const scopedFindings = db.findings.filter(
+      (r) => (!isAreaFiltered || (r.location || '').trim() === activeArea) && (quarter === 'all' || inPeriod(r.date))
+    );
+    const scopedApar = isAreaFiltered
+      ? db.apar.filter((a) => (a.lokasi || '').trim() === activeArea)
+      : db.apar;
+
     const monthKey = (m: number) => `${year}-${String(m + 1).padStart(2, '0')}`;
 
-    const trenInsiden = MONTHS.map((bulan, i) => {
-      const rows = db.incidents.filter((r) => (r.date || '').startsWith(monthKey(i)));
-      return { bulan, insiden: rows.length, lti: rows.filter((r) => r.lti).length };
+    const trenInsiden = monthIndices.map((i) => {
+      const mk = monthKey(i);
+      const rows = scopedIncidents.filter((r) => (r.date || '').startsWith(mk));
+      return { bulan: MONTHS[i], insiden: rows.length, lti: rows.filter((r) => r.lti).length };
     });
 
-    const aktivitas = MONTHS.map((bulan, i) => ({
-      bulan,
-      inspeksi: db.inspections.filter((r) => (r.date || '').startsWith(monthKey(i))).length,
-      tbm: db.tbm.filter((r) => (r.date || '').startsWith(monthKey(i))).length,
-    }));
+    const aktivitas = monthIndices.map((i) => {
+      const mk = monthKey(i);
+      return {
+        bulan: MONTHS[i],
+        inspeksi: scopedInspections.filter((r) => (r.date || '').startsWith(mk)).length,
+        tbm: scopedTbm.filter((r) => (r.date || '').startsWith(mk)).length,
+      };
+    });
 
     const temuanCat = (['Rendah', 'Sedang', 'Tinggi', 'Ekstrim'] as const)
       .map((cat) => ({
         name: cat,
-        value: db.findings.filter((f) => f.cat === cat).length,
+        value: scopedFindings.filter((f) => f.cat === cat).length,
         color: CAT_COLORS[cat],
       }))
       .filter((d) => d.value > 0);
 
     const statusCounts = (['Open', 'Proses', 'Close'] as const).map((st) => ({
       status: st,
-      value: db.findings.filter((f) => f.status === st).length,
+      value: scopedFindings.filter((f) => f.status === st).length,
     }));
 
-    const insidenTahunIni = db.incidents.filter((r) => (r.date || '').startsWith(String(year)));
-    const ltiCount = insidenTahunIni.filter((r) => r.lti).length;
-    const temuanSelesai = db.findings.filter((f) => f.status === 'Close').length;
-    const aparKedaluwarsa = db.apar.filter((a) => a.exp && a.exp < today).length;
-    const aparBaik = db.apar.filter((a) => a.kondisi === 'Baik' && (!a.exp || a.exp >= today)).length;
+    const ltiCount = scopedIncidents.filter((r) => r.lti).length;
+    const temuanSelesai = scopedFindings.filter((f) => f.status === 'Close').length;
+    const temuanTerbuka = scopedFindings.length - temuanSelesai;
+    const aparKedaluwarsa = scopedApar.filter((a) => a.exp && a.exp < today).length;
+    const aparBaik = scopedApar.filter((a) => a.kondisi === 'Baik' && (!a.exp || a.exp >= today)).length;
 
     const bulanTersibuk = aktivitas.reduce(
       (best, cur, i) =>
@@ -132,27 +191,36 @@ export function AnalitikView() {
       0
     );
 
+    const proactiveCount = scopedInspections.length + scopedTbm.length;
+    const reactiveCount = scopedIncidents.length + temuanTerbuka;
+    const ratioTotal = proactiveCount + reactiveCount;
+    const proactivePct = ratioTotal > 0 ? Math.round((proactiveCount / ratioTotal) * 100) : 100;
+
     return {
       trenInsiden,
       aktivitas,
       temuanCat,
       statusCounts,
-      totalTemuan: db.findings.length,
-      totalInsiden: insidenTahunIni.length,
-      rasioLti: insidenTahunIni.length
-        ? Math.round((ltiCount / insidenTahunIni.length) * 100)
+      totalTemuan: scopedFindings.length,
+      totalInsiden: scopedIncidents.length,
+      totalTbm: scopedTbm.length,
+      proactiveCount,
+      reactiveCount,
+      proactivePct,
+      rasioLti: scopedIncidents.length
+        ? Math.round((ltiCount / scopedIncidents.length) * 100)
         : 0,
-      persenSelesai: db.findings.length
-        ? Math.round((temuanSelesai / db.findings.length) * 100)
+      persenSelesai: scopedFindings.length
+        ? Math.round((temuanSelesai / scopedFindings.length) * 100)
         : 0,
-      totalApar: db.apar.length,
+      totalApar: scopedApar.length,
       aparKedaluwarsa,
-      persenAparSehat: db.apar.length ? Math.round((aparBaik / db.apar.length) * 100) : 0,
-      bulanTersibuk: MONTHS[bulanTersibuk],
-      bulanInsidenMax: MONTHS[bulanInsidenMax],
-      insidenMax: trenInsiden[bulanInsidenMax].insiden,
+      persenAparSehat: scopedApar.length ? Math.round((aparBaik / scopedApar.length) * 100) : 0,
+      bulanTersibuk: aktivitas[bulanTersibuk]?.bulan || MONTHS[0],
+      bulanInsidenMax: trenInsiden[bulanInsidenMax]?.bulan || MONTHS[0],
+      insidenMax: trenInsiden[bulanInsidenMax]?.insiden || 0,
     };
-  }, [db, year, today]);
+  }, [db, year, today, quarter, quarterMeta, activeArea, isAreaFiltered]);
 
   const insights: Array<{ icon: typeof Activity; tint: string; text: string }> = [
     {
@@ -190,45 +258,141 @@ export function AnalitikView() {
   return (
     <div className="space-y-6 k3-stagger">
       <PageHeader
+        icon={TrendingUp}
         eyebrow="Modul 16 — Laporan & Sistem"
         title="Analitik & Tren"
-        description={`Potret tren keselamatan ${year}: insiden, aktivitas pencegahan, profil risiko temuan, dan kesehatan sarana — dihitung langsung dari data operasional Anda.`}
+        description={`Potret tren keselamatan ${year} (${quarterMeta.label}${isAreaFiltered ? ` · ${activeArea}` : ''}): insiden, aktivitas pencegahan, profil risiko temuan, dan rasio kendali proaktif.`}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-0.5">
+              {QUARTERS.map((q) => {
+                const active = quarter === q.id;
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setQuarter(q.id)}
+                    className={cn(
+                      'relative rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors cursor-pointer',
+                      active
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                    )}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="analitik-quarter-pill"
+                        transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
+                        className="absolute inset-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
+                      />
+                    )}
+                    <span className="relative z-10">{q.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5">
+              <Filter className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
+              <select
+                aria-label="Filter area analitik"
+                value={activeArea}
+                onChange={(e) => setSelectedArea(e.target.value)}
+                className="cursor-pointer bg-transparent text-xs font-medium text-[var(--text-primary)] outline-none max-w-[160px]"
+              >
+                {availableAreas.map((ar) => (
+                  <option key={ar} value={ar}>
+                    {ar}
+                  </option>
+                ))}
+              </select>
+              {(quarter !== 'all' || isAreaFiltered) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuarter('all');
+                    setSelectedArea('Semua Area');
+                  }}
+                  title="Reset filter analitik"
+                  className="ml-1 inline-flex cursor-pointer items-center text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+        }
       />
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           icon={Activity}
-          tint="#f87171"
-          value={String(data.totalInsiden)}
-          label={`Insiden ${year}`}
+          tint="#f43f5e"
+          value={data.totalInsiden}
+          label={`Insiden (${quarterMeta.label})`}
           sub={`Rasio LTI ${data.rasioLti}% dari total kasus`}
         />
         <StatCard
           icon={ClipboardCheck}
           tint="#2fbf71"
-          value={`${data.persenSelesai}%`}
+          value={data.persenSelesai}
+          suffix="%"
           label="Temuan Selesai"
           sub={`${data.totalTemuan} total temuan tercatat`}
         />
         <StatCard
           icon={Megaphone}
-          tint="#4cc984"
-          value={String(db.tbm.length)}
+          tint="#38bdf8"
+          value={data.totalTbm}
           label="Toolbox Meeting"
-          sub="Total sesi TBM tercatat"
+          sub={`Sesi TBM (${quarterMeta.label})`}
         />
         <StatCard
           icon={Flame}
-          tint="#fb923c"
-          value={`${data.persenAparSehat}%`}
+          tint="#f59e0b"
+          value={data.persenAparSehat}
+          suffix="%"
           label="APAR Sehat"
-          sub={`${data.aparKedaluwarsa} unit kedaluwarsa dari ${data.totalApar}`}
+          sub={`${data.aparKedaluwarsa} kedaluwarsa dari ${data.totalApar}`}
         />
       </div>
+
+      {/* Proaktif vs Reaktif Safety Ratio Meter */}
+      <Panel>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="font-display text-sm font-bold text-[var(--text-primary)]">
+              Indeks Kendali Proaktif vs Reaktif ({quarterMeta.label})
+            </div>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              Membandingkan aksi pencegahan ({data.proactiveCount} inspeksi &amp; TBM) terhadap beban korektif ({data.reactiveCount} insiden &amp; temuan terbuka).
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="font-mono text-xs font-semibold text-[var(--status-ok)] tabular-nums">
+              {data.proactivePct}% Proaktif
+            </span>
+            <span className="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+              {100 - data.proactivePct}% Reaktif
+            </span>
+          </div>
+        </div>
+        <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+          <div
+            className="k3-fill k3-grad-ok h-full"
+            style={{ width: `${data.proactivePct}%` }}
+          />
+          <div
+            className="k3-fill k3-grad-danger h-full"
+            style={{ width: `${100 - data.proactivePct}%` }}
+          />
+        </div>
+      </Panel>
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Panel>
           <PanelHeader
+            icon={Activity}
             title="Tren Insiden & LTI"
             subtitle={`Jumlah kasus per bulan — ${year}`}
           />
@@ -261,6 +425,7 @@ export function AnalitikView() {
 
         <Panel>
           <PanelHeader
+            icon={ClipboardCheck}
             title="Aktivitas Pencegahan per Bulan"
             subtitle="Inspeksi terjadwal dan toolbox meeting"
           />
@@ -290,6 +455,7 @@ export function AnalitikView() {
 
         <Panel>
           <PanelHeader
+            icon={AlertTriangle}
             title="Temuan per Kategori Risiko"
             subtitle="Distribusi kategori IBPR pada seluruh temuan"
           />
@@ -342,6 +508,7 @@ export function AnalitikView() {
 
         <Panel>
           <PanelHeader
+            icon={ShieldCheck}
             title="Status Penyelesaian Temuan"
             subtitle="Open, dalam proses, dan sudah ditutup"
           />
@@ -380,6 +547,7 @@ export function AnalitikView() {
 
       <Panel>
         <PanelHeader
+          icon={TrendingUp}
           title="Wawasan Otomatis"
           subtitle="Ringkasan yang dihasilkan dari pola data Anda"
         />

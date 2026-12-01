@@ -49,26 +49,35 @@ export function PageHeader({
   eyebrow,
   title,
   description,
+  icon: Icon,
   actions,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  icon?: React.ComponentType<{ className?: string }>;
   actions?: React.ReactNode;
 }) {
   return (
     <div className="k3-enter flex flex-col gap-3.5 border-b border-[var(--border-default)] pb-4 mb-5 sm:gap-4 sm:pb-5 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--accent)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-          <span>{eyebrow}</span>
+      <div className="flex items-start gap-3.5 min-w-0">
+        {Icon && (
+          <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] shadow-[var(--shadow-card)] mt-0.5">
+            <Icon className="h-6 w-6" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            <span>{eyebrow}</span>
+          </div>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[34px] sm:leading-[1.12]">
+            {title}
+          </h1>
+          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+            {description}
+          </p>
         </div>
-        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-1 max-w-2xl text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-          {description}
-        </p>
       </div>
       {actions && (
         <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
@@ -102,27 +111,35 @@ export function Panel({
 export function PanelHeader({
   title,
   subtitle,
+  icon: Icon,
   right,
 }: {
   title: string;
   subtitle?: string;
+  icon?: React.ComponentType<{ className?: string }>;
   right?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 min-w-0">
+        {Icon ? (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
+            <Icon className="h-4 w-4" />
+          </span>
+        ) : (
           <span
             aria-hidden="true"
             className="h-4 w-[3px] shrink-0 rounded-full bg-[var(--accent)]"
           />
+        )}
+        <div className="min-w-0">
           <h2 className="font-display text-[17px] font-bold tracking-tight text-[var(--text-primary)]">
             {title}
           </h2>
+          {subtitle && (
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">{subtitle}</p>
+          )}
         </div>
-        {subtitle && (
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">{subtitle}</p>
-        )}
       </div>
       {right && <div className="flex items-center gap-2">{right}</div>}
     </div>
@@ -148,7 +165,7 @@ export function Button({
         size === 'md' && 'h-10 px-4 text-sm min-h-[42px]',
         size === 'lg' && 'h-11 px-5 text-sm min-h-[44px]',
         variant === 'primary' &&
-          'bg-[image:var(--btn-grad)] text-[var(--bg-canvas)] hover:opacity-90 border border-transparent k3-sheen',
+          'bg-[image:var(--btn-grad)] text-[var(--accent-fg)] shadow-[0_1px_2px_rgba(0,0,0,0.2)] hover:brightness-105 border border-transparent k3-sheen',
         variant === 'secondary' &&
           'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-default)] hover:bg-[var(--bg-subtle)]',
         variant === 'ghost' &&
@@ -193,7 +210,7 @@ export function RiskBadge({ category }: { category: RiskCategory | string }) {
     >
       <span
         aria-hidden="true"
-        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--bg-canvas)]"
+        className="h-1.5 w-1.5 shrink-0 rounded-full bg-current"
       />
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>{category}</span>

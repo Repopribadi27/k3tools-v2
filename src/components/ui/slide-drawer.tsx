@@ -48,11 +48,14 @@ export function SlideDrawer({
 
   if (!mounted) return null;
 
+  const isSmallScreen =
+    typeof window !== 'undefined' && window.innerWidth < 640;
+
   return createPortal(
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex justify-end"
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-stretch sm:justify-end"
           role="dialog"
           aria-modal="true"
           aria-labelledby="drawer-title"
@@ -66,16 +69,19 @@ export function SlideDrawer({
             className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
           />
           <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
+            initial={isSmallScreen ? { y: '100%' } : { x: '100%' }}
+            animate={{ x: 0, y: 0 }}
+            exit={isSmallScreen ? { y: '100%' } : { x: '100%' }}
             transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
             className={cn(
-              'relative z-10 flex h-dvh w-full flex-col border-l border-[var(--border-default)] bg-[var(--bg-surface)] shadow-2xl',
+              'relative z-10 flex max-h-[92dvh] sm:max-h-none sm:h-dvh w-full flex-col rounded-t-3xl sm:rounded-none border-t sm:border-t-0 sm:border-l border-[var(--border-default)] bg-[var(--bg-surface)] shadow-2xl',
               widthClass
             )}
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-default)] px-4 pb-3.5 pt-[calc(0.9rem+env(safe-area-inset-top,0px))] sm:px-6 sm:py-4">
+            <div className="sm:hidden flex justify-center pt-2.5 pb-1" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-[var(--border-strong)]" />
+            </div>
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-default)] px-4 pb-3.5 pt-2 sm:px-6 sm:py-4">
               <div>
                 <h2
                   id="drawer-title"

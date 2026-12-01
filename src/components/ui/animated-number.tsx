@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface AnimatedNumberProps {
   value: number | null;
@@ -14,6 +14,7 @@ export function AnimatedNumber({
   suffix = '',
 }: AnimatedNumberProps) {
   const [display, setDisplay] = useState<number>(value ?? 0);
+  const currentRef = useRef<number>(0);
 
   useEffect(() => {
     if (value === null || !Number.isFinite(value)) return;
@@ -23,16 +24,20 @@ export function AnimatedNumber({
 
     let rafId = 0;
     const duration = reduced ? 0 : 900;
-    const startVal = 0;
+    const startVal = currentRef.current;
     const startTime = performance.now();
 
     const step = (now: number) => {
       const progress =
         duration === 0 ? 1 : Math.min(1, (now - startTime) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(startVal + (value - startVal) * eased);
+      const next = startVal + (value - startVal) * eased;
+      currentRef.current = next;
+      setDisplay(next);
       if (progress < 1) {
         rafId = requestAnimationFrame(step);
+      } else {
+        currentRef.current = value;
       }
     };
     rafId = requestAnimationFrame(step);

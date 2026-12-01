@@ -29,6 +29,7 @@ import type { HseDatabase, SyncState, UserProfile } from '@/types/hse';
 const LOCAL_SESSION_KEY = 'k3tools_local_session';
 const THEME_KEY = 'k3_theme';
 const DENSITY_KEY = 'k3_density';
+const OUTDOOR_KEY = 'k3_outdoor';
 const dataStorageKey = (email: string) => `k3tools_data_${email.toLowerCase()}`;
 const legacyDataKey = (email: string) => `hse_data_${email.toLowerCase()}`;
 
@@ -41,9 +42,11 @@ interface HseContextValue {
   lastSavedAt: string | null;
   theme: 'dark' | 'light';
   density: 'comfortable' | 'compact';
+  outdoor: boolean;
   supabaseEnabled: boolean;
   toggleTheme: () => void;
   toggleDensity: () => void;
+  toggleOutdoor: () => void;
   updateDb: (updater: (prev: HseDatabase) => HseDatabase) => void;
   signInWithSupabase: (
     email: string,
@@ -120,6 +123,13 @@ const getDensitySnapshot = (): 'comfortable' | 'compact' => {
     return 'comfortable';
   }
 };
+const getOutdoorSnapshot = (): boolean => {
+  try {
+    return localStorage.getItem(OUTDOOR_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 function canonicalStringify(value: unknown): string {
   if (value === null || typeof value !== 'object')
@@ -151,6 +161,11 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     getDensitySnapshot,
     () => 'comfortable'
   );
+  const outdoor = useSyncExternalStore<boolean>(
+    subscribePrefs,
+    getOutdoorSnapshot,
+    () => false
+  );
 
   const pushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dbRef = useRef<HseDatabase>(db);
@@ -165,11 +180,14 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     schemaModeRef.current = schemaMode;
   }, [db, user, schemaMode]);
 
-  const applyDocumentTheme = useCallback((mode: 'dark' | 'light') => {
+  const applyDocumentTheme = useCallback((mode: 'dark' | 'light', isOutdoor?: boolean) => {
     document.documentElement.classList.toggle('light', mode === 'light');
     document.documentElement.classList.toggle('dark', mode === 'dark');
+    if (typeof isOutdoor === 'boolean') {
+      document.documentElement.classList.toggle('k3-outdoor', isOutdoor);
+    }
     document.documentElement.style.colorScheme = mode;
-    const color = mode === 'light' ? '#faf9f6' : '#131110';
+    const color = mode === 'light' ? '#f2f6f4' : '#080c10';
     let meta = document.querySelector<HTMLMetaElement>(
       'meta[data-k3-theme-color]'
     );
@@ -183,8 +201,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    applyDocumentTheme(theme);
-  }, [theme, applyDocumentTheme]);
+    applyDocumentTheme(theme, outdoor);
+  }, [theme, outdoor, applyDocumentTheme]);
 
   const toggleTheme = useCallback(() => {
     const next = getThemeSnapshot() === 'dark' ? 'light' : 'dark';
@@ -192,7 +210,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     style.textContent = '*,*::before,*::after{transition:none !important}';
     document.head.appendChild(style);
 
-    applyDocumentTheme(next);
+    applyDocumentTheme(next, getOutdoorSnapshot());
     void document.body.offsetHeight;
 
     requestAnimationFrame(() => {
@@ -220,6 +238,22 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       next === 'compact'
         ? 'Mode padat aktif — kepadatan tabel ditingkatkan'
         : 'Mode nyaman aktif'
+    );
+  }, []);
+
+  const toggleOutdoor = useCallback(() => {
+    const next = !getOutdoorSnapshot();
+    document.documentElement.classList.toggle('k3-outdoor', next);
+    try {
+      localStorage.setItem(OUTDOOR_KEY, next ? '1' : '0');
+      window.dispatchEvent(new Event(PREFS_EVENT));
+    } catch {
+      // Ignore
+    }
+    toast.success(
+      next
+        ? 'Mode Lapangan Kontras Tinggi aktif — lebih jelas di bawah sinar matahari'
+        : 'Mode kontras standar aktif'
     );
   }, []);
 
@@ -635,9 +669,11 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       lastSavedAt,
       theme,
       density,
+      outdoor,
       supabaseEnabled,
       toggleTheme,
       toggleDensity,
+      toggleOutdoor,
       updateDb,
       signInWithSupabase,
       signUpWithSupabase,
@@ -659,9 +695,11 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       lastSavedAt,
       theme,
       density,
+      outdoor,
       supabaseEnabled,
       toggleTheme,
       toggleDensity,
+      toggleOutdoor,
       updateDb,
       signInWithSupabase,
       signUpWithSupabase,

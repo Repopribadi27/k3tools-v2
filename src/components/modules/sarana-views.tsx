@@ -10,7 +10,9 @@ import {
   HardHat,
   Plus,
   Printer,
+  RotateCcw,
   Trash2,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PTW_PRECAUTION_TEMPLATES, createUid } from '@/lib/hse/constants';
@@ -35,6 +37,7 @@ import {
 } from '@/components/ui/primitives';
 import { ManagedSelect } from '@/components/ui/managed-select';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
+import { K3SealButton } from '@/components/ui/seal-button';
 import type { AparCondition, PermitStatus } from '@/types/hse';
 
 /* ===================== MODUL 07: APD ===================== */
@@ -112,6 +115,7 @@ export function ApdView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={HardHat}
         eyebrow="Modul 07 — Alat Pelindung Diri"
         title="Stok & Distribusi APD"
         description="Kelola inventaris APD dan catat pembagian ke pekerja. Mengacu pada kewajiban pengurus menyediakan APD secara cuma-cuma (UU 1/1970 Pasal 14 huruf c)."
@@ -534,6 +538,8 @@ export function ApdView() {
 }
 
 /* ===================== MODUL 08: IZIN KERJA (PTW) ===================== */
+const PTW_PRECAUTIONS_KEY = '__k3_ptw_precautions__';
+
 export function IzinView() {
   const { db, updateDb } = useHse();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -549,6 +555,7 @@ export function IzinView() {
     PTW_PRECAUTION_TEMPLATES[2],
     PTW_PRECAUTION_TEMPLATES[4],
   ]);
+  const [newPrecautionText, setNewPrecautionText] = useState('');
   const [notes, setNotes] = useState('');
 
   const today = todayIso();
@@ -556,6 +563,85 @@ export function IzinView() {
     (b.date || '').localeCompare(a.date || '')
   );
   const slipPermit = db.permits.find((p) => p.id === slipPermitId) || null;
+
+  const hasCustomPrecautions =
+    PTW_PRECAUTIONS_KEY in (db.customOptions || {});
+  const precautionTemplates = useMemo(
+    () =>
+      hasCustomPrecautions
+        ? db.customOptions?.[PTW_PRECAUTIONS_KEY] || []
+        : PTW_PRECAUTION_TEMPLATES,
+    [db.customOptions, hasCustomPrecautions]
+  );
+
+  const slipPrecautions = useMemo(() => {
+    if (!slipPermit) return precautionTemplates;
+    const set = new Set<string>(precautionTemplates);
+    for (const item of slipPermit.precautions || []) {
+      if (!set.has(item)) set.add(item);
+    }
+    return Array.from(set);
+  }, [precautionTemplates, slipPermit]);
+
+  const handleAddPrecautionTemplate = (
+    permitIdToCheck?: string
+  ) => {
+    const clean = newPrecautionText.trim();
+    if (!clean) return;
+    if (!precautionTemplates.some((p) => p.toLowerCase() === clean.toLowerCase())) {
+      const next = [...precautionTemplates, clean];
+      updateDb((prev) => ({
+        ...prev,
+        customOptions: {
+          ...(prev.customOptions || {}),
+          [PTW_PRECAUTIONS_KEY]: next,
+        },
+        permits: permitIdToCheck
+          ? prev.permits.map((p) =>
+              p.id === permitIdToCheck
+                ? {
+                    ...p,
+                    precautions: Array.from(
+                      new Set([...(p.precautions || []), clean])
+                    ),
+                  }
+                : p
+            )
+          : prev.permits,
+      }));
+      if (!permitIdToCheck) {
+        setSelectedPrecautions((prev) =>
+          prev.includes(clean) ? prev : [...prev, clean]
+        );
+      }
+      setNewPrecautionText('');
+      toast.success('Syarat keselamatan PTW ditambahkan');
+    } else {
+      toast.info('Syarat keselamatan tersebut sudah ada');
+    }
+  };
+
+  const handleDeletePrecautionTemplate = (label: string) => {
+    const next = precautionTemplates.filter((p) => p !== label);
+    updateDb((prev) => ({
+      ...prev,
+      customOptions: {
+        ...(prev.customOptions || {}),
+        [PTW_PRECAUTIONS_KEY]: next,
+      },
+    }));
+    setSelectedPrecautions((prev) => prev.filter((p) => p !== label));
+    toast.success('Syarat keselamatan dihapus dari template');
+  };
+
+  const handleResetPrecautionTemplates = () => {
+    updateDb((prev) => {
+      const nextCustom = { ...(prev.customOptions || {}) };
+      delete nextCustom[PTW_PRECAUTIONS_KEY];
+      return { ...prev, customOptions: nextCustom };
+    });
+    toast.success('Checklist PTW dipulihkan ke bawaan');
+  };
 
   const toggleCreatePrecaution = (label: string) => {
     setSelectedPrecautions((prev) =>
@@ -575,6 +661,16 @@ export function IzinView() {
         return { ...p, precautions: next };
       }),
     }));
+  };
+
+  const handleSealClosePermit = (permitId: string, permitNo: string) => {
+    updateDb((prev) => ({
+      ...prev,
+      permits: prev.permits.map((p) =>
+        p.id === permitId ? { ...p, status: 'Selesai' } : p
+      ),
+    }));
+    toast.success(`Izin kerja ${permitNo} resmi disahkan selesai`);
   };
 
   const handleCreate = (e: React.FormEvent) => {
@@ -613,6 +709,7 @@ export function IzinView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={FileKey2}
         eyebrow="Modul 09 — Permit to Work"
         title="Izin Kerja Berisiko Tinggi (PTW)"
         description="Kelola izin pekerjaan panas, ketinggian, ruang terbatas, listrik, dan penggalian lengkap dengan checklist persyaratan keselamatan & slip cetak."
@@ -965,38 +1062,85 @@ export function IzinView() {
           </div>
 
           <div>
-            <span className={fieldLabelClass}>
-              Persyaratan Keselamatan Wajib (Pre-Start Checklist)
-            </span>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className={fieldLabelClass}>
+                Persyaratan Keselamatan Wajib (Pre-Start Checklist)
+              </span>
+              {hasCustomPrecautions && (
+                <button
+                  type="button"
+                  onClick={handleResetPrecautionTemplates}
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer transition-colors"
+                >
+                  <RotateCcw className="h-2.5 w-2.5" />
+                  <span>Pulihkan</span>
+                </button>
+              )}
+            </div>
             <div className="space-y-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3">
-              {PTW_PRECAUTION_TEMPLATES.map((item) => {
+              {precautionTemplates.map((item) => {
                 const checked = selectedPrecautions.includes(item);
                 return (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => toggleCreatePrecaution(item)}
-                    className={cn(
-                      'flex w-full items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer',
-                      checked
-                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                        : 'border-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
-                    )}
-                  >
-                    <span
+                  <div key={item} className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleCreatePrecaution(item)}
                       className={cn(
-                        'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                        'flex flex-1 items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer',
                         checked
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-black'
-                          : 'border-[var(--border-strong)]'
+                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                          : 'border-transparent hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                       )}
                     >
-                      {checked && <Check className="h-3 w-3 stroke-[3]" />}
-                    </span>
-                    <span className="leading-snug">{item}</span>
-                  </button>
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                          checked
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-black'
+                            : 'border-[var(--border-strong)]'
+                        )}
+                      >
+                        {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                      </span>
+                      <span className="leading-snug">{item}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePrecautionTemplate(item)}
+                      title={`Hapus syarat "${item}"`}
+                      aria-label={`Hapus syarat ${item}`}
+                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)] cursor-pointer transition-colors"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 );
               })}
+              <div className="flex items-center gap-1.5 pt-1 border-t border-[var(--border-default)]/70">
+                <input
+                  type="text"
+                  value={newPrecautionText}
+                  onChange={(e) => setNewPrecautionText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddPrecautionTemplate();
+                    }
+                  }}
+                  placeholder="+ Tambah syarat keselamatan kustom..."
+                  className={cn(fieldInputClass, 'h-8 py-1 text-xs')}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => handleAddPrecautionTemplate()}
+                  disabled={!newPrecautionText.trim()}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Tambah</span>
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -1096,44 +1240,94 @@ export function IzinView() {
             </div>
 
             <div>
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className={fieldLabelClass}>
                   Checklist Persyaratan Keselamatan (Klik untuk Verifikasi)
                 </span>
-                <span className="font-mono text-[11px] text-[var(--accent)]">
-                  {(slipPermit.precautions || []).length} /{' '}
-                  {PTW_PRECAUTION_TEMPLATES.length} terpenuhi
-                </span>
+                <div className="flex items-center gap-2">
+                  {hasCustomPrecautions && (
+                    <button
+                      type="button"
+                      onClick={handleResetPrecautionTemplates}
+                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[10px] font-mono text-[var(--text-muted)] hover:text-[var(--accent)] cursor-pointer transition-colors"
+                    >
+                      <RotateCcw className="h-2.5 w-2.5" />
+                      <span>Pulihkan</span>
+                    </button>
+                  )}
+                  <span className="font-mono text-[11px] text-[var(--accent)]">
+                    {(slipPermit.precautions || []).length} /{' '}
+                    {slipPrecautions.length} terpenuhi
+                  </span>
+                </div>
               </div>
               <div className="space-y-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3">
-                {PTW_PRECAUTION_TEMPLATES.map((item) => {
+                {slipPrecautions.map((item) => {
                   const checked = (slipPermit.precautions || []).includes(item);
+                  const inTemplates = precautionTemplates.includes(item);
                   return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => toggleSlipPrecaution(slipPermit.id, item)}
-                      className={cn(
-                        'flex w-full items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer',
-                        checked
-                          ? 'border-[var(--status-ok)]/30 bg-[var(--status-ok-bg)]/50 text-[var(--text-primary)]'
-                          : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)]'
-                      )}
-                    >
-                      <span
+                    <div key={item} className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleSlipPrecaution(slipPermit.id, item)}
                         className={cn(
-                          'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                          'flex flex-1 items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors cursor-pointer',
                           checked
-                            ? 'border-[var(--status-ok)] bg-[var(--status-ok)] text-black'
-                            : 'border-[var(--border-strong)]'
+                            ? 'border-[var(--status-ok)]/30 bg-[var(--status-ok-bg)]/50 text-[var(--text-primary)]'
+                            : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-muted)]'
                         )}
                       >
-                        {checked && <Check className="h-3 w-3 stroke-[3]" />}
-                      </span>
-                      <span className="leading-snug">{item}</span>
-                    </button>
+                        <span
+                          className={cn(
+                            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                            checked
+                              ? 'border-[var(--status-ok)] bg-[var(--status-ok)] text-black'
+                              : 'border-[var(--border-strong)]'
+                          )}
+                        >
+                          {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                        <span className="leading-snug">{item}</span>
+                      </button>
+                      {inTemplates && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePrecautionTemplate(item)}
+                          title={`Hapus syarat "${item}" dari template`}
+                          aria-label={`Hapus syarat ${item}`}
+                          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)] cursor-pointer transition-colors"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
+                <div className="flex items-center gap-1.5 pt-1 border-t border-[var(--border-default)]/70">
+                  <input
+                    type="text"
+                    value={newPrecautionText}
+                    onChange={(e) => setNewPrecautionText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddPrecautionTemplate(slipPermit.id);
+                      }
+                    }}
+                    placeholder="+ Tambah syarat keselamatan untuk PTW..."
+                    className={cn(fieldInputClass, 'h-8 py-1 text-xs')}
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleAddPrecautionTemplate(slipPermit.id)}
+                    disabled={!newPrecautionText.trim()}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Tambah</span>
+                  </Button>
+                </div>
               </div>
             </div>
 
@@ -1167,21 +1361,34 @@ export function IzinView() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[var(--border-default)] pt-3">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setSlipPermitId(null)}
-              >
-                Tutup
-              </Button>
-              <Button
-                type="button"
-                onClick={() => window.print()}
-              >
-                <Printer className="h-4 w-4" />
-                <span>Cetak / PDF Slip</span>
-              </Button>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-default)] pt-3">
+              {slipPermit.status === 'Aktif' ? (
+                <K3SealButton
+                  label="Tahan untuk Sahkan Selesai"
+                  variant="emerald"
+                  onSeal={() => handleSealClosePermit(slipPermit.id, slipPermit.no)}
+                />
+              ) : (
+                <span className="font-mono text-[11px] text-[var(--status-ok)]">
+                  Status: {slipPermit.status}
+                </span>
+              )}
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setSlipPermitId(null)}
+                >
+                  Tutup
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => window.print()}
+                >
+                  <Printer className="h-4 w-4" />
+                  <span>Cetak / PDF Slip</span>
+                </Button>
+              </div>
             </div>
           </div>
         )}
@@ -1234,6 +1441,7 @@ export function AparView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Flame}
         eyebrow="Modul 09 — Proteksi Kebakaran"
         title="Register & Masa Berlaku APAR"
         description="Acuan PER.04/MEN/1980: jarak antar APAR maks. 15 m, tanda pemasangan 125 cm dari lantai, bagian atas APAR maks. 1,2 m. Pantau tanggal isi ulang secara real-time."

@@ -5,91 +5,107 @@
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #131110;
-  --bg-surface: #1a1714;
-  --surface-grad: linear-gradient(180deg, #201b18, #1a1714);
-  --btn-grad: linear-gradient(180deg, #fbf8f2, #e9e1d3);
-  --bg-elevated: #221e1a;
-  --bg-subtle: #2c2721;
-  --border-subtle: rgba(245, 240, 232, 0.07);
-  --border-default: rgba(245, 240, 232, 0.10);
-  --border-strong: rgba(245, 240, 232, 0.18);
-  --text-primary: #f5f0e8;
-  --text-secondary: #a8a29e;
-  --text-muted: #8a8378;
-  --accent: #fb923c;
-  --accent-hover: #fdba74;
-  --accent-fg: #200e02;
-  --hero-bg: #221e1a;
-  --hero-grad: linear-gradient(135deg, #9a3412 0%, #7c2d12 100%);
-  --accent-soft: rgba(251, 146, 60, 0.10);
-  --accent-border: rgba(251, 146, 60, 0.30);
+  --bg-canvas: #080c10;
+  --bg-surface: #0e141a;
+  --surface-grad: linear-gradient(180deg, #131b23 0%, #0d1319 100%);
+  --btn-grad: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  --bg-elevated: #151e27;
+  --bg-subtle: #1e2935;
+  --border-subtle: rgba(226, 240, 234, 0.06);
+  --border-default: rgba(226, 240, 234, 0.11);
+  --border-strong: rgba(226, 240, 234, 0.20);
+  --text-primary: #f1f6f4;
+  --text-secondary: #9fb0aa;
+  --text-muted: #6b7f79;
+  --accent: #2fbf71;
+  --accent-hover: #4ade80;
+  --accent-fg: #032012;
+  --hero-bg: #0b241d;
+  --hero-grad: linear-gradient(135deg, #0a3629 0%, #0b242c 54%, #0f1924 100%);
+  --accent-soft: rgba(47, 191, 113, 0.12);
+  --accent-border: rgba(47, 191, 113, 0.30);
 
   --status-ok: #2fbf71;
   --status-ok-bg: rgba(47, 191, 113, 0.14);
-  --status-warn: #facc15;
-  --status-warn-bg: rgba(234, 179, 8, 0.14);
-  --status-high: #f59e0b;
-  --status-high-bg: rgba(245, 158, 11, 0.14);
-  --status-danger: #f87171;
-  --status-danger-bg: rgba(239, 68, 68, 0.14);
-  --status-info: #2dd4bf;
-  --status-info-bg: rgba(45, 212, 191, 0.14);
+  --status-warn: #f59e0b;
+  --status-warn-bg: rgba(245, 158, 11, 0.14);
+  --status-high: #fb923c;
+  --status-high-bg: rgba(251, 146, 60, 0.14);
+  --status-danger: #f43f5e;
+  --status-danger-bg: rgba(244, 63, 94, 0.14);
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-elevated: 0 28px 56px -16px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.35);
-  --glow-accent: 0 0 0 rgba(0, 0, 0, 0);
-  --ring-soft: 0 0 0 3px rgba(249, 115, 22, 0.22);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(226, 240, 234, 0.06);
+  --glow-accent: 0 8px 24px -6px rgba(47, 191, 113, 0.30);
+  --ring-soft: 0 0 0 3px rgba(47, 191, 113, 0.25);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --shadow-ink: #000000;
-  --hero-fg: #fff7ed;
-  --hero-dim: rgba(255, 247, 237, 0.74);
-  --accent-ink: #fb923c;
+  --hero-fg: #f2faf6;
+  --hero-dim: rgba(226, 245, 236, 0.74);
+  --accent-ink: #34d399;
 }
 
 html.light {
   color-scheme: light;
-  --bg-canvas: #faf9f6;
+  --bg-canvas: #f2f6f4;
   --bg-surface: #ffffff;
-  --surface-grad: linear-gradient(180deg, #ffffff, #fbfaf7);
-  --btn-grad: linear-gradient(180deg, #2b2521, #1c1917);
-  --bg-elevated: #f3f1ec;
-  --bg-subtle: #eae7e0;
-  --border-subtle: rgba(30, 27, 22, 0.08);
-  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05);
-  --shadow-elevated: 0 24px 48px -16px rgba(28, 25, 23, 0.22), 0 4px 12px rgba(28, 25, 23, 0.06);
-  --glow-accent: 0 0 0 rgba(0, 0, 0, 0);
-  --ring-soft: 0 0 0 3px rgba(194, 65, 12, 0.22);
-  --border-default: rgba(28, 25, 23, 0.10);
-  --border-strong: rgba(28, 25, 23, 0.18);
-  --text-primary: #1c1917;
-  --text-secondary: #57534e;
-  --text-muted: #78716c;
-  --accent: #c2410c;
-  --accent-hover: #9a3412;
+  --surface-grad: linear-gradient(180deg, #ffffff 0%, #f8fbfa 100%);
+  --btn-grad: linear-gradient(180deg, #059669 0%, #047857 100%);
+  --bg-elevated: #e8efec;
+  --bg-subtle: #dbe5e1;
+  --border-subtle: rgba(12, 26, 22, 0.07);
+  --shadow-card: 0 1px 2px rgba(12, 26, 22, 0.05), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  --shadow-elevated: 0 20px 44px -12px rgba(12, 26, 22, 0.18), 0 2px 6px rgba(12, 26, 22, 0.05);
+  --glow-accent: 0 8px 22px -6px rgba(5, 150, 105, 0.28);
+  --ring-soft: 0 0 0 3px rgba(5, 150, 105, 0.22);
+  --border-default: rgba(12, 26, 22, 0.11);
+  --border-strong: rgba(12, 26, 22, 0.20);
+  --text-primary: #0c1a16;
+  --text-secondary: #41544e;
+  --text-muted: #647872;
+  --accent: #047857;
+  --accent-hover: #065f46;
   --accent-fg: #ffffff;
-  --hero-bg: #1c1917;
-  --hero-grad: linear-gradient(135deg, #9a3412 0%, #7c2d12 100%);
-  --accent-soft: rgba(194, 65, 12, 0.08);
-  --accent-border: rgba(194, 65, 12, 0.28);
+  --hero-bg: #e7f6ee;
+  --hero-grad: linear-gradient(135deg, #e7f6ee 0%, #eaf4fa 55%, #ffffff 100%);
+  --accent-soft: rgba(4, 120, 87, 0.10);
+  --accent-border: rgba(4, 120, 87, 0.26);
 
-  --status-ok: #157347;
-  --status-ok-bg: rgba(21, 115, 71, 0.12);
-  --status-warn: #a16207;
-  --status-warn-bg: rgba(161, 98, 7, 0.12);
+  --status-ok: #047857;
+  --status-ok-bg: rgba(4, 120, 87, 0.11);
+  --status-warn: #b45309;
+  --status-warn-bg: rgba(180, 83, 9, 0.12);
   --status-high: #c2410c;
   --status-high-bg: rgba(194, 65, 12, 0.12);
-  --status-danger: #dc2626;
-  --status-danger-bg: rgba(220, 38, 38, 0.12);
-  --status-info: #0f766e;
-  --status-info-bg: rgba(15, 118, 110, 0.12);
-  --shadow-ink: #1e1b16;
-  --hero-fg: #fff7ed;
-  --hero-dim: rgba(255, 247, 237, 0.74);
-  --accent-ink: #c2410c;
+  --status-danger: #be123c;
+  --status-danger-bg: rgba(190, 18, 60, 0.11);
+  --status-info: #0369a1;
+  --status-info-bg: rgba(3, 105, 161, 0.11);
+  --shadow-ink: #0c1a16;
+  --hero-fg: #0c1a16;
+  --hero-dim: #3d524c;
+  --accent-ink: #047857;
+}
+
+/* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
+html.k3-outdoor {
+  --border-subtle: rgba(241, 246, 244, 0.14);
+  --border-default: rgba(241, 246, 244, 0.24);
+  --border-strong: rgba(241, 246, 244, 0.38);
+  --text-secondary: #cad8d2;
+  --text-muted: #98aea6;
+}
+html.light.k3-outdoor {
+  --border-subtle: rgba(12, 26, 22, 0.16);
+  --border-default: rgba(12, 26, 22, 0.26);
+  --border-strong: rgba(12, 26, 22, 0.42);
+  --text-secondary: #1e2f29;
+  --text-muted: #394d47;
 }
 
 @theme inline {
@@ -371,16 +387,16 @@ html.light img {
   }
 }
 
-/* Di dalam band hero (selalu gelap di kedua tema), aksen berarti putih:
-   tombol utama hero terbaca di atas tinta, apa pun tema halamannya. */
+/* Di dalam band hero (emerald pine ke slate di kedua tema), aksen menyatu ke mint luminous:
+   Lambang K3, teks metrik, dan tombol hero terbaca tajam di tema gelap & terang. */
 .k3-hero {
-  --accent: #fb923c;
-  --accent-hover: #fdba74;
-  --accent-fg: #200e02;
-  --accent-soft: rgba(251, 146, 60, 0.14);
-  --accent-border: rgba(251, 146, 60, 0.32);
+  --accent: #34d399;
+  --accent-hover: #6ee7b7;
+  --accent-fg: #032014;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --accent-border: rgba(52, 211, 153, 0.34);
   --glow-accent: 0 0 0 rgba(0, 0, 0, 0);
-  --ring-soft: 0 0 0 3px rgba(251, 146, 60, 0.25);
+  --ring-soft: 0 0 0 3px rgba(52, 211, 153, 0.25);
 }
 
 /* Gradasi halus di atas warna aksen apa pun: cahaya di atas, bayang tipis
@@ -409,16 +425,25 @@ html.light img {
   }
 }
 
-/* Di tema terang, hero berbicara hijau paten — identitasnya sendiri,
-   berbeda dari hero ember di tema gelap. */
 html.light .k3-hero {
-  --accent: #fb923c;
-  --accent-hover: #fdba74;
-  --accent-fg: #221305;
-  --accent-soft: rgba(251, 146, 60, 0.16);
-  --accent-border: rgba(251, 146, 60, 0.35);
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(4, 120, 87, 0.11);
+  --accent-border: rgba(4, 120, 87, 0.28);
   --glow-accent: 0 0 0 rgba(0, 0, 0, 0);
-  --ring-soft: 0 0 0 3px rgba(251, 146, 60, 0.28);
+  --ring-soft: 0 0 0 3px rgba(4, 120, 87, 0.24);
+}
+
+/* Hover lift hanya untuk pointer presisi (mencegah sticky hover di layar sentuh) */
+@media (hover: hover) and (pointer: fine) {
+  .k3-hover-lift {
+    transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .k3-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevated);
+  }
 }
 
 /* ===== Ronde 20: lapisan gerak (semua dihormati prefers-reduced-motion) ===== */

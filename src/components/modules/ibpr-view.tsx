@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import {
   Download,
   FilterX,
+  Grid3X3,
   Pencil,
   Plus,
   Search,
@@ -60,6 +61,19 @@ export function IbprView() {
   const [pengendalian, setPengendalian] = useState('');
 
   const computedCat = calcRiskCategory(frekuensi, keparahan);
+  const sampleCount = useMemo(
+    () => db.ibpr.filter((r) => r.contoh).length,
+    [db.ibpr]
+  );
+
+  const handleClearExamples = () => {
+    if (sampleCount === 0) return;
+    updateDb((prev) => ({
+      ...prev,
+      ibpr: prev.ibpr.filter((r) => !r.contoh),
+    }));
+    toast.success(`${sampleCount} data contoh IBPR berhasil dibersihkan`);
+  };
 
   const areaOptions = useMemo(() => {
     const set = new Set<string>();
@@ -191,11 +205,18 @@ export function IbprView() {
   return (
     <div className="space-y-6">
       <PageHeader
+        icon={Grid3X3}
         eyebrow="Modul 06 — Register IBPR / HIRADC"
         title="Identifikasi Bahaya & Matriks Risiko 5×5"
         description="Klik salah satu sel pada Matriks Risiko 5×5 untuk memfilter daftar bahaya secara instan. Kategori risiko dihitung otomatis dari kombinasi Frekuensi dan Keparahan."
         actions={
           <>
+            {sampleCount > 0 && (
+              <Button variant="danger" size="sm" onClick={handleClearExamples}>
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Bersihkan Contoh ({sampleCount})</span>
+              </Button>
+            )}
             <Button variant="ghost" size="sm" onClick={handleExport}>
               <Download className="h-4 w-4" />
               <span>Ekspor Excel</span>
@@ -417,7 +438,7 @@ export function IbprView() {
                       </div>
                       {r.contoh && (
                         <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                          contoh pabrik mebel
+                          contoh bawaan
                         </span>
                       )}
                     </td>
@@ -496,9 +517,26 @@ export function IbprView() {
               type="text"
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              placeholder="mis. Gudang — Pengiriman"
+              placeholder="mis. Area Operasional / Gudang / Proyek / Klinik"
               className={fieldInputClass}
             />
+            {areaOptions.length > 1 && (
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {areaOptions
+                  .filter((opt) => opt !== 'Semua Area')
+                  .slice(0, 6)
+                  .map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setArea(opt)}
+                      className="rounded-md border border-[var(--border-default)] bg-[var(--bg-canvas)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer transition-colors"
+                    >
+                      {opt}
+                    </button>
+                  ))}
+              </div>
+            )}
           </div>
           <div>
             <label htmlFor="ib-bahaya" className={fieldLabelClass}>
