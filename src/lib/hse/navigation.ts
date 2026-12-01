@@ -29,6 +29,54 @@ export interface NavModuleItem {
   icon: LucideIcon;
 }
 
+export type TopDomainId = 'beranda' | 'operasional' | 'sarana' | 'kepatuhan' | 'sistem';
+
+export interface TopDomainItem {
+  id: TopDomainId;
+  label: string;
+  icon: LucideIcon;
+  defaultSlug: ModuleSlug;
+  slugs: ModuleSlug[];
+}
+
+export const TOP_DOMAIN_NAV: TopDomainItem[] = [
+  {
+    id: 'beranda',
+    label: 'Beranda',
+    icon: LayoutDashboard,
+    defaultSlug: 'dashboard',
+    slugs: ['dashboard'],
+  },
+  {
+    id: 'operasional',
+    label: 'Operasional',
+    icon: ClipboardCheck,
+    defaultSlug: 'harian',
+    slugs: ['inspeksi', 'harian', 'temuan', 'kecelakaan', 'ibpr', 'tbm'],
+  },
+  {
+    id: 'sarana',
+    label: 'Sarana',
+    icon: HardHat,
+    defaultSlug: 'izin',
+    slugs: ['apd', 'izin', 'apar'],
+  },
+  {
+    id: 'kepatuhan',
+    label: 'Kepatuhan',
+    icon: ShieldCheck,
+    defaultSlug: 'kepatuhan',
+    slugs: ['manpower', 'kepatuhan', 'audit', 'program'],
+  },
+  {
+    id: 'sistem',
+    label: 'Sistem',
+    icon: TrendingUp,
+    defaultSlug: 'analitik',
+    slugs: ['regulasi', 'analitik', 'laporan', 'pengaturan'],
+  },
+];
+
 export const NAV_MODULES: NavModuleItem[] = [
   { slug: 'dashboard', code: '01', label: 'Dashboard', group: 'Utama', icon: LayoutDashboard },
   { slug: 'inspeksi', code: '02', label: 'Inspeksi K3', group: 'Operasional', icon: ClipboardCheck },

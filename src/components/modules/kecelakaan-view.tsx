@@ -113,10 +113,10 @@ export function KecelakaanView() {
         (i.jenis || 'Kecelakaan Kerja') === 'Kecelakaan Kerja'
     );
     const colors: Record<InjuryCategory, string> = {
-      Ringan: '#60a5fa',
-      Sedang: '#fbbf24',
-      Berat: '#fb923c',
-      Fatal: '#f43f5e',
+      Ringan: '#126E7D',
+      Sedang: '#8A7CE0',
+      Berat: '#E8965A',
+      Fatal: '#D1384D',
     };
     return (['Ringan', 'Sedang', 'Berat', 'Fatal'] as InjuryCategory[]).map(
       (c) => ({
@@ -379,7 +379,7 @@ export function KecelakaanView() {
                     <Line
                       type="linear"
                       dataKey="FR"
-                      stroke="#3b82f6"
+                      stroke="#126E7D"
                       strokeWidth={2.5}
                       dot={{ r: 4 }}
                       connectNulls

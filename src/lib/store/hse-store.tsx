@@ -109,9 +109,9 @@ const subscribePrefs = (onChange: () => void) => {
 };
 const getThemeSnapshot = (): 'dark' | 'light' => {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 };
 const getDensitySnapshot = (): 'comfortable' | 'compact' => {
@@ -154,7 +154,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
   const theme = useSyncExternalStore<'dark' | 'light'>(
     subscribePrefs,
     getThemeSnapshot,
-    () => 'dark'
+    () => 'light'
   );
   const density = useSyncExternalStore<'comfortable' | 'compact'>(
     subscribePrefs,
@@ -187,7 +187,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.classList.toggle('k3-outdoor', isOutdoor);
     }
     document.documentElement.style.colorScheme = mode;
-    const color = mode === 'light' ? '#f4f8ff' : '#060b16';
+    const color = mode === 'light' ? '#15434c' : '#071316';
     let meta = document.querySelector<HTMLMetaElement>(
       'meta[data-k3-theme-color]'
     );

@@ -352,6 +352,16 @@ Yang SENGAJA tidak dikerjakan: efek dekoratif baru (melanggar aturan anti-slop r
 - **Rel Horizontal Halus Bebas Scrollbar (`globals.css`, `dashboard-view.tsx`, `primitives.tsx`)**: `.k3-touch-pan-x` menggunakan `touch-action: pan-x pan-y`, `scroll-snap-type: x proximity`, `-webkit-overflow-scrolling: touch`, dan menyembunyikan track scrollbar bawaan agar rel aksi cepat hero, prioritas, dan 5 tab telemetri tergulir bersih dalam 1 baris di layar 360–390px.
 - **Presisi Target Sentuh & Safe-Area (`app-shell.tsx`, `risk-matrix-grid.tsx`, `dashboard-view.tsx`)**: Menyematkan `env(safe-area-inset-left/right/top/bottom)` untuk mode portrait & landscape ber-notch, memperbesar tombol navigasi header & sel Matriks Risiko (`min-h-[44px]`) serta pil **Sektor Industri Aktif** agar tampil nyaman di perangkat seluler.
 
+## Ronde 39 — Transformasi Velora Coastal Petrol, Top-Capsule Navigation & Orkestrasi GSAP + Motion + Lenis (01 Des 2026)
+
+- **Sistem Permukaan Coastal Petrol & Porcelain Mist (`globals.css`, `layout.tsx`, `hse-store.tsx`)**: Mengadopsi arsitektur visual Velora dengan gradasi top hood **Coastal Petrol Teal** (`#16444D → #245B63`) yang memudar halus ke kanvas **Porcelain Off-White Mist** (`#F3F6F7`) di mode Terang (default), disertai aksen komplementer **Iris Lavender** (`#8A7CE0` / `#F0EDFC`), **Warm Peach** (`#E8965A` / `#FDF0E6`), **Mint Emerald** (`#128C68` / `#E3F5F2`), **Dark Frosted Showcase Card** (`--showcase-grad`), serta paritas mode Gelap (`#071316`). **Lambang K3 resmi `#2FBF71`** dipertahankan utuh dalam lencana putih melingkar.
+- **Navigasi Kapsul Mengambang Bebas Sidebar Desktop (`navigation.ts`, `app-shell.tsx`, `primitives.tsx`)**: Menggantikan sidebar kiri permanen di desktop dengan bar kapsul kaca frosted atas berisikan 5 domain inti (`Beranda`, `Operasional`, `Sarana`, `Kepatuhan`, `Sistem`), dropdown sub-modul cepat, serta pita sub-navigasi translusen dengan `layoutId` spring pill; mempertahankan Dock & Bottom Sheet swipeable di mobile `< 1024px`.
+- **Orkestrasi Animasi GSAP + Motion + Lenis (`smooth-scroll-provider.tsx`, `velora-charts.tsx`, `dashboard-view.tsx`)**:
+  - **Lenis** smooth scrolling terikat ke `gsap.ticker` dengan proteksi `.k3-scroll-contain` / drawer agar modal & select tidak terkunci, serta menghormati `prefers-reduced-motion`.
+  - **GSAP (`useGSAP` + `ScrollTrigger.batch`)** menggerakkan entrance Hero & Bento bertahap, 4 kartu KPI kaca frosted ber-sparkbar, batang **VeloraLollipopChart**, **26-Tick VeloraSegmentedGauge**, **VeloraPairedBarsChart**, dan progress card showcase.
+  - **Harmonisasi Menyeluruh (`border-beam.tsx`, `SpotlightCard.tsx`, `analitik-view.tsx`, `kecelakaan-view.tsx`, `login-screen.tsx`)**: Menyelaraskan grafik sekunder, border beam, spotlight, serta layar login ke palet Coastal Petrol & Iris Lavender.
+
+
 
 
 

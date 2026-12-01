@@ -77,34 +77,43 @@ export function LoginScreen() {
         />
       </div>
 
-      {/* Left Column: Engineering & Live Telemetry Showcase */}
-      <div className="relative z-10 hidden lg:flex lg:w-[49%] lg:max-w-[660px] flex-col justify-between border-r border-[var(--border-default)] bg-[var(--bg-surface)]/95 px-12 py-11 overflow-hidden">
+      {/* Left Column: Coastal Petrol Showcase matching Velora OS */}
+      <div
+        className="relative z-10 hidden lg:flex lg:w-[49%] lg:max-w-[660px] flex-col justify-between px-12 py-11 text-white overflow-hidden"
+        style={{ background: 'var(--showcase-grad)' }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#2BA5B5]/20 blur-3xl"
+        />
 
         <div className="relative z-10 flex items-center gap-3">
-          <K3Logo className="h-10 w-10" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md">
+            <K3Logo className="h-7 w-7" />
+          </div>
           <div>
-            <div className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
-              K3<span className="text-[var(--accent)]">Tools</span>
+            <div className="font-heading text-lg font-bold tracking-tight text-white">
+              K3<span className="text-[#8EE6DC]">Tools</span>
             </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              Safety Command Instrument v2.0
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/70">
+              Safety Command OS v2.0
             </div>
           </div>
         </div>
 
         <div className="relative z-10 my-auto py-8 space-y-6">
           <BlurFade delay={0.02} direction="up">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[11px] text-[var(--accent)]">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-3 py-1 font-mono text-[11px] text-white/95 backdrop-blur-md">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#8EE6DC]" />
               <span>Standar PER.03/MEN/1998 &amp; SMK3 PP 50/2012</span>
             </div>
           </BlurFade>
 
           <BlurFade delay={0.08} direction="up">
-            <h1 className="font-display text-5xl font-bold tracking-[-0.02em] text-balance text-[var(--text-primary)] leading-[1.08]">
+            <h1 className="font-heading text-5xl font-bold tracking-[-0.025em] text-balance text-white leading-[1.08]">
               Keselamatan kerja, terkelola dengan presisi operasional.
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] max-w-md">
+            <p className="mt-3 text-sm leading-relaxed text-white/78 max-w-md">
               Platform HSE dinamis untuk inspeksi harian, pelacakan temuan
               Kanban, matriks risiko IBPR 5×5 interaktif, dan kepatuhan regulasi
               dalam satu instrumen real-time.
@@ -113,31 +122,30 @@ export function LoginScreen() {
 
           {/* Live Mini Telemetry Card */}
           <BlurFade delay={0.14} direction="up">
-            <div className="relative overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-canvas)] p-4 shadow-[var(--shadow-card)]">
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-65" />
+            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md shadow-xl">
               <div className="flex items-center justify-between text-xs mb-3 pt-0.5">
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[var(--accent)]">
-                  <span className="k3-breathe h-2 w-2 rounded-full bg-[var(--accent)]" />
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#8EE6DC]">
+                  <span className="k3-breathe h-2 w-2 rounded-full bg-[#34D399]" />
                   LIVE TELEMETRY PREVIEW
                 </span>
-                <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
+                <span className="font-mono text-[10.5px] text-white/70">
                   FR 0.00 · SR 0.00
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 {[
-                  { label: 'Skor K3', val: '94/100', tone: 'text-[var(--status-ok)]' },
-                  { label: 'IBPR Terpetakan', val: '23 Risiko', tone: 'text-[var(--text-primary)]' },
-                  { label: 'Regulasi JDIH', val: '27 Aktif', tone: 'text-[var(--status-info)]' },
+                  { label: 'Skor K3', val: '94/100', tone: 'text-[#6EE7D8]' },
+                  { label: 'IBPR Terpetakan', val: '23 Risiko', tone: 'text-white' },
+                  { label: 'Regulasi JDIH', val: '27 Aktif', tone: 'text-[#C4B5FD]' },
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-2.5"
+                    className="rounded-xl border border-white/12 bg-white/10 p-2.5"
                   >
-                    <div className="font-mono text-[9.5px] uppercase text-[var(--text-muted)]">
+                    <div className="font-mono text-[9.5px] uppercase text-white/65">
                       {stat.label}
                     </div>
-                    <div className={cn('mt-1 font-display text-sm font-bold', stat.tone)}>
+                    <div className={cn('mt-1 font-heading text-sm font-bold', stat.tone)}>
                       {stat.val}
                     </div>
                   </div>
@@ -160,13 +168,13 @@ export function LoginScreen() {
               ].map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 p-3"
+                  className="rounded-xl border border-white/14 bg-white/8 p-3 backdrop-blur-sm"
                 >
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
+                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#6EE7D8] shrink-0" />
                     <span>{item.title}</span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/70">
                     {item.desc}
                   </p>
                 </div>
@@ -175,9 +183,9 @@ export function LoginScreen() {
           </BlurFade>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between border-t border-[var(--border-default)] pt-5 font-mono text-[11px] text-[var(--text-muted)]">
+        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-5 font-mono text-[11px] text-white/70">
           <span className="inline-flex items-center gap-1.5">
-            <Activity className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <Activity className="h-3.5 w-3.5 text-[#8EE6DC]" />
             Workspace HSE Pribadi &amp; Tim
           </span>
           <span>Siap Deploy Vercel + Supabase</span>

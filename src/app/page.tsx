@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHse } from '@/lib/store/hse-store';
+import { useSmoothScroll } from '@/components/providers/smooth-scroll-provider';
 import { LoginScreen } from '@/components/auth/login-screen';
 import { AppShell } from '@/components/shell/app-shell';
 import { ShiftHandoverDrawer } from '@/components/shell/shift-handover-drawer';
@@ -31,6 +32,7 @@ import type { ModuleSlug } from '@/types/hse';
 
 export default function HomePage() {
   const { user, authReady } = useHse();
+  const { scrollToTop } = useSmoothScroll();
   const [activeModule, setActiveModule] = useState<ModuleSlug>('dashboard');
   const [handoverOpen, setHandoverOpen] = useState(false);
 
@@ -51,7 +53,7 @@ export default function HomePage() {
 
   const handleSelectModule = (slug: ModuleSlug) => {
     setActiveModule(slug);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
 
   const renderModule = () => {

@@ -7,6 +7,7 @@ import {
 import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
 import { HseProvider } from '@/lib/store/hse-store';
+import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -39,8 +40,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f8ff' },
-    { media: '(prefers-color-scheme: dark)', color: '#060b16' },
+    { media: '(prefers-color-scheme: light)', color: '#15434c' },
+    { media: '(prefers-color-scheme: dark)', color: '#071316' },
   ],
 };
 
@@ -52,29 +53,31 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${bricolage.variable} ${manrope.variable} ${jetbrainsMono.variable} dark`}
+      className={`${bricolage.variable} ${manrope.variable} ${jetbrainsMono.variable} light`}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='light'?'light':'dark';var o=localStorage.getItem('k3_outdoor')==='1';var c=m==='light'?'#f4f8ff':'#060b16';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);if(o)document.documentElement.classList.add('k3-outdoor');document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='dark'?'dark':'light';var o=localStorage.getItem('k3_outdoor')==='1';var c=m==='light'?'#15434c':'#071316';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);if(o)document.documentElement.classList.add('k3-outdoor');document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
           }}
         />
       </head>
       <body className="min-h-dvh antialiased">
         <MotionConfig reducedMotion="user">
           <HseProvider>
-            {children}
-            <Toaster
-              position="bottom-right"
-              mobileOffset={{ bottom: 80, left: 12, right: 12 }}
-              richColors
-              toastOptions={{
-                className:
-                  '!bg-[var(--bg-elevated)] !text-[var(--text-primary)] !border !border-[var(--border-strong)] !rounded-xl !font-sans',
-              }}
-            />
+            <SmoothScrollProvider>
+              {children}
+              <Toaster
+                position="bottom-right"
+                mobileOffset={{ bottom: 80, left: 12, right: 12 }}
+                richColors
+                toastOptions={{
+                  className:
+                    '!bg-[var(--bg-surface)] !text-[var(--text-primary)] !border !border-[var(--border-strong)] !rounded-2xl !font-sans',
+                }}
+              />
+            </SmoothScrollProvider>
           </HseProvider>
         </MotionConfig>
       </body>

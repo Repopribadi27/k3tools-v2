@@ -59,28 +59,28 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="k3-enter flex flex-col gap-3.5 border-b border-[var(--border-default)] pb-4 mb-5 sm:gap-4 sm:pb-5 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="k3-enter k3-hero flex flex-col gap-3.5 pb-4 mb-4 sm:gap-4 sm:pb-5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-start gap-3.5 min-w-0">
         {Icon && (
-          <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)] shadow-[var(--shadow-card)] mt-0.5">
-            <Icon className="h-6 w-6" />
+          <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/22 bg-white/12 text-white backdrop-blur-md shadow-sm mt-0.5">
+            <Icon className="h-5 w-5" />
           </span>
         )}
         <div className="min-w-0">
-          <div className="flex items-center gap-2 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--accent-ink)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
             <span>{eyebrow}</span>
           </div>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[34px] sm:leading-[1.12]">
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-[34px] sm:leading-[1.12]">
             {title}
           </h1>
-          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-white/80 leading-relaxed">
             {description}
           </p>
         </div>
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
+        <div className="k3-hood-actions flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
       )}
     </div>
   );
@@ -98,8 +98,8 @@ export function Panel({
   return (
     <section
       className={cn(
-        'rounded-xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] shadow-[var(--shadow-card)] k3-panel-in',
-        padding && 'p-3.5 sm:p-5',
+        'rounded-[24px] border border-[var(--border-default)] bg-[image:var(--surface-grad)] shadow-[var(--shadow-card)] k3-panel-in',
+        padding && 'p-4 sm:p-6',
         className
       )}
     >

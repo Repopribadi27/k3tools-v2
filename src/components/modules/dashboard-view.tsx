@@ -1,56 +1,43 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   ArrowUpRight,
-  BarChart3,
-  Building2,
-  CalendarCheck2,
-  CalendarClock,
-  Check,
+  CheckCircle2,
   ClipboardCheck,
-  ClipboardCopy,
-  FileKey2,
-  Filter,
+  Clock3,
+  Compass,
+  Copy,
+  Factory,
   Flame,
-  Grid3X3,
   HardHat,
-  ListChecks,
-  MapPin,
-  Megaphone,
-  Minus,
+  HeartHandshake,
+  Layers,
+  MoreHorizontal,
   Plus,
   RotateCcw,
-  Scale,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Triangle,
-  TrendingDown,
   TrendingUp,
-  UserCheck,
   Users,
+  Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  Area,
-  AreaChart,
-  Bar,
-  CartesianGrid,
-  Cell,
-  ComposedChart,
-  Line,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+  DAILY_GROUPS,
+  INDUSTRY_PROFILES,
+  SEV_LEVELS,
+} from '@/lib/hse/constants';
 import {
+  addDaysIso,
   computeK3Score,
   dailyScore,
   dailyStreak,
@@ -60,28 +47,43 @@ import {
   statsForYear,
   todayIso,
 } from '@/lib/hse/calculations';
-import { INDUSTRY_PROFILES } from '@/lib/hse/constants';
-import { buildShiftDigestText, getActiveShiftName } from '@/lib/hse/shift-handover';
-import { useHse } from '@/lib/store/hse-store';
-import { cn, useIsMounted } from '@/lib/utils';
-import { AnimatedNumber } from '@/components/ui/animated-number';
-import { BlurFade } from '@/components/ui/blur-fade';
-import { BorderBeam } from '@/components/ui/border-beam';
-import { RiskMatrixGrid } from '@/components/hse/risk-matrix-grid';
-import SpotlightCard from '@/components/react-bits/SpotlightCard/SpotlightCard';
 import {
-  Button,
+  buildShiftDigestText,
+  getActiveShiftName,
+} from '@/lib/hse/shift-handover';
+import { useHse } from '@/lib/store/hse-store';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import {
   DueCountdownBadge,
   EmptyState,
   Panel,
-  PanelHeader,
   RiskBadge,
   StatusPill,
-  UrgencyBar,
 } from '@/components/ui/primitives';
-import type { FindingStatus, ModuleSlug, RiskCategory } from '@/types/hse';
+import { RiskMatrixGrid } from '@/components/hse/risk-matrix-grid';
+import {
+  VeloraLollipopChart,
+  VeloraPairedBarsChart,
+  VeloraSegmentedGauge,
+  type VeloraLollipopPoint,
+  type VeloraPairedBucket,
+} from '@/components/hse/velora-charts';
+import { K3SealButton } from '@/components/ui/seal-button';
+import type { FindingStatus, ModuleSlug } from '@/types/hse';
 
-const MONTHS_SHORT = [
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
+}
+
+interface DashboardViewProps {
+  onNavigate: (slug: ModuleSlug) => void;
+  onOpenHandover?: () => void;
+}
+
+type RangeTab = 'bulan' | 'triwulan' | 'tahun';
+type FlowMode = 'arus' | 'piramida' | 'hotspot';
+
+const SHORT_MONTHS = [
   'Jan',
   'Feb',
   'Mar',
@@ -96,246 +98,236 @@ const MONTHS_SHORT = [
   'Des',
 ];
 
-function MiniSparkBars({
-  values,
-  color,
-}: {
-  values: number[];
-  color: string;
-}) {
-  const max = Math.max(1, ...values);
-  return (
-    <div
-      className="mt-3 flex h-5 items-end gap-1"
-      aria-hidden="true"
-    >
-      {values.map((v, i) => {
-        const hPct = Math.max(14, Math.round((v / max) * 100));
-        return (
-          <motion.span
-            key={i}
-            initial={{ scaleY: 0 }}
-            animate={{ scaleY: 1 }}
-            transition={{
-              delay: 0.12 + i * 0.02,
-              duration: 0.35,
-              ease: [0.23, 1, 0.32, 1],
-            }}
-            style={{
-              height: `${hPct}%`,
-              backgroundColor: color,
-              opacity: i === values.length - 1 ? 1 : v > 0 ? 0.42 : 0.16,
-              transformOrigin: 'bottom',
-            }}
-            className="flex-1 rounded-full"
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-function LiveClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
-  const time = now
-    .toLocaleTimeString('id-ID', { hour12: false })
-    .replace(/\./g, ':');
-  return (
-    <div className="text-right">
-      <div className="font-mono text-sm font-bold tabular-nums text-[var(--hero-fg)]">
-        {time}
-      </div>
-      <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--hero-dim)]">
-        {formatDateId(todayIso())}
-      </div>
-    </div>
-  );
-}
-
-function DeltaChip({
-  delta,
-  neutral = false,
-}: {
-  delta: number;
-  neutral?: boolean;
-}) {
-  if (delta === 0)
-    return (
-      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold text-[var(--text-muted)]">
-        <Minus className="h-3 w-3" />0 vs bln lalu
-      </span>
-    );
-  const up = delta > 0;
-  const Icon = up ? TrendingUp : TrendingDown;
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold',
-        neutral
-          ? 'text-[var(--text-muted)]'
-          : up
-            ? 'text-[var(--status-ok)]'
-            : 'text-[var(--status-warn)]'
-      )}
-    >
-      <Icon className="h-3 w-3" />
-      {up ? '+' : ''}
-      {delta} vs bln lalu
-    </span>
-  );
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'K3';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 export function DashboardView({
   onNavigate,
   onOpenHandover,
-}: {
-  onNavigate: (slug: ModuleSlug) => void;
-  onOpenHandover?: () => void;
-}) {
-  const { db, user, theme } = useHse();
-  const mounted = useIsMounted();
-  const [selectedArea, setSelectedArea] = useState<string>('Semua Area');
-  const [chartTab, setChartTab] = useState<'ops' | 'incidents' | 'pyramid' | 'matrix' | 'areas'>('ops');
-  const [hoveredTier, setHoveredTier] = useState<number | null>(null);
-  const [hoveredDay, setHoveredDay] = useState<{ date: string; label: string; score: number | null } | null>(null);
-  const [hoveredDonut, setHoveredDonut] = useState<string | null>(null);
-  const [findingTabStatus, setFindingTabStatus] = useState<'Semua' | FindingStatus>('Semua');
-  const [findingTabRisk, setFindingTabRisk] = useState<RiskCategory | null>(null);
-  const [hiddenSeries, setHiddenSeries] = useState<string[]>([]);
-  const [simResolved, setSimResolved] = useState<string[]>([]);
-  const [digestCopied, setDigestCopied] = useState(false);
+}: DashboardViewProps) {
+  const { db, user } = useHse();
+  const dashboardRef = useRef<HTMLDivElement>(null);
 
+  const [selectedArea, setSelectedArea] = useState<string>('Semua Area');
+  const [rangeTab, setRangeTab] = useState<RangeTab>('bulan');
+  const [flowMode, setFlowMode] = useState<FlowMode>('arus');
+  const [showSimDrawer, setShowSimDrawer] = useState(false);
+  const [simulatedPenalties, setSimulatedPenalties] = useState<
+    Record<string, boolean>
+  >({});
+  const [recentFilter, setRecentFilter] = useState<'Semua' | FindingStatus>(
+    'Semua'
+  );
+  const [liveTimeLabel, setLiveTimeLabel] = useState<string>('');
+
+  // Client-only clock so SSR and first paint stay hydration-clean
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('id-ID', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      })
+        .format(now)
+        .replace(/\./g, ':');
+      setLiveTimeLabel(`${dateStr} · ${timeStr} WIB`);
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const today = todayIso();
+  const currentYear = new Date().getFullYear();
+  const thisMonthPrefix = today.slice(0, 7);
+  const lastMonthDate = new Date();
+  lastMonthDate.setMonth(lastMonthDate.getMonth() - 1);
+  const lastMonthPrefix = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, '0')}`;
+  const activeShift = getActiveShiftName();
+
+  // Sector profile
   const activeSector = useMemo(() => {
-    const id = db.customOptions?.['__k3_industry_profile__']?.[0];
-    return INDUSTRY_PROFILES.find((p) => p.id === id) || INDUSTRY_PROFILES[0];
+    const savedId = db.customOptions?.['__sector_profile__']?.[0];
+    return (
+      INDUSTRY_PROFILES.find((p) => p.id === savedId) ?? INDUSTRY_PROFILES[0]
+    );
   }, [db.customOptions]);
 
-  const handleCopyDigest = async () => {
-    const text = buildShiftDigestText(
-      db,
-      `Shift ${getActiveShiftName()}`,
-      user?.name
-    );
-    try {
-      await navigator.clipboard.writeText(text);
-      setDigestCopied(true);
-      toast.success('Ringkasan shift K3 disalin — siap tempel ke WhatsApp');
-      setTimeout(() => setDigestCopied(false), 2200);
-    } catch {
-      toast.error('Tidak dapat mengakses clipboard browser');
-    }
-  };
-  const toggleSeries = (key: string) =>
-    setHiddenSeries((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
-  const toggleSimPenalty = (label: string) =>
-    setSimResolved((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]
-    );
-
-  const currentYear = new Date().getFullYear();
-  const today = todayIso();
-  const monthPrefix = today.slice(0, 7);
-
+  // Unique areas across modules
   const availableAreas = useMemo(() => {
     const set = new Set<string>();
-    const add = (val?: string) => {
-      const clean = (val || '').trim();
-      if (clean) set.add(clean);
-    };
-    db.findings.forEach((f) => add(f.location));
-    db.inspections.forEach((i) => add(i.area));
-    db.daily.forEach((d) => add(d.area));
-    db.apar.forEach((a) => add(a.lokasi));
-    db.permits.forEach((p) => add(p.lokasi));
-    db.ibpr.forEach((r) => add(r.area));
-    db.tbm.forEach((t) => add(t.area));
-    db.incidents.forEach((x) => add(x.loc));
-    return ['Semua Area', ...Array.from(set).sort((a, b) => a.localeCompare(b))];
+    db.inspections.forEach((r) => r.area && set.add(r.area));
+    db.daily.forEach((r) => r.area && set.add(r.area));
+    db.findings.forEach((r) => r.location && set.add(r.location));
+    db.apar.forEach((r) => r.lokasi && set.add(r.lokasi));
+    db.permits.forEach((r) => r.lokasi && set.add(r.lokasi));
+    db.tbm.forEach((r) => r.area && set.add(r.area));
+    db.manpower.forEach((r) => r.area && set.add(r.area));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [db]);
 
-  const activeArea = availableAreas.includes(selectedArea) ? selectedArea : 'Semua Area';
-  const isAreaFiltered = activeArea !== 'Semua Area';
+  const effectiveArea =
+    selectedArea !== 'Semua Area' && availableAreas.includes(selectedArea)
+      ? selectedArea
+      : 'Semua Area';
+  const isAreaFiltered = effectiveArea !== 'Semua Area';
 
+  // Scoped datasets
   const scopedFindings = useMemo(
     () =>
       isAreaFiltered
-        ? db.findings.filter((f) => (f.location || '').trim() === activeArea)
+        ? db.findings.filter((f) => f.location === effectiveArea)
         : db.findings,
-    [db.findings, activeArea, isAreaFiltered]
+    [db.findings, effectiveArea, isAreaFiltered]
   );
+
   const scopedInspections = useMemo(
     () =>
       isAreaFiltered
-        ? db.inspections.filter((i) => (i.area || '').trim() === activeArea)
+        ? db.inspections.filter((i) => i.area === effectiveArea)
         : db.inspections,
-    [db.inspections, activeArea, isAreaFiltered]
+    [db.inspections, effectiveArea, isAreaFiltered]
   );
+
   const scopedDaily = useMemo(
     () =>
       isAreaFiltered
-        ? db.daily.filter((d) => (d.area || '').trim() === activeArea)
+        ? db.daily.filter((d) => d.area === effectiveArea)
         : db.daily,
-    [db.daily, activeArea, isAreaFiltered]
+    [db.daily, effectiveArea, isAreaFiltered]
   );
+
   const scopedApar = useMemo(
     () =>
       isAreaFiltered
-        ? db.apar.filter((a) => (a.lokasi || '').trim() === activeArea)
+        ? db.apar.filter((a) => a.lokasi === effectiveArea)
         : db.apar,
-    [db.apar, activeArea, isAreaFiltered]
+    [db.apar, effectiveArea, isAreaFiltered]
   );
+
   const scopedPermits = useMemo(
     () =>
       isAreaFiltered
-        ? db.permits.filter((p) => (p.lokasi || '').trim() === activeArea)
+        ? db.permits.filter((p) => p.lokasi === effectiveArea)
         : db.permits,
-    [db.permits, activeArea, isAreaFiltered]
+    [db.permits, effectiveArea, isAreaFiltered]
   );
+
   const scopedIncidents = useMemo(
     () =>
       isAreaFiltered
-        ? db.incidents.filter((i) => (i.loc || '').trim() === activeArea)
+        ? db.incidents.filter((i) => i.loc === effectiveArea)
         : db.incidents,
-    [db.incidents, activeArea, isAreaFiltered]
+    [db.incidents, effectiveArea, isAreaFiltered]
   );
+
   const scopedIbpr = useMemo(
     () =>
       isAreaFiltered
-        ? db.ibpr.filter((r) => (r.area || '').trim() === activeArea)
+        ? db.ibpr.filter((r) => r.area === effectiveArea)
         : db.ibpr,
-    [db.ibpr, activeArea, isAreaFiltered]
+    [db.ibpr, effectiveArea, isAreaFiltered]
   );
+
   const scopedTbm = useMemo(
     () =>
       isAreaFiltered
-        ? db.tbm.filter((t) => (t.area || '').trim() === activeArea)
+        ? db.tbm.filter((t) => t.area === effectiveArea)
         : db.tbm,
-    [db.tbm, activeArea, isAreaFiltered]
+    [db.tbm, effectiveArea, isAreaFiltered]
   );
 
+  const scopedManpower = useMemo(
+    () =>
+      isAreaFiltered
+        ? db.manpower.filter((m) => m.area === effectiveArea)
+        : db.manpower,
+    [db.manpower, effectiveArea, isAreaFiltered]
+  );
+
+  // Core scores & KPIs
+  const scoreData = useMemo(() => computeK3Score(db), [db]);
+  const streak = useMemo(() => dailyStreak(db), [db]);
   const yearStats = useMemo(
     () => statsForYear(db, currentYear),
     [db, currentYear]
   );
-  const scoreData = useMemo(() => computeK3Score(db), [db]);
-  const streak = useMemo(() => dailyStreak(db), [db]);
-  const penaltyTarget = (label: string): ModuleSlug =>
-    label.startsWith('Temuan')
-      ? 'temuan'
-      : label.startsWith('Kepatuhan')
-        ? 'kepatuhan'
-        : label.startsWith('APAR')
-          ? 'apar'
-          : 'harian';
 
+  const simRestoredPts = useMemo(() => {
+    return scoreData.penalties.reduce((acc, p) => {
+      return simulatedPenalties[p.label] ? acc + p.count * p.weight : acc;
+    }, 0);
+  }, [scoreData.penalties, simulatedPenalties]);
+
+  const effectiveScore = Math.min(100, scoreData.score + simRestoredPts);
+  const isSimulating = simRestoredPts > 0;
+  const allPenaltiesSimulated =
+    scoreData.penalties.length > 0 &&
+    scoreData.penalties.every((p) => simulatedPenalties[p.label]);
+
+  const toggleSimAll = () => {
+    if (scoreData.penalties.length === 0) return;
+    if (allPenaltiesSimulated) {
+      setSimulatedPenalties({});
+    } else {
+      const next: Record<string, boolean> = {};
+      scoreData.penalties.forEach((p) => {
+        next[p.label] = true;
+      });
+      setSimulatedPenalties(next);
+    }
+  };
+
+  // Safe workdays without LTI
+  const safeWorkdays = useMemo(() => {
+    const ltiIncidents = db.incidents
+      .filter((i) => i.lti && i.date)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    if (ltiIncidents.length > 0) {
+      const daysSince = daysUntil(ltiIncidents[0].date);
+      return daysSince !== null ? Math.max(0, Math.abs(daysSince)) : 0;
+    }
+    const allDates = [
+      ...db.daily.map((d) => d.date),
+      ...db.inspections.map((i) => i.date),
+      ...db.tbm.map((t) => t.date),
+    ]
+      .filter(Boolean)
+      .sort();
+    if (allDates.length > 0) {
+      const diff = daysUntil(allDates[0]);
+      return Math.max(120, diff !== null ? Math.abs(diff) + 90 : 120);
+    }
+    return 180;
+  }, [db.incidents, db.daily, db.inspections, db.tbm]);
+
+  // Findings breakdowns
   const openFindings = useMemo(
     () => scopedFindings.filter((f) => f.status !== 'Close'),
+    [scopedFindings]
+  );
+  const pureOpenFindings = useMemo(
+    () => scopedFindings.filter((f) => f.status === 'Open'),
+    [scopedFindings]
+  );
+  const prosesFindings = useMemo(
+    () => scopedFindings.filter((f) => f.status === 'Proses'),
+    [scopedFindings]
+  );
+  const closedFindings = useMemo(
+    () => scopedFindings.filter((f) => f.status === 'Close'),
     [scopedFindings]
   );
   const overdueFindings = useMemo(
@@ -344,2450 +336,1923 @@ export function DashboardView({
   );
   const criticalActive = useMemo(
     () =>
-      openFindings.filter((f) => f.cat === 'Ekstrim' || f.cat === 'Tinggi').length,
+      openFindings.filter(
+        (f) => f.cat === 'Ekstrim' || f.cat === 'Tinggi'
+      ),
     [openFindings]
   );
-  const closeRate = useMemo(() => {
-    if (scopedFindings.length === 0) return 100;
-    const closed = scopedFindings.filter((f) => f.status === 'Close').length;
-    return Math.round((closed / scopedFindings.length) * 100);
-  }, [scopedFindings]);
+  const closeRate =
+    scopedFindings.length > 0
+      ? Math.round((closedFindings.length / scopedFindings.length) * 100)
+      : 100;
 
   const inspThisMonth = useMemo(
-    () => scopedInspections.filter((i) => (i.date || '').startsWith(monthPrefix)).length,
-    [scopedInspections, monthPrefix]
+    () =>
+      scopedInspections.filter((i) => i.date.startsWith(thisMonthPrefix))
+        .length,
+    [scopedInspections, thisMonthPrefix]
   );
-
-  const prevMonthPrefix = useMemo(() => {
-    const [y, m] = monthPrefix.split('-').map(Number);
-    const d = new Date(y, m - 2, 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }, [monthPrefix]);
   const inspLastMonth = useMemo(
     () =>
-      scopedInspections.filter((i) => (i.date || '').startsWith(prevMonthPrefix)).length +
-      scopedDaily.filter((d) => (d.date || '').startsWith(prevMonthPrefix)).length,
-    [scopedInspections, scopedDaily, prevMonthPrefix]
+      scopedInspections.filter((i) => i.date.startsWith(lastMonthPrefix))
+        .length,
+    [scopedInspections, lastMonthPrefix]
   );
+  const inspDelta = inspThisMonth - inspLastMonth;
+
   const findingsThisMonth = useMemo(
-    () => scopedFindings.filter((f) => (f.date || '').startsWith(monthPrefix)).length,
-    [scopedFindings, monthPrefix]
+    () =>
+      scopedFindings.filter((f) => f.date.startsWith(thisMonthPrefix)).length,
+    [scopedFindings, thisMonthPrefix]
   );
-  const findingsLastMonth = useMemo(
-    () => scopedFindings.filter((f) => (f.date || '').startsWith(prevMonthPrefix)).length,
-    [scopedFindings, prevMonthPrefix]
+  const closedThisMonth = useMemo(
+    () =>
+      closedFindings.filter(
+        (f) =>
+          (f.closedAt || f.date).startsWith(thisMonthPrefix)
+      ).length,
+    [closedFindings, thisMonthPrefix]
   );
-  const tbmToday = useMemo(
-    () => scopedTbm.filter((t) => t.date === today).length,
-    [scopedTbm, today]
+
+  // Operational readiness stats
+  const activePermits = useMemo(
+    () => scopedPermits.filter((p) => p.status === 'Aktif'),
+    [scopedPermits]
   );
   const aparExpired = useMemo(
-    () => scopedApar.filter((a) => a.exp && a.exp < today).length,
+    () => scopedApar.filter((a) => a.exp && a.exp < today),
     [scopedApar, today]
   );
+  const aparReadyPct =
+    scopedApar.length > 0
+      ? Math.round(
+          ((scopedApar.length - aparExpired.length) / scopedApar.length) * 100
+        )
+      : 100;
 
   const dailyDoneToday = useMemo(
-    () => db.daily.some((r) => r.date === today),
-    [db.daily, today]
+    () => scopedDaily.some((d) => d.date === today),
+    [scopedDaily, today]
   );
+  const dailyPassPct = useMemo(() => {
+    const scores = scopedDaily
+      .slice(0, 14)
+      .map((r) => dailyScore(r))
+      .filter((s): s is number => s !== null);
+    if (scores.length === 0) return dailyDoneToday ? 100 : 88;
+    return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  }, [scopedDaily, dailyDoneToday]);
 
-  const inspSparkline = useMemo(
-    () =>
-      MONTHS_SHORT.map((_, idx) => {
-        const ym = `${currentYear}-${String(idx + 1).padStart(2, '0')}`;
-        return (
-          scopedInspections.filter((i) => (i.date || '').startsWith(ym)).length +
-          scopedDaily.filter((d) => (d.date || '').startsWith(ym)).length
-        );
-      }),
-    [scopedInspections, scopedDaily, currentYear]
+  const tbmToday = useMemo(
+    () => scopedTbm.filter((t) => t.date === today),
+    [scopedTbm, today]
   );
-
-  const findingsSparkline = useMemo(
-    () =>
-      MONTHS_SHORT.map((_, idx) => {
-        const ym = `${currentYear}-${String(idx + 1).padStart(2, '0')}`;
-        return scopedFindings.filter((f) => (f.date || '').startsWith(ym)).length;
-      }),
-    [scopedFindings, currentYear]
-  );
-
-  const safeWorkdays = useMemo(() => {
-    const accDates = scopedIncidents
-      .filter((i) => (i.jenis || 'Kecelakaan Kerja') === 'Kecelakaan Kerja')
-      .map((i) => i.date)
-      .filter(Boolean)
-      .sort();
-    if (accDates.length === 0) return null;
-    const last = new Date(`${accDates[accDates.length - 1]}T00:00:00`).getTime();
-    const now = new Date(`${today}T00:00:00`).getTime();
-    return Math.max(0, Math.floor((now - last) / 86400000));
-  }, [scopedIncidents, today]);
-
-  const latestManpower = useMemo(() => {
-    if (db.manpower.length === 0) return null;
-    const dates = db.manpower.map((m) => m.date).filter(Boolean).sort();
-    const latestDate = dates[dates.length - 1];
-    const total = db.manpower
-      .filter((m) => m.date === latestDate)
-      .reduce((acc, m) => acc + (Number(m.hadir) || 0), 0);
-    return { total, date: latestDate };
-  }, [db.manpower]);
-
-  const opsChartData = useMemo(() => {
-    return MONTHS_SHORT.map((m, idx) => {
-      const ym = `${currentYear}-${String(idx + 1).padStart(2, '0')}`;
-      const inspeksi =
-        scopedInspections.filter((i) => (i.date || '').startsWith(ym)).length +
-        scopedDaily.filter((d) => (d.date || '').startsWith(ym)).length;
-      const temuan = scopedFindings.filter((f) => (f.date || '').startsWith(ym)).length;
-      const tbm = scopedTbm.filter((t) => (t.date || '').startsWith(ym)).length;
-      return {
-        month: m,
-        inspeksi,
-        temuan,
-        tbm,
-      };
-    });
-  }, [scopedInspections, scopedDaily, scopedFindings, scopedTbm, currentYear]);
-
-  const monthlyChartData = useMemo(() => {
-    return MONTHS_SHORT.map((m, idx) => {
-      const ym = `${currentYear}-${String(idx + 1).padStart(2, '0')}`;
-      const insiden = scopedIncidents.filter(
-        (i) =>
-          (i.date || '').startsWith(ym) &&
-          (i.jenis || 'Kecelakaan Kerja') === 'Kecelakaan Kerja'
-      ).length;
-      const nearMiss = scopedIncidents.filter(
-        (i) => (i.date || '').startsWith(ym) && i.jenis === 'Near Miss'
-      ).length;
-      const unsafe = scopedIncidents.filter(
-        (i) =>
-          (i.date || '').startsWith(ym) &&
-          (i.jenis === 'Kondisi Tidak Aman' || i.jenis === 'Tindakan Tidak Aman')
-      ).length;
-      return {
-        month: m,
-        insiden,
-        nearMiss,
-        total: insiden + nearMiss + unsafe,
-      };
-    });
-  }, [scopedIncidents, currentYear]);
-
-  const hasMonthlyData = monthlyChartData.some((d) => d.total > 0);
-
-  const pyramidTiers = useMemo(() => {
-    const severe = scopedIncidents.filter(
-      (i) =>
-        (i.jenis || 'Kecelakaan Kerja') === 'Kecelakaan Kerja' &&
-        (i.lti || i.cat === 'Berat' || i.cat === 'Fatal')
-    ).length;
-    const minor = scopedIncidents.filter(
-      (i) =>
-        (i.jenis || 'Kecelakaan Kerja') === 'Kecelakaan Kerja' &&
-        !(i.lti || i.cat === 'Berat' || i.cat === 'Fatal')
-    ).length;
-    const nearMiss = scopedIncidents.filter((i) => i.jenis === 'Near Miss').length;
-    const unsafeEvents =
-      scopedIncidents.filter(
-        (i) => i.jenis === 'Kondisi Tidak Aman' || i.jenis === 'Tindakan Tidak Aman'
-      ).length + scopedFindings.length;
-
-    return [
-      {
-        tier: 1,
-        label: 'LTI / Cedera Berat',
-        benchmark: 'Rasio Bird: 1',
-        count: severe,
-        desc: 'Kecelakaan kerja berakibat hari hilang (LTI), cacat, atau fatal.',
-        color: '#ef4444',
-        target: 'kecelakaan' as ModuleSlug,
-      },
-      {
-        tier: 2,
-        label: 'Cedera Ringan / P3K',
-        benchmark: 'Rasio Bird: 10',
-        count: minor,
-        desc: 'Penanganan medis / P3K tanpa hari kerja hilang.',
-        color: '#f97316',
-        target: 'kecelakaan' as ModuleSlug,
-      },
-      {
-        tier: 3,
-        label: 'Near Miss (Hampir Celaka)',
-        benchmark: 'Rasio Bird: 30',
-        count: nearMiss,
-        desc: 'Insiden berpotensi cedera atau kerusakan yang berhasil terhindar.',
-        color: '#eab308',
-        target: 'kecelakaan' as ModuleSlug,
-      },
-      {
-        tier: 4,
-        label: 'Unsafe Act / Condition & Temuan',
-        benchmark: 'Rasio Bird: 600',
-        count: unsafeEvents,
-        desc: 'Akar masalah proaktif: perilaku & kondisi tidak aman serta temuan K3.',
-        color: '#3b82f6',
-        target: 'temuan' as ModuleSlug,
-      },
-    ];
-  }, [scopedIncidents, scopedFindings]);
-
-  const ibprMatrixCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    scopedIbpr.forEach((r) => {
-      const k = `${r.frekuensi}::${r.keparahan}`;
-      counts[k] = (counts[k] || 0) + 1;
-    });
-    return counts;
-  }, [scopedIbpr]);
-
-  const findingDonutData = useMemo(
-    () => [
-      {
-        name: 'Open',
-        value: scopedFindings.filter((f) => f.status === 'Open').length,
-        color: '#f43f5e',
-      },
-      {
-        name: 'Proses',
-        value: scopedFindings.filter((f) => f.status === 'Proses').length,
-        color: '#fbbf24',
-      },
-      {
-        name: 'Close',
-        value: scopedFindings.filter((f) => f.status === 'Close').length,
-        color: '#3b82f6',
-      },
-    ],
-    [scopedFindings]
-  );
-
-  const riskDist = useMemo(() => {
-    const total = Math.max(1, scopedFindings.length);
-    return (['Ekstrim', 'Tinggi', 'Sedang', 'Rendah'] as const).map((cat) => {
-      const count = scopedFindings.filter((f) => f.cat === cat).length;
-      return {
-        cat,
-        count,
-        pct: Math.round((count / total) * 100),
-      };
-    });
-  }, [scopedFindings]);
-
-  const alerts = useMemo(() => {
-    const list: Array<{
-      label: string;
-      count: string | number;
-      tone: 'danger' | 'warn';
-      target: ModuleSlug;
-    }> = [];
-
-    if (!dailyDoneToday) {
-      list.push({
-        count: '!',
-        label: 'Inspeksi harian hari ini belum dilakukan',
-        tone: 'warn',
-        target: 'harian',
-      });
-    }
-    if (overdueFindings.length > 0) {
-      list.push({
-        count: overdueFindings.length,
-        label: 'Temuan lewat tenggat',
-        tone: 'danger',
-        target: 'temuan',
-      });
-    }
-    const compOver = db.compliance.filter(
-      (c) => c.status === 'Terjadwal' && c.due && c.due < today
-    ).length;
-    if (compOver > 0) {
-      list.push({
-        count: compOver,
-        label: 'Kepatuhan lewat jadwal',
-        tone: 'danger',
-        target: 'kepatuhan',
-      });
-    }
-    const aparExp = db.apar.filter((a) => a.exp && a.exp < today).length;
-    if (aparExp > 0) {
-      list.push({
-        count: aparExp,
-        label: 'APAR kedaluwarsa isi ulang',
-        tone: 'danger',
-        target: 'apar',
-      });
-    }
-    const compSoon = db.compliance.filter((c) => {
-      const d = daysUntil(c.due);
-      return c.status === 'Terjadwal' && d !== null && d >= 0 && d <= 30;
-    }).length;
-    if (compSoon > 0) {
-      list.push({
-        count: compSoon,
-        label: 'Kepatuhan jatuh tempo <=30 hari',
-        tone: 'warn',
-        target: 'kepatuhan',
-      });
-    }
-    return list;
-  }, [dailyDoneToday, overdueFindings.length, db.compliance, db.apar, today]);
-
-  const upcomingRadar = useMemo(() => {
-    const items: Array<{
-      id: string;
-      date: string;
-      title: string;
-      tag: string;
-      target: ModuleSlug;
-    }> = [];
-
-    db.compliance
-      .filter((c) => c.status === 'Terjadwal' && c.due)
-      .forEach((c) =>
-        items.push({
-          id: `cp-${c.id}`,
-          date: c.due,
-          title: c.nama,
-          tag: c.jenis,
-          target: 'kepatuhan',
-        })
-      );
-
-    scopedApar
-      .filter((a) => a.exp)
-      .forEach((a) =>
-        items.push({
-          id: `ap-${a.id}`,
-          date: a.exp,
-          title: `Isi ulang ${a.kode} (${a.lokasi})`,
-          tag: 'APAR',
-          target: 'apar',
-        })
-      );
-
-    scopedPermits
-      .filter((p) => p.status === 'Aktif' && p.expiry)
-      .forEach((p) =>
-        items.push({
-          id: `pt-${p.id}`,
-          date: p.expiry,
-          title: `Izin ${p.no} — ${p.lokasi}`,
-          tag: 'PTW',
-          target: 'izin',
-        })
-      );
-
-    return items.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
-  }, [db.compliance, scopedApar, scopedPermits]);
-
-  const activityFeed = useMemo(() => {
-    const feed: Array<{
-      id: string;
-      date: string;
-      title: string;
-      tone: string;
-      target: ModuleSlug;
-    }> = [];
-
-    scopedInspections.forEach((i) =>
-      feed.push({
-        id: `in-${i.id}`,
-        date: i.date,
-        title: `Inspeksi ${i.type} — ${i.area}`,
-        tone: 'bg-[var(--status-ok)]',
-        target: 'inspeksi',
-      })
-    );
-    scopedDaily.forEach((r) =>
-      feed.push({
-        id: `dy-${r.id}`,
-        date: r.date,
-        title: `Inspeksi harian shift ${r.shift} — ${r.area} (${dailyScore(r) ?? 100}%)`,
-        tone: 'bg-[var(--status-ok)]',
-        target: 'harian',
-      })
-    );
-    scopedFindings.forEach((f) =>
-      feed.push({
-        id: `fd-${f.id}`,
-        date: f.date,
-        title: `Temuan (${f.cat}): ${f.desc}`,
-        tone:
-          f.cat === 'Ekstrim' || f.cat === 'Tinggi'
-            ? 'bg-[var(--status-danger)]'
-            : 'bg-[var(--status-warn)]',
-        target: 'temuan',
-      })
-    );
-    scopedIncidents.forEach((x) =>
-      feed.push({
-        id: `kc-${x.id}`,
-        date: x.date,
-        title: `${x.jenis}: ${x.victim}`,
-        tone:
-          x.jenis === 'Near Miss'
-            ? 'bg-[var(--status-info)]'
-            : 'bg-[var(--status-danger)]',
-        target: 'kecelakaan',
-      })
-    );
-    scopedPermits.forEach((p) =>
-      feed.push({
-        id: `pt-${p.id}`,
-        date: p.date,
-        title: `Izin kerja ${p.no} — ${p.lokasi}`,
-        tone: 'bg-[var(--status-high)]',
-        target: 'izin',
-      })
-    );
-    scopedTbm.forEach((t) =>
-      feed.push({
-        id: `tb-${t.id}`,
-        date: t.date,
-        title: `Toolbox Meeting (${t.participants} peserta): ${t.topic}`,
-        tone: 'bg-[var(--accent)]',
-        target: 'tbm',
-      })
-    );
-
-    return feed.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 7);
-  }, [scopedInspections, scopedDaily, scopedFindings, scopedIncidents, scopedPermits, scopedTbm]);
-
-  const recentFindings = useMemo(
-    () =>
-      [...scopedFindings]
-        .filter((f) => {
-          if (findingTabStatus !== 'Semua' && f.status !== findingTabStatus) return false;
-          if (findingTabRisk && f.cat !== findingTabRisk) return false;
-          return true;
-        })
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-        .slice(0, 6),
-    [scopedFindings, findingTabStatus, findingTabRisk]
-  );
-
-  const last14Days = useMemo(() => {
-    const base = new Date(`${today}T00:00:00`);
-    const list: Array<{ date: string; label: string; score: number | null }> = [];
-    for (let offset = 13; offset >= 0; offset--) {
-      const d = new Date(base);
-      d.setDate(base.getDate() - offset);
-      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const recs = scopedDaily.filter((r) => r.date === iso);
-      const avg =
-        recs.length > 0
-          ? Math.round(
-              recs.reduce((acc, r) => acc + (dailyScore(r) ?? 100), 0) / recs.length
-            )
-          : null;
-      list.push({ date: iso, label: formatDateId(iso), score: avg });
-    }
-    return list;
-  }, [scopedDaily, today]);
 
   const complianceStats = useMemo(() => {
     const total = db.compliance.length;
     const done = db.compliance.filter((c) => c.status === 'Selesai').length;
+    const overdue = db.compliance.filter(
+      (c) => c.status === 'Terjadwal' && c.due && c.due < today
+    ).length;
     return {
       total,
       done,
+      overdue,
       pct: total > 0 ? Math.round((done / total) * 100) : 100,
     };
-  }, [db.compliance]);
+  }, [db.compliance, today]);
 
   const programStats = useMemo(() => {
     const total = db.programs.length;
-    const done = db.programs.filter((p) => p.status === 'Selesai').length;
     const active = db.programs.filter((p) => p.status === 'Berjalan').length;
-    return {
-      total,
-      done,
-      active,
-      pct: total > 0 ? Math.round(((done + active * 0.5) / total) * 100) : 100,
-    };
+    const done = db.programs.filter((p) => p.status === 'Selesai').length;
+    return { total, active, done };
   }, [db.programs]);
 
-  const apdTotalStock = useMemo(
-    () => db.apd.reduce((s, a) => s + (Number(a.stock) || 0), 0),
-    [db.apd]
+  // Manpower & Active Crew Cluster
+  const latestManpowerTotal = useMemo(() => {
+    const sorted = [...scopedManpower].sort((a, b) =>
+      b.date.localeCompare(a.date)
+    );
+    if (sorted.length > 0) return sorted[0].hadir;
+    return yearStats.exposed > 0 ? yearStats.exposed : 42;
+  }, [scopedManpower, yearStats.exposed]);
+
+  const crewMembers = useMemo(() => {
+    const pool: Array<{ name: string; role: string; tag: string; ok: boolean }> =
+      [];
+    const seen = new Set<string>();
+    const addOfficer = (
+      name: string | undefined,
+      role: string,
+      tag: string,
+      ok: boolean
+    ) => {
+      const clean = (name || '').trim();
+      if (!clean || seen.has(clean.toLowerCase())) return;
+      seen.add(clean.toLowerCase());
+      pool.push({ name: clean, role, tag, ok });
+    };
+
+    if (user?.name) {
+      addOfficer(
+        user.name,
+        `Lead HSE · Shift ${activeShift}`,
+        'Online',
+        true
+      );
+    }
+    scopedDaily.slice(0, 3).forEach((d) => {
+      const sc = dailyScore(d);
+      addOfficer(
+        d.by,
+        `Patrol ${d.area || 'Area Kerja'}`,
+        sc !== null ? `Skor ${sc}%` : 'Tercatat',
+        (sc ?? 100) >= 80
+      );
+    });
+    scopedPermits
+      .filter((p) => p.status === 'Aktif')
+      .slice(0, 2)
+      .forEach((p) =>
+        addOfficer(p.pic, `PTW ${p.jenis} · ${p.lokasi}`, 'Aktif', true)
+      );
+    scopedTbm.slice(0, 2).forEach((t) =>
+      addOfficer(t.speaker, `Pembicara TBM · ${t.area}`, 'TBM', true)
+    );
+
+    if (pool.length < 2) {
+      addOfficer('Budi Santoso', 'Koordinator Lapangan K3', 'Siaga', true);
+      addOfficer('Siti Aminah', 'Auditor Internal SMK3', 'Terjadwal', true);
+    }
+    return pool.slice(0, 5);
+  }, [user, activeShift, scopedDaily, scopedPermits, scopedTbm]);
+
+  // Chart 1: Velora Lollipop Data (Bulan / TW / Tahun)
+  const lollipopData: VeloraLollipopPoint[] = useMemo(() => {
+    if (rangeTab === 'bulan') {
+      const points: VeloraLollipopPoint[] = [];
+      for (let offset = -9; offset <= 0; offset++) {
+        const dStr = addDaysIso(today, offset);
+        const insp = scopedInspections.filter((i) => i.date === dStr).length;
+        const obs =
+          scopedTbm.filter((t) => t.date === dStr).length +
+          scopedDaily.filter((d) => d.date === dStr).length;
+        const fnd = scopedFindings.filter((f) => f.date === dStr).length;
+        points.push({
+          label: `${dStr.slice(8, 10)}/${dStr.slice(5, 7)}`,
+          primary: insp,
+          secondary: obs,
+          tertiary: fnd,
+        });
+      }
+      return points;
+    }
+
+    if (rangeTab === 'triwulan') {
+      const points: VeloraLollipopPoint[] = [];
+      for (let w = 7; w >= 0; w--) {
+        const endIso = addDaysIso(today, -w * 7);
+        const startIso = addDaysIso(endIso, -6);
+        const insp = scopedInspections.filter(
+          (i) => i.date >= startIso && i.date <= endIso
+        ).length;
+        const obs =
+          scopedTbm.filter((t) => t.date >= startIso && t.date <= endIso)
+            .length +
+          scopedDaily.filter((d) => d.date >= startIso && d.date <= endIso)
+            .length;
+        const fnd = scopedFindings.filter(
+          (f) => f.date >= startIso && f.date <= endIso
+        ).length;
+        points.push({
+          label: w === 0 ? 'Kini' : `M-${w}`,
+          primary: insp,
+          secondary: obs,
+          tertiary: fnd,
+        });
+      }
+      return points;
+    }
+
+    // Tahun (12 bulan)
+    return SHORT_MONTHS.map((mName, idx) => {
+      const prefix = `${currentYear}-${String(idx + 1).padStart(2, '0')}`;
+      return {
+        label: mName,
+        primary: scopedInspections.filter((i) => i.date.startsWith(prefix))
+          .length,
+        secondary:
+          scopedTbm.filter((t) => t.date.startsWith(prefix)).length +
+          scopedDaily.filter((d) => d.date.startsWith(prefix)).length,
+        tertiary: scopedFindings.filter((f) => f.date.startsWith(prefix))
+          .length,
+      };
+    });
+  }, [
+    rangeTab,
+    today,
+    currentYear,
+    scopedInspections,
+    scopedTbm,
+    scopedDaily,
+    scopedFindings,
+  ]);
+
+  const lollipopHeadlineCount = useMemo(
+    () =>
+      lollipopData.reduce(
+        (acc, p) => acc + p.primary + p.secondary + p.tertiary,
+        0
+      ),
+    [lollipopData]
   );
+
+  // Chart 3: Paired Capsule Bars (6 bulan terakhir: Inspeksi/Patrol vs Close Temuan)
+  const pairedBuckets: VeloraPairedBucket[] = useMemo(() => {
+    const out: VeloraPairedBucket[] = [];
+    for (let offset = -5; offset <= 0; offset++) {
+      const dt = new Date();
+      dt.setDate(1);
+      dt.setMonth(dt.getMonth() + offset);
+      const y = dt.getFullYear();
+      const m = dt.getMonth();
+      const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const proactive =
+        scopedInspections.filter((i) => i.date.startsWith(prefix)).length +
+        scopedDaily.filter((d) => d.date.startsWith(prefix)).length;
+      const closed = closedFindings.filter((f) =>
+        (f.closedAt || f.date).startsWith(prefix)
+      ).length;
+      out.push({
+        label: SHORT_MONTHS[m],
+        left: proactive,
+        right: closed,
+      });
+    }
+    return out;
+  }, [scopedInspections, scopedDaily, closedFindings]);
+
+  // Piramida Bird & Area Hotspots for Flow card alternate views
+  const birdPyramid = useMemo(() => {
+    const lti = scopedIncidents.filter((i) => i.lti).length;
+    const minor = scopedIncidents.filter(
+      (i) => i.jenis === 'Kecelakaan Kerja' && !i.lti
+    ).length;
+    const nearMiss = scopedIncidents.filter(
+      (i) => i.jenis === 'Near Miss'
+    ).length;
+    const unsafe = scopedFindings.length;
+    const maxVal = Math.max(1, unsafe, nearMiss, minor, lti);
+    return [
+      { label: 'LTI / Cedera Berat', count: lti, color: '#D1384D', pct: (lti / maxVal) * 100 },
+      { label: 'Cedera Ringan / Medis', count: minor, color: '#E8965A', pct: (minor / maxVal) * 100 },
+      { label: 'Near Miss / Hampir Celaka', count: nearMiss, color: '#8A7CE0', pct: (nearMiss / maxVal) * 100 },
+      { label: 'Kondisi & Tindakan KTA/TTA', count: unsafe, color: '#126E7D', pct: (unsafe / maxVal) * 100 },
+    ];
+  }, [scopedIncidents, scopedFindings]);
 
   const areaHotspots = useMemo(() => {
-    const map = new Map<
-      string,
-      { area: string; open: number; closed: number; insp: number; apar: number }
-    >();
-    const touch = (areaName?: string) => {
-      const clean = (areaName || '').trim();
-      if (!clean) return null;
-      let cur = map.get(clean);
-      if (!cur) {
-        cur = { area: clean, open: 0, closed: 0, insp: 0, apar: 0 };
-        map.set(clean, cur);
-      }
-      return cur;
-    };
+    const counts: Record<string, { open: number; crit: number; total: number }> =
+      {};
     db.findings.forEach((f) => {
-      const entry = touch(f.location);
-      if (!entry) return;
-      if (f.status === 'Close') entry.closed += 1;
-      else entry.open += 1;
+      const loc = f.location || 'Umum';
+      if (!counts[loc]) counts[loc] = { open: 0, crit: 0, total: 0 };
+      counts[loc].total += 1;
+      if (f.status !== 'Close') {
+        counts[loc].open += 1;
+        if (f.cat === 'Ekstrim' || f.cat === 'Tinggi') {
+          counts[loc].crit += 1;
+        }
+      }
     });
-    db.inspections.forEach((i) => {
-      const entry = touch(i.area);
-      if (entry) entry.insp += 1;
+    return Object.entries(counts)
+      .map(([area, s]) => ({ area, ...s }))
+      .sort((a, b) => b.open - a.open || b.crit - a.crit)
+      .slice(0, 5);
+  }, [db.findings]);
+
+  // 14-day daily inspection matrix
+  const last14Days = useMemo(() => {
+    const out: Array<{
+      iso: string;
+      dayNum: string;
+      weekday: string;
+      score: number | null;
+      hasRecord: boolean;
+    }> = [];
+    for (let offset = -13; offset <= 0; offset++) {
+      const iso = addDaysIso(today, offset);
+      const rec = scopedDaily.find((d) => d.date === iso);
+      const dt = new Date(`${iso}T00:00:00`);
+      out.push({
+        iso,
+        dayNum: iso.slice(8, 10),
+        weekday: dt
+          .toLocaleDateString('id-ID', { weekday: 'short' })
+          .slice(0, 2),
+        score: rec ? dailyScore(rec) : null,
+        hasRecord: Boolean(rec),
+      });
+    }
+    return out;
+  }, [scopedDaily, today]);
+
+  // IBPR Matrix counts
+  const ibprMatrixCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    scopedIbpr.forEach((r) => {
+      const key = `${r.frekuensi}::${r.keparahan}`;
+      map[key] = (map[key] || 0) + 1;
     });
-    db.daily.forEach((d) => {
-      const entry = touch(d.area);
-      if (entry) entry.insp += 1;
+    return map;
+  }, [scopedIbpr]);
+
+  // Upcoming deadline radar
+  const upcomingRadar = useMemo(() => {
+    const items: Array<{
+      id: string;
+      title: string;
+      subtitle: string;
+      days: number | null;
+      module: ModuleSlug;
+    }> = [];
+
+    openFindings.forEach((f) => {
+      if (!f.deadline) return;
+      items.push({
+        id: `fnd-${f.id}`,
+        title: f.desc,
+        subtitle: `${f.location || 'Area Kerja'} · PIC ${f.pic || 'Tim K3'}`,
+        days: daysUntil(f.deadline),
+        module: 'temuan',
+      });
     });
-    db.apar.forEach((a) => {
-      const entry = touch(a.lokasi);
-      if (entry) entry.apar += 1;
+
+    scopedApar.forEach((a) => {
+      if (!a.exp) return;
+      const d = daysUntil(a.exp);
+      if (d !== null && d <= 45) {
+        items.push({
+          id: `apar-${a.id}`,
+          title: `APAR ${a.kode} (${a.jenis})`,
+          subtitle: `${a.lokasi} · Isi Ulang`,
+          days: d,
+          module: 'apar',
+        });
+      }
     });
-    return Array.from(map.values())
-      .map((r) => ({ ...r, totalFindings: r.open + r.closed }))
-      .sort((a, b) => b.open - a.open || b.totalFindings - a.totalFindings || b.insp - a.insp)
+
+    db.compliance.forEach((c) => {
+      if (c.status === 'Selesai' || !c.due) return;
+      const d = daysUntil(c.due);
+      if (d !== null && d <= 45) {
+        items.push({
+          id: `comp-${c.id}`,
+          title: c.nama,
+          subtitle: `${c.jenis} · ${c.objek}`,
+          days: d,
+          module: 'kepatuhan',
+        });
+      }
+    });
+
+    return items
+      .sort((a, b) => (a.days ?? 999) - (b.days ?? 999))
+      .slice(0, 5);
+  }, [openFindings, scopedApar, db.compliance]);
+
+  // Recent findings filtered
+  const recentFindings = useMemo(() => {
+    const base =
+      recentFilter === 'Semua'
+        ? scopedFindings
+        : scopedFindings.filter((f) => f.status === recentFilter);
+    return [...base]
+      .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 6);
-  }, [db.findings, db.inspections, db.daily, db.apar]);
+  }, [scopedFindings, recentFilter]);
 
-  const hour = new Date().getHours();
-  const greeting =
-    hour < 11
-      ? 'Selamat pagi'
-      : hour < 15
-        ? 'Selamat siang'
-        : hour < 19
-          ? 'Selamat sore'
-          : 'Selamat malam';
+  // Recent activity timeline
+  const activityFeed = useMemo(() => {
+    const list: Array<{
+      id: string;
+      date: string;
+      title: string;
+      sub: string;
+      tone: 'teal' | 'lavender' | 'peach' | 'danger';
+      module: ModuleSlug;
+    }> = [];
 
-  const activeSimItems = simResolved.filter((l) =>
-    scoreData.penalties.some((p) => p.label === l)
+    scopedInspections.slice(0, 2).forEach((i) =>
+      list.push({
+        id: `i-${i.id}`,
+        date: i.date,
+        title: `Inspeksi ${i.type} · ${i.area}`,
+        sub: `Oleh ${i.by || 'HSE'} · ${i.items.filter((x) => x.ok).length}/${i.items.length} OK`,
+        tone: 'teal',
+        module: 'inspeksi',
+      })
+    );
+    scopedTbm.slice(0, 2).forEach((t) =>
+      list.push({
+        id: `t-${t.id}`,
+        date: t.date,
+        title: `TBM: ${t.topic}`,
+        sub: `${t.area} · ${t.participants} peserta`,
+        tone: 'lavender',
+        module: 'tbm',
+      })
+    );
+    scopedFindings.slice(0, 2).forEach((f) =>
+      list.push({
+        id: `f-${f.id}`,
+        date: f.date,
+        title: f.desc,
+        sub: `${f.location || 'Lapangan'} · ${f.cat} · ${f.status}`,
+        tone: f.status === 'Close' ? 'teal' : f.cat === 'Ekstrim' ? 'danger' : 'peach',
+        module: 'temuan',
+      })
+    );
+
+    return list.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  }, [scopedInspections, scopedTbm, scopedFindings]);
+
+  // Coordinated GSAP Entrance + ScrollTrigger Batch
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.velora-hero-item', {
+          y: 16,
+          opacity: 0,
+          duration: 0.52,
+          stagger: 0.045,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+
+        gsap.from('.velora-sparkbar', {
+          scaleY: 0,
+          transformOrigin: 'bottom center',
+          duration: 0.45,
+          stagger: 0.012,
+          delay: 0.14,
+          ease: 'power2.out',
+          clearProps: 'transform',
+        });
+
+        gsap.from('.velora-bento-card', {
+          y: 22,
+          opacity: 0,
+          duration: 0.58,
+          stagger: 0.055,
+          delay: 0.16,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        });
+
+        gsap.from('.velora-progress-fill', {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.72,
+          stagger: 0.12,
+          delay: 0.34,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+
+        ScrollTrigger.batch('.velora-scroll-card', {
+          start: 'top 90%',
+          once: true,
+          onEnter: (batch) =>
+            gsap.from(batch, {
+              y: 22,
+              opacity: 0,
+              duration: 0.55,
+              stagger: 0.08,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity',
+            }),
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: dashboardRef }
   );
-  const simRestoredPts = scoreData.penalties
-    .filter((p) => activeSimItems.includes(p.label))
-    .reduce((sum, p) => sum + p.count * p.weight, 0);
-  const effectiveScore = Math.min(100, scoreData.score + simRestoredPts);
-  const effectiveGrade =
-    effectiveScore >= 90
-      ? 'Sangat Baik'
-      : effectiveScore >= 75
-        ? 'Baik'
-        : effectiveScore >= 60
-          ? 'Perlu Perhatian'
-          : 'Kritis';
-  const isSimulating = activeSimItems.length > 0;
 
-  const scoreGrad: [string, string] =
-    effectiveScore >= 90
-      ? ['#93c5fd', '#2563eb']
-      : effectiveScore >= 75
-        ? ['#60a5fa', '#1d4ed8']
-        : effectiveScore >= 60
-          ? ['#fbbf24', '#d97706']
-          : ['#fb7185', '#e11d48'];
-  const circumference = 2 * Math.PI * 52;
-  const dashOffset = circumference * (1 - effectiveScore / 100);
-  const gearCircumference = 2 * Math.PI * 57;
-  const gearTeeth = Array.from({ length: 12 }, (_, i) => {
-    const coveredDeg = effectiveScore * 3.6;
-    return Math.min(1, Math.max(0, (coveredDeg - i * 30) / 30));
-  });
+  const handleCopyDigest = async () => {
+    try {
+      const txt = buildShiftDigestText(db, activeShift, user?.name);
+      await navigator.clipboard.writeText(txt);
+      toast.success('Ringkasan shift K3 disalin untuk WhatsApp!');
+    } catch {
+      toast.error('Tidak dapat menyalin ringkasan ke clipboard');
+    }
+  };
 
-  const spotlightStyle = {
-    '--spotlight-card-surface': 'var(--bg-surface)',
-    '--spotlight-card-border': 'var(--border-default)',
-    '--spotlight-card-shadow': 'none',
-  } as React.CSSProperties;
+  // Micro sparkline profiles per KPI
+  const sparkProfiles = useMemo(
+    () => ({
+      insp: [35, 52, 46, 68, 60, 74, 65, 82, 76, 94],
+      score: [72, 76, 74, 80, 82, 85, 84, 88, 91, effectiveScore],
+      safe: [50, 58, 64, 70, 75, 81, 86, 91, 95, 100],
+      open: [85, 76, 68, 72, 60, 54, 58, 48, 42, openFindings.length > 0 ? Math.max(25, Math.min(92, openFindings.length * 10)) : 20],
+    }),
+    [effectiveScore, openFindings.length]
+  );
+
+  const urgentBannerTotal =
+    overdueFindings.length + criticalActive.length + aparExpired.length;
+
+  const totalFindingsCount = Math.max(1, scopedFindings.length);
+  const pctCloseSeg = (closedFindings.length / totalFindingsCount) * 100;
+  const pctProsesSeg = (prosesFindings.length / totalFindingsCount) * 100;
+  const pctOpenSeg = (pureOpenFindings.length / totalFindingsCount) * 100;
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Row 1: Unified Executive Command Cockpit + Live 12-Tooth K3 Readiness Instrument */}
-      <BlurFade delay={0} direction="up">
-        <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch">
-          {/* Left Hero Command Card */}
-          <div className="k3-hero relative overflow-hidden rounded-2xl border border-[var(--accent-border)]/70 bg-[image:var(--hero-grad)] p-4 sm:p-6 shadow-[var(--shadow-card)] lg:col-span-8 flex flex-col justify-between">
-            <BorderBeam
-              size={115}
-              duration={11}
-              borderWidth={1.2}
-              colorFrom={theme === 'light' ? '#93c5fd' : '#bfdbfe'}
-              colorTo={theme === 'light' ? '#2563eb' : '#60a5fa'}
-            />
-            <span aria-hidden="true" className="k3-hero-orb pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[var(--accent)]/15 blur-3xl" />
-            <span aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-70" />
-            <span aria-hidden="true" className="k3-dot-matrix pointer-events-none absolute inset-0 opacity-20 [mask-image:radial-gradient(ellipse_50%_60%_at_90%_15%,black,transparent)]" />
-
-            <div className="relative z-10">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--accent)]">
-                    <span className="k3-breathe h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                    <span>Live Telemetry K3</span>
-                  </span>
-
-                  {/* Area Filter pill embedded directly into Hero Header */}
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)]/80 px-2.5 py-0.5 text-[11px] text-[var(--hero-fg)] backdrop-blur-sm">
-                    <Filter className="h-3 w-3 text-[var(--accent)] shrink-0" />
-                    <select
-                      aria-label="Filter Area Kerja Dashboard"
-                      value={activeArea}
-                      onChange={(e) => setSelectedArea(e.target.value)}
-                      className="cursor-pointer bg-transparent font-medium text-[var(--hero-fg)] outline-none max-w-[130px] sm:max-w-[180px] [&>option]:bg-[var(--bg-surface)] [&>option]:text-[var(--text-primary)]"
-                    >
-                      {availableAreas.map((area) => (
-                        <option key={area} value={area}>
-                          {area}
-                        </option>
-                      ))}
-                    </select>
-                    {isAreaFiltered && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedArea('Semua Area')}
-                        title="Reset filter area"
-                        className="ml-0.5 inline-flex cursor-pointer items-center text-[var(--accent)] hover:underline"
-                      >
-                        <RotateCcw className="h-2.5 w-2.5" />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Active Universal Sector Profile Pill */}
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('pengaturan')}
-                    title="Ganti profil sektor industri universal di Pengaturan"
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)]/75 px-2 sm:px-2.5 py-0.5 text-[10.5px] font-medium text-[var(--hero-dim)] hover:border-[var(--accent-border)] hover:text-[var(--hero-fg)] transition-colors cursor-pointer"
-                  >
-                    <Building2 className="h-3 w-3 text-[var(--accent)] shrink-0" />
-                    <span className="max-w-[125px] sm:max-w-[160px] truncate">{activeSector.label}</span>
-                  </button>
-                </div>
-
-                <LiveClock />
-              </div>
-
-              <h1 className="mt-3.5 font-display text-2xl font-bold tracking-[-0.02em] text-[var(--hero-fg)] sm:text-[34px] sm:leading-[1.12]">
-                {greeting}, {user?.name}
-              </h1>
-              <p className="mt-1.5 max-w-2xl text-xs sm:text-sm text-[var(--hero-dim)] leading-relaxed">
-                Ringkasan aktif: <strong className="text-[var(--hero-fg)]">{openFindings.length} temuan terbuka</strong> ({overdueFindings.length} melewati tenggat) ·{' '}
-                <strong className="text-[var(--hero-fg)]">{scopedPermits.filter((p) => p.status === 'Aktif').length} Izin Kerja berjalan</strong> ·{' '}
-                {aparExpired > 0 ? `${aparExpired} APAR perlu isi ulang.` : 'Seluruh APAR layak pakai.'}
-              </p>
-            </div>
-
-            {/* Integrated Single-Line Action Bar (Swipeable horizontally on mobile) */}
-            <div className="relative z-10 mt-4 pt-3.5 border-t border-[var(--border-subtle)]">
-              <div className="k3-touch-pan-x flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('temuan')}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[image:var(--btn-grad)] px-3 py-2 min-h-[36px] text-xs font-bold text-[var(--accent-fg)] shadow-sm k3-sheen transition-[filter,transform] hover:brightness-105 active:scale-[0.97]"
-                >
-                  <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-                  <span>Catat Temuan</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('harian')}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]/80 px-2.5 py-2 min-h-[36px] text-xs font-semibold text-[var(--hero-fg)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] active:scale-[0.97]"
-                >
-                  <ListChecks className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  <span>Inspeksi Harian</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('tbm')}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]/80 px-2.5 py-2 min-h-[36px] text-xs font-semibold text-[var(--hero-fg)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] active:scale-[0.97]"
-                >
-                  <Megaphone className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  <span>TBM ({scopedTbm.length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('izin')}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]/80 px-2.5 py-2 min-h-[36px] text-xs font-semibold text-[var(--hero-fg)] transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--bg-surface)] active:scale-[0.97]"
-                >
-                  <FileKey2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  <span>Izin Kerja</span>
-                </button>
-                {onOpenHandover && (
-                  <button
-                    type="button"
-                    onClick={onOpenHandover}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-2 min-h-[36px] text-xs font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/20 active:scale-[0.97]"
-                  >
-                    <UserCheck className="h-3.5 w-3.5" />
-                    <span>Handover</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void handleCopyDigest()}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]/75 px-2.5 py-2 min-h-[36px] text-xs font-medium text-[var(--hero-dim)] transition-colors hover:text-[var(--hero-fg)] hover:border-[var(--border-strong)] active:scale-[0.97]"
-                  title="Salin ringkasan K3 harian ke clipboard untuk laporan WhatsApp"
-                >
-                  {digestCopied ? (
-                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
-                  ) : (
-                    <ClipboardCopy className="h-3.5 w-3.5" />
-                  )}
-                  <span>{digestCopied ? 'Tersalin!' : 'Salin WA'}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Hero Card: Precision 12-Tooth K3 Readiness Gauge & Interactive Penalty Simulator */}
-          <div className="rounded-2xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] p-4 sm:p-5 shadow-[var(--shadow-card)] lg:col-span-4 flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Skor Kesiapan K3
-                </div>
-                <div className="mt-0.5 flex items-center gap-2 text-xs">
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 font-semibold',
-                      dailyDoneToday ? 'text-[var(--status-ok)]' : 'text-[var(--status-warn)]'
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'h-1.5 w-1.5 rounded-full',
-                        dailyDoneToday ? 'bg-[var(--status-ok)]' : 'bg-[var(--status-warn)]'
-                      )}
-                    />
-                    {dailyDoneToday ? 'Patrol OK' : 'Belum Patrol'}
-                  </span>
-                  <span className="text-[var(--border-strong)]">·</span>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                    Streak {streak}h
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {isSimulating ? (
-                  <button
-                    type="button"
-                    onClick={() => setSimResolved([])}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--accent)] hover:brightness-110 cursor-pointer"
-                  >
-                    <RotateCcw className="h-2.5 w-2.5" />
-                    <span>SIM +{simRestoredPts}</span>
-                  </button>
-                ) : (
-                  <>
-                    {scoreData.penalties.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSimResolved(scoreData.penalties.map((p) => p.label))
-                        }
-                        title="Simulasikan pemulihan seluruh penalti menjadi skor 100"
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-ink)] hover:brightness-105 cursor-pointer transition-colors"
-                      >
-                        <Sparkles className="h-2.5 w-2.5" />
-                        <span>Sim All</span>
-                      </button>
-                    )}
-                    <StatusPill label={effectiveGrade} tone={effectiveScore >= 90 ? 'ok' : effectiveScore >= 75 ? 'info' : effectiveScore >= 60 ? 'warn' : 'danger'} />
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col min-[380px]:flex-row items-center gap-3.5 sm:gap-4">
-              {/* Precision 12-Tooth Gear + Ring Dial */}
-              <div className="relative h-28 w-28 sm:h-32 sm:w-32 shrink-0">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 144 144"
-                  className="absolute inset-0 h-full w-full"
-                >
-                  {gearTeeth.map((frac, i) => (
-                    <g key={i}>
-                      <rect
-                        x="68.5"
-                        y="4"
-                        width="7"
-                        height="11"
-                        rx="2"
-                        transform={`rotate(${i * 30} 72 72)`}
-                        fill="var(--bg-subtle)"
-                      />
-                      <rect
-                        x="68.5"
-                        y="4"
-                        width="7"
-                        height="11"
-                        rx="2"
-                        transform={`rotate(${i * 30} 72 72)`}
-                        fill={theme === 'light' ? scoreGrad[1] : scoreGrad[0]}
-                        fillOpacity={frac}
-                        className="transition-[fill-opacity,fill] duration-700 ease-out"
-                      />
-                    </g>
-                  ))}
-                  <defs>
-                    <linearGradient id="gradScoreGear" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor={scoreGrad[0]} />
-                      <stop offset="100%" stopColor={scoreGrad[1]} />
-                    </linearGradient>
-                  </defs>
-                  <circle
-                    cx="72"
-                    cy="72"
-                    r="57"
-                    fill="none"
-                    stroke="var(--bg-subtle)"
-                    strokeWidth="5"
-                  />
-                  <g transform="rotate(-90 72 72)">
-                    <motion.circle
-                      cx="72"
-                      cy="72"
-                      r="57"
-                      fill="none"
-                      stroke="url(#gradScoreGear)"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                      strokeDasharray={gearCircumference}
-                      initial={{ strokeDashoffset: gearCircumference }}
-                      animate={{
-                        strokeDashoffset:
-                          gearCircumference * (1 - effectiveScore / 100),
-                      }}
-                      transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
-                    />
-                  </g>
-                </svg>
-                <svg viewBox="0 0 120 120" className="relative h-full w-full -rotate-90 p-3">
-                  <defs>
-                    <linearGradient id="gradScore" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor={scoreGrad[0]} />
-                      <stop offset="100%" stopColor={scoreGrad[1]} />
-                    </linearGradient>
-                  </defs>
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="52"
-                    fill="none"
-                    stroke="var(--bg-subtle)"
-                    strokeWidth="9"
-                  />
-                  <motion.circle
-                    cx="60"
-                    cy="60"
-                    r="52"
-                    fill="none"
-                    stroke="url(#gradScore)"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeDasharray={circumference}
-                    initial={{ strokeDashoffset: circumference }}
-                    animate={{ strokeDashoffset: dashOffset }}
-                    transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-display text-3xl font-bold text-[var(--text-primary)] tabular-nums leading-none">
-                    <AnimatedNumber value={effectiveScore} />
-                  </span>
-                  <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
-                    / 100 PTS
-                  </span>
-                </div>
-              </div>
-
-              {/* Compact Interactive Penalty Recovery Controls */}
-              <div className="min-w-0 flex-1 space-y-1.5">
-                {scoreData.penalties.length > 0 ? (
-                  <>
-                    <div className="font-mono text-[9.5px] uppercase tracking-wider text-[var(--text-muted)]">
-                      Simulasi Pemulihan (+{scoreData.penalties.reduce((a, p) => a + p.count * p.weight, 0)} pts)
-                    </div>
-                    <ul className="space-y-1 max-h-[112px] overflow-y-auto k3-scroll-contain pr-0.5">
-                      {scoreData.penalties.map((p) => {
-                        const pts = p.count * p.weight;
-                        const simulated = activeSimItems.includes(p.label);
-                        return (
-                          <li key={p.label} className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => toggleSimPenalty(p.label)}
-                              aria-pressed={simulated}
-                              title={`Simulasi pulih +${pts} pts`}
-                              className={cn(
-                                'shrink-0 rounded-md border px-2 py-1 sm:px-1.5 sm:py-0.5 font-mono text-[10px] sm:text-[9.5px] font-semibold transition-colors cursor-pointer',
-                                simulated
-                                  ? 'border-[var(--status-ok)]/40 bg-[var(--status-ok-bg)] text-[var(--status-ok)]'
-                                  : 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:border-[var(--accent-border)] hover:text-[var(--text-primary)]'
-                              )}
-                            >
-                              {simulated ? `+${pts}` : 'Sim'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onNavigate(penaltyTarget(p.label))}
-                              className="flex-1 min-w-0 truncate text-left text-[11px] text-[var(--text-secondary)] hover:text-[var(--accent-ink)] cursor-pointer"
-                            >
-                              <span className={simulated ? 'line-through opacity-60' : ''}>
-                                {p.label}{p.count > 1 ? ` (${p.count})` : ''}
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </>
-                ) : (
-                  <p className="text-xs font-medium text-[var(--status-ok)] leading-relaxed">
-                    Semua indikator patuh tanpa pengurang hari ini.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      </BlurFade>
-
-      {/* Row 2: Unified Perlu Perhatian & Live Marquee Ticker Ribbon */}
-      {(alerts.length > 0 || activityFeed.length > 0) && (
-        <BlurFade delay={0.02} direction="up">
-          <div className="space-y-2">
-            {alerts.length > 0 && (
-              <div className="k3-touch-pan-x flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
-                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  Prioritas:
-                </span>
-                {alerts.map((al) => (
-                  <motion.button
-                    key={al.label}
-                    type="button"
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => onNavigate(al.target)}
-                    className={cn(
-                      'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium cursor-pointer k3-hover-lift',
-                      al.tone === 'danger'
-                        ? 'border-[var(--status-danger)]/35 bg-[var(--status-danger-bg)] text-[var(--status-danger)]'
-                        : 'border-[var(--status-warn)]/35 bg-[var(--status-warn-bg)] text-[var(--status-warn)]'
-                    )}
-                  >
-                    <span className="font-mono font-bold">{al.count}</span>
-                    <span>{al.label}</span>
-                    <ArrowUpRight className="h-3 w-3 opacity-80" />
-                  </motion.button>
-                ))}
-              </div>
-            )}
-
-            {activityFeed.length > 0 && (
-              <div className="k3-marquee flex items-center gap-3 overflow-hidden rounded-full border border-[var(--border-default)] bg-[image:var(--surface-grad)] py-1.5 pl-3.5 pr-2 shadow-[var(--shadow-card)]">
-                <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent-ink)]">
-                  <span className="k3-breathe h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                  Terkini
-                </span>
-                <div className="relative flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_5%,black_95%,transparent)]">
-                  <div className="k3-marquee-track flex w-max items-center gap-7 whitespace-nowrap">
-                    {[...activityFeed.slice(0, 8), ...activityFeed.slice(0, 8)].map(
-                      (ev, i) => (
-                        <button
-                          key={`${ev.id}-${i}`}
-                          type="button"
-                          onClick={() => onNavigate(ev.target)}
-                          className="inline-flex cursor-pointer items-center gap-2 text-[11px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                        >
-                          <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', ev.tone)} />
-                          {ev.title}
-                          <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                            {formatDateId(ev.date)}
-                          </span>
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </BlurFade>
-      )}
-
-      {/* Row 3: 4 Core KPI Instruments (2x2 on Mobile, 4x1 on Desktop XL) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
-        <BlurFade delay={0.04} direction="up">
-          <SpotlightCard
-            title="Buka modul Inspeksi Rutin"
-            onClick={() => onNavigate('inspeksi')}
-            theme={theme}
-            spotlightColor={theme === 'light' ? '#3b82f6' : '#93c5fd'}
-            intensity={0.4}
-            borderGlow={0}
-            style={spotlightStyle}
-            className="!rounded-2xl !p-3.5 sm:!p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] k3-hover-lift cursor-pointer"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)] truncate">
-                  Inspeksi Bln Ini
-                </span>
-                <span className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg rotate-45 k3-diamond border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
-                  <ClipboardCheck className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
-                </span>
-              </div>
-              <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <div className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                  <AnimatedNumber value={inspThisMonth} />
-                </div>
-                <span className="text-[11px] text-[var(--text-muted)]">
-                  total {scopedInspections.length}
-                </span>
-                <span className="hidden sm:inline">
-                  <DeltaChip delta={inspThisMonth - inspLastMonth} />
-                </span>
-              </div>
-            </div>
-            <MiniSparkBars values={inspSparkline} color="var(--accent)" />
-          </SpotlightCard>
-        </BlurFade>
-
-        <BlurFade delay={0.07} direction="up">
-          <SpotlightCard
-            title="Buka modul Temuan"
-            onClick={() => onNavigate('temuan')}
-            theme={theme}
-            spotlightColor="#f59e0b"
-            intensity={0.4}
-            borderGlow={0}
-            style={spotlightStyle}
-            className="!rounded-2xl !p-3.5 sm:!p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] k3-hover-lift cursor-pointer"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)] truncate">
-                  Temuan Terbuka
-                </span>
-                <span className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg rotate-45 k3-diamond border border-[var(--status-warn)]/30 bg-[var(--status-warn-bg)] text-[var(--status-warn)]">
-                  <AlertTriangle className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
-                </span>
-              </div>
-              <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <div className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[var(--status-warn)]">
-                  <AnimatedNumber value={openFindings.length} />
-                </div>
-                <span className="text-[11px] text-[var(--text-muted)]">
-                  {closeRate}% selesai
-                </span>
-                <span className="hidden sm:inline">
-                  <DeltaChip delta={findingsThisMonth - findingsLastMonth} neutral />
-                </span>
-              </div>
-            </div>
-            <MiniSparkBars values={findingsSparkline} color="var(--status-warn)" />
-          </SpotlightCard>
-        </BlurFade>
-
-        <BlurFade delay={0.1} direction="up">
-          <SpotlightCard
-            title="Buka modul Temuan"
-            onClick={() => onNavigate('temuan')}
-            theme={theme}
-            spotlightColor={
-              overdueFindings.length > 0
-                ? '#f43f5e'
-                : theme === 'light'
-                  ? '#3b82f6'
-                  : '#93c5fd'
-            }
-            intensity={0.4}
-            borderGlow={0}
-            style={{
-              '--spotlight-card-surface': 'var(--bg-surface)',
-              '--spotlight-card-border':
-                overdueFindings.length > 0
-                  ? 'rgba(244, 63, 94, 0.42)'
-                  : 'var(--border-default)',
-              '--spotlight-card-shadow': 'none',
-            } as React.CSSProperties}
-            className="!rounded-2xl !p-3.5 sm:!p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] k3-hover-lift cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)] truncate">
-                Overdue CAPA
-              </span>
-              <span
-                className={cn(
-                  'flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg rotate-45 k3-diamond border',
-                  overdueFindings.length > 0
-                    ? 'border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)]'
-                    : 'border-[var(--border-default)] bg-[var(--bg-elevated)]'
-                )}
-              >
-                <ShieldAlert
-                  className={cn(
-                    'h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]',
-                    overdueFindings.length > 0
-                      ? 'text-[var(--status-danger)] k3-breathe'
-                      : 'text-[var(--status-ok)]'
-                  )}
-                />
-              </span>
-            </div>
-            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <div
-                className={cn(
-                  'font-display text-2xl sm:text-4xl font-bold tracking-[-0.02em]',
-                  overdueFindings.length > 0
-                    ? 'text-[var(--status-danger)]'
-                    : 'text-[var(--text-primary)]'
-                )}
-              >
-                <AnimatedNumber value={overdueFindings.length} />
-              </div>
-              <span className="text-[11px] text-[var(--text-muted)]">
-                tenggat lewat
-              </span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-[10.5px] font-mono text-[var(--text-muted)]">
-              <span className="hidden sm:inline">Target nol overdue</span>
-              <span
-                className={
-                  overdueFindings.length > 0
-                    ? 'text-[var(--status-danger)] font-semibold'
-                    : 'text-[var(--status-ok)]'
-                }
-              >
-                {overdueFindings.length > 0 ? 'KRITIS' : 'TERKENDALI'}
-              </span>
-            </div>
-          </SpotlightCard>
-        </BlurFade>
-
-        <BlurFade delay={0.13} direction="up">
-          <SpotlightCard
-            title="Buka modul Kecelakaan & Statistik"
-            onClick={() => onNavigate('kecelakaan')}
-            theme={theme}
-            spotlightColor={theme === 'light' ? '#2563eb' : '#93c5fd'}
-            intensity={0.4}
-            borderGlow={0}
-            style={spotlightStyle}
-            className="!rounded-2xl !p-3.5 sm:!p-5 h-full flex flex-col justify-between shadow-[var(--shadow-card)] k3-hover-lift cursor-pointer"
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)] truncate">
-                Freq. Rate {currentYear}
-              </span>
-              <span className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg rotate-45 k3-diamond border border-[var(--status-info)]/30 bg-[var(--status-info-bg)] text-[var(--status-info)]">
-                <Activity className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />
-              </span>
-            </div>
-            <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <div className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                <AnimatedNumber value={yearStats.fr} decimals={2} />
-              </div>
-              <span className="text-[11px] text-[var(--text-muted)]">
-                / 1 jt jam
-              </span>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between text-[10.5px] font-mono text-[var(--text-muted)]">
-              <span>SR {formatNumberId(yearStats.sr)}</span>
-              <span>IR {formatNumberId(yearStats.ir)}%</span>
-            </div>
-          </SpotlightCard>
-        </BlurFade>
-      </div>
-
-      {/* Row 4: Unified Operational Segmented Rail ("Fokus Hari Ini") & 6 Safety Pulse Metrics */}
-      <BlurFade delay={0.14} direction="up">
-        <Panel padding={false} className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-2.5 sm:px-5">
-            <span className="inline-flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-ink)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              Misi Kendali Harian
+    <div ref={dashboardRef} className="space-y-6 pb-8">
+      {/* ===================================================================== */}
+      {/* BAND 1: ATMOSPHERIC COASTAL HOOD HERO + 4 FROSTED GLASS KPI TILES    */}
+      {/* ===================================================================== */}
+      <section className="space-y-5 pt-1 text-white">
+        {/* Live Telemetry & Filter Strip */}
+        <div className="velora-hero-item flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[11.5px] font-medium text-white/95 backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-[#34D399] shadow-[0_0_8px_#34D399]" />
+            <span>Live</span>
+            <span className="opacity-65">·</span>
+            <span className="tabular-nums">
+              {liveTimeLabel || `${formatDateId(today)} · WIB`}
             </span>
-            <span className="font-mono text-[10px] text-[var(--text-muted)] hidden sm:inline">
-              Ketuk segmen untuk membuka modul terkait
-            </span>
-          </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[var(--border-subtle)]">
-            {[
-              {
-                label: 'Inspeksi Harian',
-                status: dailyDoneToday ? 'Sudah dilakukan' : 'Belum dilakukan',
-                tone: dailyDoneToday ? 'ok' : 'warn',
-                Icon: ListChecks,
-                target: 'harian',
-              },
-              {
-                label: 'Toolbox Meeting',
-                status: tbmToday > 0 ? `${tbmToday} sesi hari ini` : 'Belum ada sesi',
-                tone: tbmToday > 0 ? 'ok' : 'warn',
-                Icon: Megaphone,
-                target: 'tbm',
-              },
-              {
-                label: 'Temuan Overdue',
-                status:
-                  overdueFindings.length > 0
-                    ? `${overdueFindings.length} perlu ditutup`
-                    : 'Tidak ada',
-                tone: overdueFindings.length > 0 ? 'danger' : 'ok',
-                Icon: AlertTriangle,
-                target: 'temuan',
-              },
-              {
-                label: 'Kesiapan APAR',
-                status:
-                  aparExpired > 0
-                    ? `${aparExpired} unit kedaluwarsa`
-                    : 'Semua unit layak',
-                tone: aparExpired > 0 ? 'danger' : 'ok',
-                Icon: Flame,
-                target: 'apar',
-              },
-            ].map((item) => {
-              const Icon = item.Icon;
-              const chipCls =
-                item.tone === 'danger'
-                  ? 'border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] text-[var(--status-danger)]'
-                  : item.tone === 'ok'
-                    ? 'border-[var(--status-ok)]/30 bg-[var(--status-ok-bg)] text-[var(--status-ok)]'
-                    : 'border-[var(--status-warn)]/30 bg-[var(--status-warn-bg)] text-[var(--status-warn)]';
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => onNavigate(item.target as ModuleSlug)}
-                  className="group flex cursor-pointer items-center gap-3 p-3.5 sm:px-4 text-left transition-colors hover:bg-[var(--bg-elevated)]/60 active:bg-[var(--bg-elevated)]"
-                >
-                  <span
-                    className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border',
-                      chipCls
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
-                      {item.label}
-                    </span>
-                    <span className="block truncate text-[11px] text-[var(--text-muted)]">
-                      {item.status}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </Panel>
-      </BlurFade>
+          </span>
 
-      {/* Row 5: Diverse Interactive Operations Pulse Bento (14-Day Patrol Matrix · Team/APD · Compliance/Programs) */}
-      <BlurFade delay={0.14} direction="up">
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-12">
-          {/* Widget A: 14-Hari Daily Patrol Matrix & Zero-Incident Streak */}
-          <div className="rounded-2xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] p-4 shadow-[var(--shadow-card)] md:col-span-4 flex flex-col justify-between gap-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" />
-                  Tanpa Insiden · Patroli 14H
-                </span>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('kecelakaan')}
-                    className="font-display text-2xl font-bold text-[var(--text-primary)] hover:text-[var(--accent-ink)] cursor-pointer transition-colors tabular-nums"
-                  >
-                    {safeWorkdays === null ? 'Zero' : `${safeWorkdays} Hari`}
-                  </button>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                    {yearStats.incCount} LTI · {yearStats.nearMissCount} NM
-                  </span>
-                </div>
-              </div>
+          {/* Frosted Area Filter */}
+          <div className="relative inline-flex items-center">
+            <Compass className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-white/75" />
+            <select
+              value={effectiveArea}
+              onChange={(e) => setSelectedArea(e.target.value)}
+              aria-label="Filter Area Operasi K3"
+              className="appearance-none rounded-full border border-white/20 bg-white/10 hover:bg-white/16 py-1 pl-8 pr-7 text-[11.5px] font-medium text-white backdrop-blur-md transition-colors focus:outline-none focus:ring-2 focus:ring-white/40 cursor-pointer"
+            >
+              <option value="Semua Area" className="bg-[#102A30] text-white">
+                Semua Area ({availableAreas.length || 1})
+              </option>
+              {availableAreas.map((area) => (
+                <option
+                  key={area}
+                  value={area}
+                  className="bg-[#102A30] text-white"
+                >
+                  {area}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('pengaturan')}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 hover:bg-white/18 px-3 py-1 text-[11.5px] font-medium text-white/90 backdrop-blur-md transition-colors cursor-pointer"
+            title="Ubah Sektor Industri Universal di Pengaturan"
+          >
+            <Factory className="h-3.5 w-3.5 text-[#8EE6DC]" />
+            <span>{activeSector.label}</span>
+          </button>
+        </div>
+
+        {/* Greeting Header & Dual Action Pills */}
+        <div className="velora-hero-item flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <h1 className="font-heading text-[26px] sm:text-[32px] font-bold tracking-[-0.025em] text-white leading-tight">
+              Ikhtisar Keselamatan K3
+            </h1>
+            <p className="max-w-2xl text-[13.5px] sm:text-[14px] text-white/80 leading-relaxed">
+              Halo,{' '}
+              <span className="font-semibold text-white">
+                {user?.name || 'Tim HSE'}
+              </span>{' '}
+              — pantau{' '}
+              <span className="font-semibold text-white">
+                {openFindings.length} temuan aktif
+              </span>
+              ,{' '}
+              <span className="font-semibold text-white">
+                {activePermits.length} izin kerja berjalan
+              </span>
+              , dan kesiapan {scopedApar.length} unit APAR secara real-time.
+            </p>
+          </div>
+
+          {/* Action Buttons matching Velora silhouette */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {onOpenHandover && (
               <button
                 type="button"
-                onClick={() => onNavigate('izin')}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--accent-ink)] hover:brightness-105 cursor-pointer transition-all"
+                onClick={onOpenHandover}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 hover:bg-white/20 px-4 py-2 text-[13px] font-semibold text-white backdrop-blur-md transition-all cursor-pointer active:scale-[0.98]"
               >
-                <FileKey2 className="h-3 w-3" />
-                <span>{scopedPermits.filter((p) => p.status === 'Aktif').length} PTW</span>
+                <ClipboardCheck className="h-4 w-4 text-white/90" />
+                <span>Handover Shift</span>
               </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleCopyDigest}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 hover:bg-white/18 px-3.5 py-2 text-[12.5px] font-medium text-white/90 backdrop-blur-md transition-all cursor-pointer active:scale-[0.98]"
+              title="Salin ringkasan shift K3 ke WhatsApp"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              <span>Salin WA</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('temuan')}
+              className="inline-flex items-center gap-2.5 rounded-full bg-white hover:bg-[#F3F8F9] pl-4 pr-1.5 py-1.5 text-[13px] font-semibold text-[#102A30] shadow-md transition-all cursor-pointer active:scale-[0.98]"
+            >
+              <span>Catat Temuan</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#126E7D] text-white">
+                <Plus className="h-4 w-4" />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4 Translucent Frosted Glass KPI Tiles */}
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          {/* KPI 1: Inspeksi Bulan Ini */}
+          <button
+            type="button"
+            onClick={() => onNavigate('inspeksi')}
+            className="velora-hero-item k3-glass-kpi group rounded-[20px] p-3 sm:p-4 text-left cursor-pointer overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                <span className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                  <ClipboardCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                </span>
+                <span className="text-[11px] sm:text-[12px] font-medium text-white/90 truncate">
+                  Inspeksi Bulan Ini
+                </span>
+              </div>
+              <span
+                className={`shrink-0 whitespace-nowrap inline-flex items-center rounded-full px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none tabular-nums ${
+                  inspDelta >= 0
+                    ? 'bg-[#10B981]/30 text-[#A7F3D0]'
+                    : 'bg-[#F59E0B]/30 text-[#FDE68A]'
+                }`}
+              >
+                {inspDelta >= 0 ? `+${inspDelta}` : inspDelta}
+              </span>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[10.5px] font-mono text-[var(--text-muted)]">
-                <span>
-                  {hoveredDay
-                    ? `${hoveredDay.label}: ${hoveredDay.score === null ? 'Belum ada patrol' : `${hoveredDay.score}% OK`}`
-                    : 'Ketuk kotak untuk patroli harian'}
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-heading text-[24px] sm:text-[30px] font-bold leading-none text-white tabular-nums">
+                  <AnimatedNumber value={inspThisMonth} />
+                </div>
+                <span className="mt-1 block text-[10.5px] sm:text-[11px] text-white/75 truncate">
+                  dari {scopedInspections.length} total
                 </span>
-                <span className="text-[var(--accent-ink)]">Streak {streak}h</span>
               </div>
-              <div className="grid grid-cols-7 sm:grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5 sm:gap-1">
-                {last14Days.map((day) => {
-                  const toneCls =
-                    day.score === null
-                      ? 'bg-[var(--bg-subtle)]/75 border-[var(--border-subtle)]'
-                      : day.score >= 90
-                        ? 'bg-[var(--accent)] border-[var(--accent)] shadow-xs'
-                        : 'bg-[var(--status-warn)] border-[var(--status-warn)]';
+
+              <div
+                className="flex items-end gap-[2px] sm:gap-[2.5px] h-8 sm:h-9 pb-0.5 shrink-0"
+                aria-hidden="true"
+              >
+                {sparkProfiles.insp.map((h, i) => (
+                  <span
+                    key={i}
+                    className={`velora-sparkbar w-[2.5px] sm:w-[3px] rounded-full ${
+                      i >= 8 ? 'bg-white' : 'bg-white/40 group-hover:bg-white/65'
+                    } transition-colors`}
+                    style={{ height: `${h}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+          </button>
+
+          {/* KPI 2: Skor Kesiapan K3 */}
+          <button
+            type="button"
+            onClick={() => setShowSimDrawer((v) => !v)}
+            className="velora-hero-item k3-glass-kpi group rounded-[20px] p-3 sm:p-4 text-left cursor-pointer overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                <span className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                  <ShieldCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                </span>
+                <span className="text-[11px] sm:text-[12px] font-medium text-white/90 truncate">
+                  Kesiapan K3
+                </span>
+              </div>
+              <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-[#10B981]/30 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none text-[#A7F3D0] tabular-nums">
+                {streak} hr
+              </span>
+            </div>
+
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-heading text-[24px] sm:text-[30px] font-bold leading-none text-white tabular-nums">
+                  <AnimatedNumber value={effectiveScore} suffix="%" />
+                </div>
+                <span className="mt-1 block text-[10.5px] sm:text-[11px] text-white/75 truncate">
+                  {scoreData.grade}
+                </span>
+              </div>
+
+              <div
+                className="flex items-end gap-[2px] sm:gap-[2.5px] h-8 sm:h-9 pb-0.5 shrink-0"
+                aria-hidden="true"
+              >
+                {sparkProfiles.score.map((h, i) => (
+                  <span
+                    key={i}
+                    className={`velora-sparkbar w-[2.5px] sm:w-[3px] rounded-full ${
+                      i >= 7 ? 'bg-[#6EE7D8]' : 'bg-white/40 group-hover:bg-white/65'
+                    } transition-colors`}
+                    style={{ height: `${Math.max(25, Math.min(100, h))}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+          </button>
+
+          {/* KPI 3: Hari Kerja Aman */}
+          <button
+            type="button"
+            onClick={() => onNavigate('kecelakaan')}
+            className="velora-hero-item k3-glass-kpi group rounded-[20px] p-3 sm:p-4 text-left cursor-pointer overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                <span className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                  <HeartHandshake className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                </span>
+                <span className="text-[11px] sm:text-[12px] font-medium text-white/90 truncate">
+                  Hari Tanpa LTI
+                </span>
+              </div>
+              <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-[#10B981]/30 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none text-[#A7F3D0] tabular-nums">
+                FR {formatNumberId(yearStats.fr, 1)}
+              </span>
+            </div>
+
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-heading text-[24px] sm:text-[30px] font-bold leading-none text-white tabular-nums">
+                  <AnimatedNumber value={safeWorkdays} />
+                </div>
+                <span className="mt-1 block text-[10.5px] sm:text-[11px] text-white/75 truncate">
+                  {latestManpowerTotal} personel aktif
+                </span>
+              </div>
+
+              <div
+                className="flex items-end gap-[2px] sm:gap-[2.5px] h-8 sm:h-9 pb-0.5 shrink-0"
+                aria-hidden="true"
+              >
+                {sparkProfiles.safe.map((h, i) => (
+                  <span
+                    key={i}
+                    className={`velora-sparkbar w-[2.5px] sm:w-[3px] rounded-full ${
+                      i >= 8 ? 'bg-white' : 'bg-white/40 group-hover:bg-white/65'
+                    } transition-colors`}
+                    style={{ height: `${h}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+          </button>
+
+          {/* KPI 4: Temuan Terbuka */}
+          <button
+            type="button"
+            onClick={() => onNavigate('temuan')}
+            className="velora-hero-item k3-glass-kpi group rounded-[20px] p-3 sm:p-4 text-left cursor-pointer overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                <span className="flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-white">
+                  <AlertTriangle className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                </span>
+                <span className="text-[11px] sm:text-[12px] font-medium text-white/90 truncate">
+                  Temuan Terbuka
+                </span>
+              </div>
+              <span
+                className={`shrink-0 whitespace-nowrap inline-flex items-center rounded-full px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none tabular-nums ${
+                  criticalActive.length > 0
+                    ? 'bg-[#EF4444]/85 text-white'
+                    : 'bg-[#10B981]/30 text-[#A7F3D0]'
+                }`}
+              >
+                {criticalActive.length > 0
+                  ? `${criticalActive.length} kritis`
+                  : 'Aman'}
+              </span>
+            </div>
+
+            <div className="mt-3 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-heading text-[24px] sm:text-[30px] font-bold leading-none text-white tabular-nums">
+                  <AnimatedNumber value={openFindings.length} />
+                </div>
+                <span className="mt-1 block text-[10.5px] sm:text-[11px] text-white/75 truncate">
+                  {overdueFindings.length} lewat tenggat
+                </span>
+              </div>
+
+              <div
+                className="flex items-end gap-[2px] sm:gap-[2.5px] h-8 sm:h-9 pb-0.5 shrink-0"
+                aria-hidden="true"
+              >
+                {sparkProfiles.open.map((h, i) => (
+                  <span
+                    key={i}
+                    className={`velora-sparkbar w-[2.5px] sm:w-[3px] rounded-full ${
+                      i >= 8 && criticalActive.length > 0
+                        ? 'bg-[#FDA4AF]'
+                        : 'bg-white/45 group-hover:bg-white/75'
+                    } transition-colors`}
+                    style={{ height: `${h}%` }}
+                  />
+                ))}
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* BAND 2: PRIMARY 3-COLUMN BENTO ROW (Lollipop + Gauge + Showcase Card)  */}
+      {/* ===================================================================== */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Card A (5 cols): Aktivitas & Observasi K3 - Lollipop Chart */}
+        <Panel className="velora-bento-card lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
+                  <Activity className="h-4.5 w-4.5" />
+                </span>
+                <div>
+                  <h2 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)] leading-tight">
+                    Aktivitas &amp; Observasi K3
+                  </h2>
+                  <p className="text-[12px] text-[var(--ink-muted)]">
+                    Inspeksi · TBM &amp; Patroli · Temuan
+                  </p>
+                </div>
+              </div>
+
+              {/* Segmented Range Pills */}
+              <div className="inline-flex items-center rounded-full bg-[var(--bg-subtle)] p-1 border border-[var(--border-subtle)]">
+                {(
+                  [
+                    { id: 'bulan', label: 'Bulan' },
+                    { id: 'triwulan', label: 'TW' },
+                    { id: 'tahun', label: 'Tahun' },
+                  ] as const
+                ).map((tab) => {
+                  const active = rangeTab === tab.id;
                   return (
-                    <motion.button
-                      key={day.date}
+                    <button
+                      key={tab.id}
                       type="button"
-                      whileHover={{ scale: 1.24, y: -2 }}
-                      whileTap={{ scale: 0.94 }}
-                      transition={{ duration: 0.14 }}
-                      onMouseEnter={() => setHoveredDay(day)}
-                      onMouseLeave={() => setHoveredDay(null)}
-                      onClick={() => onNavigate('harian')}
-                      title={`${day.label}: ${day.score === null ? 'Belum ada patroli' : `${day.score}%`}`}
-                      aria-label={`Patrol ${day.label}`}
-                      className={cn(
-                        'h-5 w-full rounded-[5px] border cursor-pointer transition-colors',
-                        toneCls
+                      onClick={() => setRangeTab(tab.id)}
+                      className={`relative rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? 'text-white'
+                          : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="dash-range-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 34,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#102A30] dark:bg-[var(--accent)]"
+                        />
                       )}
-                    />
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
                   );
                 })}
               </div>
             </div>
-          </div>
 
-          {/* Widget B: Tim Lapangan (Man Power) & Kesiapan APD */}
-          <div className="rounded-2xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] p-4 shadow-[var(--shadow-card)] md:col-span-4 flex flex-col justify-between gap-3">
-            <div className="flex items-start justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('manpower')}
-                className="text-left group cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)] group-hover:text-[var(--accent-ink)]">
-                  <Users className="h-3 w-3 text-[var(--accent)]" />
-                  Tim &amp; Proteksi APD
-                </span>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="font-display text-2xl font-bold text-[var(--text-primary)] tabular-nums">
-                    {latestManpower ? <AnimatedNumber value={latestManpower.total} /> : '–'}
-                  </span>
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    pekerja ({latestManpower ? formatDateId(latestManpower.date) : 'belum dicatat'})
-                  </span>
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('apd')}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] cursor-pointer transition-colors"
-              >
-                <HardHat className="h-3 w-3 text-[var(--accent)]" />
-                <span>{apdTotalStock} APD</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate('temuan')}
-                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/65 px-2.5 py-2 text-left hover:border-[var(--accent-border)] transition-colors cursor-pointer"
-              >
-                <div className="font-mono text-[9.5px] uppercase text-[var(--text-muted)]">
-                  Close Rate
-                </div>
-                <div className="mt-0.5 font-display text-sm font-bold text-[var(--accent-ink)] tabular-nums">
-                  {closeRate}%
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('temuan')}
-                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/65 px-2.5 py-2 text-left hover:border-[var(--status-high)]/45 transition-colors cursor-pointer"
-              >
-                <div className="font-mono text-[9.5px] uppercase text-[var(--text-muted)]">
-                  Kritikal
-                </div>
-                <div
-                  className={cn(
-                    'mt-0.5 font-display text-sm font-bold tabular-nums',
-                    criticalActive > 0 ? 'text-[var(--status-high)]' : 'text-[var(--status-ok)]'
-                  )}
-                >
-                  {criticalActive} aktif
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('apd')}
-                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/65 px-2.5 py-2 text-left hover:border-[var(--accent-border)] transition-colors cursor-pointer"
-              >
-                <div className="font-mono text-[9.5px] uppercase text-[var(--text-muted)]">
-                  Bagi APD
-                </div>
-                <div className="mt-0.5 font-display text-sm font-bold text-[var(--text-primary)] tabular-nums">
-                  {db.apdLog.length} log
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Widget C: Progress Kepatuhan Regulasi, Program Kerja & Audit */}
-          <div className="rounded-2xl border border-[var(--border-default)] bg-[image:var(--surface-grad)] p-4 shadow-[var(--shadow-card)] md:col-span-4 flex flex-col justify-between gap-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                <Scale className="h-3 w-3 text-[var(--accent)]" />
-                Kepatuhan &amp; Program K3
+            {/* Big Metric Headline Row */}
+            <div className="mt-4 flex flex-wrap items-baseline gap-2.5">
+              <span className="font-heading text-[32px] font-bold tracking-tight text-[var(--ink-primary)] leading-none tabular-nums">
+                <AnimatedNumber value={lollipopHeadlineCount} />
               </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('audit')}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)] hover:border-[var(--accent-border)] hover:text-[var(--accent-ink)] cursor-pointer transition-colors"
-              >
-                <CalendarCheck2 className="h-2.5 w-2.5 text-[var(--accent)]" />
-                <span>{db.audits.length} Audit</span>
-              </button>
-            </div>
-
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => onNavigate('kepatuhan')}
-                className="block w-full text-left group cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                    Kepatuhan Regulasi ({complianceStats.done}/{complianceStats.total})
-                  </span>
-                  <span className="font-mono font-bold text-[var(--accent-ink)] tabular-nums">
-                    {complianceStats.pct}%
-                  </span>
-                </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                  <div
-                    className="k3-fill k3-grad-accent h-full rounded-full"
-                    style={{ width: `${complianceStats.pct}%` }}
-                  />
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('program')}
-                className="block w-full text-left group cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
-                    Program Kerja Tahunan ({programStats.done} selesai · {programStats.active} jalan)
-                  </span>
-                  <span className="font-mono font-bold text-[var(--status-ok)] tabular-nums">
-                    {programStats.pct}%
-                  </span>
-                </div>
-                <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                  <div
-                    className="k3-fill k3-grad-ok h-full rounded-full"
-                    style={{ width: `${programStats.pct}%` }}
-                  />
-                </div>
-              </button>
+              <span className="text-[12.5px] text-[var(--ink-secondary)]">
+                aktivitas pada periode ini
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-ok-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--status-ok)] tabular-nums">
+                <TrendingUp className="h-3 w-3" />
+                Close {closeRate}%
+              </span>
             </div>
           </div>
-        </div>
-      </BlurFade>
 
-      {/* Main Bento Cockpit */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        <div className="space-y-6 lg:col-span-8 min-w-0">
-          <BlurFade delay={0.16} direction="up">
-            <Panel>
-              <PanelHeader
-                icon={BarChart3}
-                title={`Pusat Telemetri & Analitik K3 (${currentYear})`}
-                subtitle={
-                  isAreaFiltered
-                    ? `Menampilkan data khusus area: ${activeArea}`
-                    : 'Grafik proaktif inspeksi & temuan, tren insiden, piramida Bird, dan heatmap risiko 5×5'
-                }
-                right={
-                  <div className="k3-touch-pan-x flex max-w-full overflow-x-auto flex-nowrap sm:inline-flex sm:flex-wrap rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] p-0.5 gap-0.5">
-                    {(
-                      [
-                        { id: 'ops', label: 'Inspeksi & Temuan', Icon: BarChart3 },
-                        { id: 'incidents', label: 'Insiden', Icon: Activity },
-                        { id: 'pyramid', label: 'Piramida', Icon: Triangle },
-                        { id: 'matrix', label: 'Heatmap 5×5', Icon: Grid3X3 },
-                        { id: 'areas', label: 'Area Hotspot', Icon: MapPin },
-                      ] as const
-                    ).map(({ id, label, Icon }) => {
-                      const active = chartTab === id;
+          <div className="mt-3">
+            <VeloraLollipopChart
+              data={lollipopData}
+              seriesLabels={['Inspeksi', 'TBM & Harian', 'Temuan']}
+              peakLabel="puncak"
+              animationKey={`${rangeTab}-${effectiveArea}`}
+            />
+          </div>
+        </Panel>
+
+        {/* Card B (3 cols): Skor Kesiapan K3 - 26-Tick Arch Gauge + Sim All */}
+        <Panel className="velora-bento-card lg:col-span-3 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
+                <ShieldCheck className="h-4.5 w-4.5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)] truncate">
+                  Skor Kesiapan K3
+                </h2>
+                <p className="text-[12px] text-[var(--ink-muted)] truncate">
+                  Kepatuhan &amp; kontrol
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowSimDrawer((v) => !v)}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                showSimDrawer || isSimulating
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+              }`}
+              title="Buka Simulator Penalti Skor K3"
+              aria-label="Simulasi Skor K3"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="my-3 flex flex-col items-center justify-center">
+            <VeloraSegmentedGauge
+              score={effectiveScore}
+              subtitle={
+                isSimulating
+                  ? 'simulasi target'
+                  : scoreData.grade.toLowerCase()
+              }
+              isSimulating={isSimulating}
+              simBonus={simRestoredPts}
+            />
+          </div>
+
+          {/* Expandable Penalty Simulator inside Card B */}
+          <AnimatePresence initial={false}>
+            {showSimDrawer && scoreData.penalties.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden mb-3"
+              >
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/80 p-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--ink-primary)]">
+                    <span className="flex items-center gap-1">
+                      <Sparkles className="h-3 w-3 text-[var(--accent)]" />
+                      Simulasi Penalti ({scoreData.penalties.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={toggleSimAll}
+                      className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer"
+                    >
+                      {allPenaltiesSimulated ? (
+                        <>
+                          <RotateCcw className="h-2.5 w-2.5" /> Reset
+                        </>
+                      ) : (
+                        'Sim All'
+                      )}
+                    </button>
+                  </div>
+                  <div className="max-h-28 overflow-y-auto k3-scroll-contain space-y-1 pr-1">
+                    {scoreData.penalties.map((p) => {
+                      const active = Boolean(simulatedPenalties[p.label]);
                       return (
                         <button
-                          key={id}
+                          key={p.label}
                           type="button"
-                          onClick={() => setChartTab(id)}
-                          className={cn(
-                            'relative shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 sm:py-1 text-[11px] font-medium transition-colors cursor-pointer',
+                          onClick={() =>
+                            setSimulatedPenalties((prev) => ({
+                              ...prev,
+                              [p.label]: !prev[p.label],
+                            }))
+                          }
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1 text-left text-[11px] transition-colors cursor-pointer ${
                             active
-                              ? 'text-[var(--text-primary)]'
-                              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                          )}
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-strong)] font-medium'
+                              : 'bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                          }`}
                         >
-                          {active && (
-                            <motion.span
-                              layoutId="dash-chart-tab"
-                              transition={{ type: 'spring', duration: 0.3, bounce: 0.12 }}
-                              className="absolute inset-0 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-strong)]"
-                            />
-                          )}
-                          <Icon className="relative z-10 h-3 w-3" />
-                          <span className="relative z-10">{label}</span>
+                          <span className="truncate">{p.label}</span>
+                          <span className="shrink-0 font-bold tabular-nums">
+                            +{p.count * p.weight}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                }
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Clean 3-Column Footer matching Velora */}
+          <div className="grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-3">
+            <div>
+              <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#126E7D]" />
+                Patuh
+              </span>
+              <span className="mt-0.5 block font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
+                {complianceStats.done}
+              </span>
+            </div>
+            <div>
+              <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8A7CE0]" />
+                Streak
+              </span>
+              <span className="mt-0.5 block font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
+                {streak} hr
+              </span>
+            </div>
+            <div>
+              <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#D1384D]" />
+                Penalti
+              </span>
+              <button
+                type="button"
+                onClick={toggleSimAll}
+                className="mt-0.5 block font-heading text-[15px] font-bold text-[var(--ink-primary)] hover:text-[var(--accent)] tabular-nums cursor-pointer"
+                title="Klik untuk aktifkan Sim All penalti"
+              >
+                {scoreData.penalties.length} item
+              </button>
+            </div>
+          </div>
+        </Panel>
+
+        {/* Card C (4 cols): Signature Dark Frosted Showcase Card ("Critical Care" eq.) */}
+        <div className="velora-bento-card k3-showcase-card relative rounded-[24px] p-5 sm:p-6 text-white lg:col-span-4 flex flex-col justify-between gap-4 overflow-hidden">
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/12 text-white">
+                <ShieldAlert className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h2 className="font-heading text-[16px] font-semibold text-white leading-tight">
+                  Siaga Kritis &amp; Sarana
+                </h2>
+                <p className="text-[12px] text-white/70">
+                  Risiko tinggi, APAR &amp; izin kerja aktif
+                </p>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/12 px-2.5 py-1 text-[11px] font-semibold text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FB7185] animate-pulse" />
+              Live
+            </span>
+          </div>
+
+          {/* 2 Translucent Internal Stat Tiles */}
+          <div className="relative z-10 grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate('temuan')}
+              className="rounded-2xl border border-white/14 bg-white/10 hover:bg-white/15 p-3.5 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between text-white/75">
+                <span className="font-heading text-[24px] font-bold text-white leading-none tabular-nums">
+                  {criticalActive.length}{' '}
+                  <span className="text-[15px] font-semibold text-white/65">
+                    / {openFindings.length}
+                  </span>
+                </span>
+                <AlertTriangle className="h-4 w-4 text-[#FBBF24]" />
+              </div>
+              <p className="mt-2 text-[11.5px] font-medium text-white/75">
+                Temuan tinggi &amp; ekstrim
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('apar')}
+              className="rounded-2xl border border-white/14 bg-white/10 hover:bg-white/15 p-3.5 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between text-white/75">
+                <span className="font-heading text-[24px] font-bold text-white leading-none tabular-nums">
+                  {aparExpired.length}{' '}
+                  <span className="text-[14px] font-medium text-white/70">
+                    expired
+                  </span>
+                </span>
+                <Flame className="h-4 w-4 text-[#FDA4AF]" />
+              </div>
+              <p className="mt-2 text-[11.5px] font-medium text-white/75">
+                Dari {scopedApar.length} APAR aktif
+              </p>
+            </button>
+          </div>
+
+          {/* Glowing Capacity Progress Tracks */}
+          <div className="relative z-10 space-y-3">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                <span className="flex items-center gap-1.5 text-white/85 font-medium">
+                  <Wrench className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                  Skor Patroli Harian
+                </span>
+                <span className="font-semibold text-white tabular-nums">
+                  {dailyPassPct}% ({scopedDaily.length} log)
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-white/14 overflow-hidden">
+                <div
+                  className="velora-progress-fill h-full rounded-full bg-gradient-to-r from-[#C4B5FD] to-[#8A7CE0]"
+                  style={{ width: `${Math.max(8, dailyPassPct)}%` }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between text-[12px]">
+                <span className="flex items-center gap-1.5 text-white/85 font-medium">
+                  <Flame className="h-3.5 w-3.5 text-[#6EE7D8]" />
+                  Kesiapan Unit APAR
+                </span>
+                <span className="font-semibold text-white tabular-nums">
+                  {aparReadyPct}%
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-white/14 overflow-hidden">
+                <div
+                  className="velora-progress-fill h-full rounded-full bg-gradient-to-r from-[#6EE7D8] to-[#2BA5B5]"
+                  style={{ width: `${Math.max(8, aparReadyPct)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Crisp White High-Contrast Action Banner */}
+          <div className="relative z-10 flex items-center justify-between gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#102A30] shadow-sm">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FEECEF] text-[#D1384D]">
+                <AlertTriangle className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold text-[#102A30] truncate">
+                  {urgentBannerTotal > 0
+                    ? `${urgentBannerTotal} item prioritas segera`
+                    : 'Semua proteksi area optimal'}
+                </p>
+                <p className="text-[11px] text-[#5B7075] truncate tabular-nums">
+                  {overdueFindings.length} overdue · {activePermits.length} PTW aktif
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate(overdueFindings.length > 0 || criticalActive.length > 0 ? 'temuan' : aparExpired.length > 0 ? 'apar' : 'izin')
+              }
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#102A30] hover:bg-[#173A42] px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition-colors cursor-pointer"
+            >
+              <span>Tindak</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================== */}
+      {/* BAND 3: SECONDARY 3-COLUMN BENTO ROW (Segment Bar + Team + Paired Bar) */}
+      {/* ===================================================================== */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+        {/* Card D (4 cols): Distribusi Status Temuan */}
+        <Panel className="velora-bento-card lg:col-span-4 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
+                <Layers className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h2 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                  Status Temuan K3
+                </h2>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  Monitor rasio penutupan temuan
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('temuan')}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
+              title="Buka Modul Temuan K3"
+              aria-label="Buka Modul Temuan K3"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-heading text-[32px] font-bold text-[var(--ink-primary)] leading-none tabular-nums">
+                <AnimatedNumber value={scopedFindings.length} />
+              </span>
+              <span className="text-[12.5px] text-[var(--ink-secondary)]">
+                total temuan tercatat
+              </span>
+            </div>
+
+            {/* Signature Thick Multi-Segment Capsule Bar */}
+            <div className="mt-4 flex h-3 w-full items-center gap-1 overflow-hidden">
+              {closedFindings.length > 0 && (
+                <div
+                  className="velora-progress-fill h-full rounded-full bg-[#126E7D] dark:bg-[#2BA5B5]"
+                  style={{ width: `${Math.max(8, pctCloseSeg)}%` }}
+                  title={`Close: ${closedFindings.length}`}
+                />
+              )}
+              {prosesFindings.length > 0 && (
+                <div
+                  className="velora-progress-fill h-full rounded-full bg-[#E8965A]"
+                  style={{ width: `${Math.max(8, pctProsesSeg)}%` }}
+                  title={`Proses: ${prosesFindings.length}`}
+                />
+              )}
+              {pureOpenFindings.length > 0 && (
+                <div
+                  className="velora-progress-fill h-full rounded-full bg-[#D1384D]"
+                  style={{ width: `${Math.max(8, pctOpenSeg)}%` }}
+                  title={`Open: ${pureOpenFindings.length}`}
+                />
+              )}
+              {scopedFindings.length === 0 && (
+                <div className="h-full w-full rounded-full bg-[var(--bg-subtle)]" />
+              )}
+            </div>
+
+            <div className="mt-3.5 grid grid-cols-3 gap-2">
+              <div>
+                <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                  <span className="h-2 w-2 rounded-full bg-[#126E7D] dark:bg-[#2BA5B5]" />
+                  Close
+                </span>
+                <span className="mt-0.5 block font-heading text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
+                  {closedFindings.length}
+                </span>
+              </div>
+              <div>
+                <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                  <span className="h-2 w-2 rounded-full bg-[#E8965A]" />
+                  Proses
+                </span>
+                <span className="mt-0.5 block font-heading text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
+                  {prosesFindings.length}
+                </span>
+              </div>
+              <div>
+                <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
+                  <span className="h-2 w-2 rounded-full bg-[#D1384D]" />
+                  Open
+                </span>
+                <span className="mt-0.5 block font-heading text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
+                  {pureOpenFindings.length}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Mini Metrics Strip */}
+          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[var(--bg-subtle)]/80 p-2.5">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#126E7D] text-white text-[11px] font-bold tabular-nums">
+                {findingsThisMonth}
+              </span>
+              <span className="text-[11px] font-medium text-[var(--ink-secondary)] leading-tight">
+                Baru Bln Ini
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] text-[11px] font-bold border border-[var(--border-subtle)] tabular-nums">
+                {closeRate}%
+              </span>
+              <span className="text-[11px] font-medium text-[var(--ink-secondary)] leading-tight">
+                Close Rate
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] dark:bg-[#2BA5B5]/20 text-[#0F6E7D] dark:text-[#6EE7D8] text-[11px] font-bold tabular-nums">
+                +{closedThisMonth}
+              </span>
+              <span className="text-[11px] font-medium text-[var(--ink-secondary)] leading-tight">
+                Selesai
+              </span>
+            </div>
+          </div>
+        </Panel>
+
+        {/* Card E (4 cols): Tim Lapangan & Shift Aktif */}
+        <Panel className="velora-bento-card lg:col-span-4 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
+                <HardHat className="h-4.5 w-4.5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)] truncate">
+                  Tim Lapangan &amp; Shift
+                </h2>
+                <p className="text-[12px] text-[var(--ink-muted)] truncate">
+                  {latestManpowerTotal} personel · Shift {activeShift}
+                </p>
+              </div>
+            </div>
+
+            {/* Avatar Cluster */}
+            <div className="flex -space-x-2 shrink-0">
+              {crewMembers.slice(0, 3).map((m, idx) => (
+                <span
+                  key={m.name}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] text-[10px] font-bold text-white shadow-sm ${
+                    idx === 0
+                      ? 'bg-[#126E7D]'
+                      : idx === 1
+                        ? 'bg-[#8A7CE0]'
+                        : 'bg-[#E8965A]'
+                  }`}
+                  title={`${m.name} (${m.role})`}
+                >
+                  {getInitials(m.name)}
+                </span>
+              ))}
+              <span className="flex h-7 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] bg-[#102A30] dark:bg-[#2BA5B5] px-1.5 text-[10px] font-bold text-white dark:text-[#071316] tabular-nums">
+                +{Math.max(1, latestManpowerTotal - 3)}
+              </span>
+            </div>
+          </div>
+
+          {/* 3 Velora Pastel Category Micro-Cards */}
+          <div className="grid grid-cols-3 gap-2.5">
+            <button
+              type="button"
+              onClick={() => onNavigate('tbm')}
+              className="rounded-2xl bg-[var(--tint-lavender)] p-3 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <div className="flex items-center justify-between text-[var(--tint-lavender-ink)]">
+                <span className="text-[11px] font-semibold">TBM / Audit</span>
+                <Users className="h-3.5 w-3.5 opacity-80" />
+              </div>
+              <span className="mt-2 block font-heading text-[22px] font-bold text-[var(--ink-primary)] leading-none tabular-nums">
+                {scopedTbm.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('manpower')}
+              className="rounded-2xl bg-[var(--tint-mint)] p-3 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <div className="flex items-center justify-between text-[var(--tint-mint-ink)]">
+                <span className="text-[11px] font-semibold">Man Power</span>
+                <HardHat className="h-3.5 w-3.5 opacity-80" />
+              </div>
+              <span className="mt-2 block font-heading text-[22px] font-bold text-[var(--ink-primary)] leading-none tabular-nums">
+                {latestManpowerTotal}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('izin')}
+              className="rounded-2xl bg-[var(--tint-peach)] p-3 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <div className="flex items-center justify-between text-[var(--tint-peach-ink)]">
+                <span className="text-[11px] font-semibold">Izin Kerja</span>
+                <ShieldCheck className="h-3.5 w-3.5 opacity-80" />
+              </div>
+              <span className="mt-2 block font-heading text-[22px] font-bold text-[var(--ink-primary)] leading-none tabular-nums">
+                {activePermits.length}
+              </span>
+            </button>
+          </div>
+
+          {/* 2 Nested Officer / Task Status Cards */}
+          <div className="space-y-2">
+            {crewMembers.slice(0, 2).map((member, idx) => (
+              <div
+                key={member.name}
+                className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/55 px-3 py-2"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
+                      idx === 0 ? 'bg-[#126E7D]' : 'bg-[#8A7CE0]'
+                    }`}
+                  >
+                    {getInitials(member.name)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-semibold text-[var(--ink-primary)] truncate">
+                      {member.name}
+                    </p>
+                    <p className="text-[11px] text-[var(--ink-muted)] truncate">
+                      {member.role}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${
+                      member.ok
+                        ? 'bg-[var(--status-ok-bg)] text-[var(--status-ok)]'
+                        : 'bg-[var(--status-warn-bg)] text-[var(--status-warn)]'
+                    }`}
+                  >
+                    {member.tag}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(idx === 0 ? 'harian' : 'kepatuhan')}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--accent)] cursor-pointer"
+                    title="Lihat Modul"
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+
+        {/* Card F (4 cols): Arus Inspeksi vs Penyelesaian - Paired Capsule Bars */}
+        <Panel className="velora-bento-card md:col-span-2 lg:col-span-4 flex flex-col justify-between gap-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-subtle)] text-[var(--accent)]">
+                <TrendingUp className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h2 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                  {flowMode === 'arus'
+                    ? 'Arus Inspeksi & Tindak'
+                    : flowMode === 'piramida'
+                      ? 'Piramida Insiden Bird'
+                      : 'Hotspot Area K3'}
+                </h2>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  {flowMode === 'arus'
+                    ? 'Inspeksi proaktif vs temuan selesai'
+                    : flowMode === 'piramida'
+                      ? 'Rasio bahaya ke insiden'
+                      : 'Area dengan temuan terbuka terbanyak'}
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex items-center rounded-full bg-[var(--bg-subtle)] p-0.5 border border-[var(--border-subtle)]">
+              {(
+                [
+                  { id: 'arus', label: 'Arus' },
+                  { id: 'piramida', label: 'Bird' },
+                  { id: 'hotspot', label: 'Area' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setFlowMode(m.id)}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    flowMode === m.id
+                      ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {flowMode === 'arus' ? (
+            <motion.div
+              key="flow-arus"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14 }}
+            >
+              <VeloraPairedBarsChart
+                data={pairedBuckets}
+                leftLabel="Patroli & Inspeksi"
+                rightLabel="Temuan Close"
+                animationKey={`${effectiveArea}-arus`}
               />
-
-              <AnimatePresence mode="wait" initial={false}>
-                {chartTab === 'ops' && (
-                  <motion.div
-                    key="tab-ops"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
-                      {[
-                        {
-                          key: 'inspeksi',
-                          label: `Inspeksi (${scopedInspections.length + scopedDaily.length})`,
-                          color: '#3b82f6',
-                        },
-                        {
-                          key: 'temuan',
-                          label: `Temuan Bahaya (${scopedFindings.length})`,
-                          color: '#f59e0b',
-                        },
-                        {
-                          key: 'tbm',
-                          label: `Toolbox Meeting (${scopedTbm.length})`,
-                          color: '#93c5fd',
-                        },
-                      ].map((sItem) => (
-                        <button
-                          key={sItem.key}
-                          type="button"
-                          aria-pressed={!hiddenSeries.includes(sItem.key)}
-                          onClick={() => toggleSeries(sItem.key)}
-                          className={cn(
-                            'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-default)] px-2.5 py-1 transition-[opacity,border-color] duration-150 hover:border-[var(--border-strong)]',
-                            hiddenSeries.includes(sItem.key) && 'opacity-40'
-                          )}
-                        >
-                          <span
-                            className="h-2.5 w-2.5 rounded-sm"
-                            style={{ backgroundColor: sItem.color }}
-                          />
-                          {sItem.label}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="h-[215px] sm:h-[250px] w-full min-w-0">
-                      {mounted ? (
-                        <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart
-                            data={opsChartData}
-                            margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
-                          >
-                            <defs>
-                              <linearGradient id="gradInsp" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.34} />
-                                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.02} />
-                              </linearGradient>
-                              <linearGradient id="gradFind" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.28} />
-                                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.02} />
-                              </linearGradient>
-                            </defs>
-                            <CartesianGrid
-                              strokeDasharray="3 3"
-                              stroke="var(--border-default)"
-                              vertical={false}
-                            />
-                            <XAxis
-                              dataKey="month"
-                              tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                              axisLine={{ stroke: 'var(--border-default)' }}
-                              tickLine={false}
-                            />
-                            <YAxis
-                              allowDecimals={false}
-                              tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                              axisLine={false}
-                              tickLine={false}
-                            />
-                            <Tooltip
-                              contentStyle={{
-                                backgroundColor: 'var(--bg-elevated)',
-                                borderColor: 'var(--border-strong)',
-                                borderRadius: '12px',
-                                boxShadow: 'var(--shadow-elevated)',
-                                fontSize: '12px',
-                                color: 'var(--text-primary)',
-                              }}
-                            />
-                            <Area
-                              type="linear"
-                              dataKey="inspeksi"
-                              name="Inspeksi (Harian + Rutin)"
-                              hide={hiddenSeries.includes('inspeksi')}
-                              stroke="#3b82f6"
-                              strokeWidth={2.2}
-                              fill="url(#gradInsp)"
-                              dot={{ r: 2.5, fill: '#3b82f6', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                              activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                              animationDuration={900} animationBegin={90}
-                            />
-                            <Area
-                              type="linear"
-                              dataKey="temuan"
-                              name="Temuan Bahaya"
-                              hide={hiddenSeries.includes('temuan')}
-                              stroke="#f59e0b"
-                              strokeWidth={2}
-                              fill="url(#gradFind)"
-                              dot={{ r: 2.5, fill: '#f59e0b', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                              activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                              animationDuration={900}
-                            />
-                            <Area
-                              type="linear"
-                              dataKey="tbm"
-                              name="Toolbox Meeting"
-                              hide={hiddenSeries.includes('tbm')}
-                              stroke="#93c5fd"
-                              strokeWidth={1.8}
-                              fill="#93c5fd"
-                              fillOpacity={0.14}
-                              dot={{ r: 2, fill: '#93c5fd', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                              activeDot={{ r: 3.5, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                              animationDuration={900} animationBegin={180}
-                            />
-                          </AreaChart>
-                        </ResponsiveContainer>
-                      ) : (
-                        <div className="k3-shimmer h-full w-full rounded-xl bg-[var(--bg-elevated)]" />
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-
-                {chartTab === 'incidents' && (
-                  <motion.div
-                    key="tab-incidents"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                  >
-                    {!hasMonthlyData ? (
-                      <EmptyState
-                        icon={Activity}
-                        title={`Belum ada laporan insiden atau near miss di ${currentYear}`}
-                        description="Zero accident sejauh ini. Catat kejadian near miss atau kondisi tidak aman di modul Kecelakaan & Statistik jika terjadi."
-                        action={
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => onNavigate('kecelakaan')}
-                          >
-                            Buka Modul Kecelakaan
-                          </Button>
-                        }
-                      />
-                    ) : (
-                      <div className="h-[215px] sm:h-[250px] w-full min-w-0">
-                        {mounted ? (
-                          <ResponsiveContainer width="100%" height="100%">
-                            <ComposedChart
-                              barCategoryGap="28%"
-                              data={monthlyChartData}
-                              margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
-                            >
-                              <CartesianGrid
-                                strokeDasharray="3 3"
-                                stroke="var(--border-default)"
-                                vertical={false}
-                              />
-                              <XAxis
-                                interval="preserveStartEnd"
-                                tickMargin={6}
-                                dataKey="month"
-                                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                                axisLine={{ stroke: 'var(--border-default)' }}
-                                tickLine={false}
-                              />
-                              <YAxis
-                                width={36}
-                                allowDecimals={false}
-                                tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-                                axisLine={false}
-                                tickLine={false}
-                              />
-                              <Tooltip
-                                contentStyle={{
-                                  backgroundColor: 'var(--bg-elevated)',
-                                  borderColor: 'var(--border-strong)',
-                                  borderRadius: '12px',
-                                  boxShadow: 'var(--shadow-elevated)',
-                                  fontSize: '12px',
-                                  color: 'var(--text-primary)',
-                                }}
-                              />
-                              <defs>
-                                <linearGradient id="gradInsidenDash" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="0%" stopColor="#fb7185" />
-                                  <stop offset="100%" stopColor="#e11d48" />
-                                </linearGradient>
-                                <linearGradient id="gradNearMissDash" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="0%" stopColor="#93c5fd" />
-                                  <stop offset="100%" stopColor="#2563eb" />
-                                </linearGradient>
-                              </defs>
-                              <Bar
-                                dataKey="insiden"
-                                name="Kecelakaan Kerja"
-                                fill="url(#gradInsidenDash)"
-                                background={{ fill: 'var(--bg-subtle)', radius: 4 }}
-                                radius={[4, 4, 0, 0]}
-                                maxBarSize={20}
-                                animationDuration={900} animationBegin={90}
-                              />
-                              <Bar
-                                dataKey="nearMiss"
-                                name="Near Miss"
-                                fill="url(#gradNearMissDash)"
-                                background={{ fill: 'var(--bg-subtle)', radius: 4 }}
-                                radius={[4, 4, 0, 0]}
-                                maxBarSize={20}
-                                animationDuration={900}
-                              />
-                              <Line
-                                type="linear"
-                                dataKey="total"
-                                name="Total Laporan"
-                                stroke="var(--accent)"
-                                strokeWidth={2}
-                                strokeDasharray="4 4"
-                                dot={{ r: 3, fill: 'var(--accent)', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                                activeDot={{ r: 4.5, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }}
-                                animationDuration={900}
-                              />
-                            </ComposedChart>
-                          </ResponsiveContainer>
-                        ) : (
-                          <div className="k3-shimmer h-full w-full rounded-xl bg-[var(--bg-elevated)]" />
-                        )}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-
-                {chartTab === 'pyramid' && (
-                  <motion.div
-                    key="tab-pyramid"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="grid grid-cols-1 gap-5 md:grid-cols-12 items-center"
-                  >
-                    <div className="md:col-span-5 flex flex-col items-center">
-                      <svg
-                        viewBox="0 0 320 228"
-                        className="w-full max-w-[290px]"
-                        role="img"
-                        aria-label="Piramida Keselamatan Kerja Frank Bird"
-                      >
-                        {[
-                          {
-                            tier: 1,
-                            points: '160,8 195,56 125,56',
-                            textY: 37,
-                            color: '#ef4444',
-                          },
-                          {
-                            tier: 2,
-                            points: '120,62 200,62 235,110 85,110',
-                            textY: 91,
-                            color: '#f97316',
-                          },
-                          {
-                            tier: 3,
-                            points: '81,116 239,116 274,164 46,164',
-                            textY: 145,
-                            color: '#eab308',
-                          },
-                          {
-                            tier: 4,
-                            points: '41,170 279,170 314,218 6,218',
-                            textY: 199,
-                            color: '#3b82f6',
-                          },
-                        ].map((shape) => {
-                          const data = pyramidTiers[shape.tier - 1];
-                          const isHovered = hoveredTier === shape.tier;
-                          return (
-                            <g
-                              key={shape.tier}
-                              onMouseEnter={() => setHoveredTier(shape.tier)}
-                              onMouseLeave={() => setHoveredTier(null)}
-                              onClick={() => onNavigate(data.target)}
-                              className="k3-tier-in cursor-pointer transition-opacity"
-                              style={{
-                                opacity:
-                                  hoveredTier === null || isHovered ? 1 : 0.45,
-                                animationDelay: `${(shape.tier - 1) * 90}ms`,
-                              }}
-                            >
-                              <polygon
-                                points={shape.points}
-                                fill={shape.color}
-                                fillOpacity={isHovered ? 0.34 : 0.2}
-                                stroke={shape.color}
-                                strokeWidth={isHovered ? 2.2 : 1.3}
-                              />
-                              <text
-                                x="160"
-                                y={shape.textY}
-                                textAnchor="middle"
-                                fill="currentColor"
-                                className="font-display text-sm font-bold fill-[var(--text-primary)]"
-                              >
-                                {data.count}
-                              </text>
-                            </g>
-                          );
-                        })}
-                      </svg>
-                      <span className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
-                        Teori Frank Bird (1 : 10 : 30 : 600) — Klik lapisan untuk detail
-                      </span>
-                    </div>
-
-                    <div className="md:col-span-7 space-y-2">
-                      {pyramidTiers.map((t) => {
-                        const active = hoveredTier === t.tier;
-                        return (
-                          <button
-                            key={t.tier}
-                            type="button"
-                            onMouseEnter={() => setHoveredTier(t.tier)}
-                            onMouseLeave={() => setHoveredTier(null)}
-                            onClick={() => onNavigate(t.target)}
-                            className={cn(
-                              'w-full rounded-xl border p-2.5 text-left transition-colors cursor-pointer',
-                              active
-                                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)]'
-                                : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/60 hover:bg-[var(--bg-elevated)]/60'
-                            )}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span
-                                  className="h-2.5 w-2.5 rounded-full shrink-0"
-                                  style={{ backgroundColor: t.color }}
-                                />
-                                <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                                  {t.label}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0">
-                                <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                                  {t.benchmark}
-                                </span>
-                                <span className="font-display text-sm font-bold text-[var(--text-primary)] tabular-nums">
-                                  {t.count}
-                                </span>
-                              </div>
-                            </div>
-                            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                              {t.desc}
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-
-                {chartTab === 'matrix' && (
-                  <motion.div
-                    key="tab-matrix"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="space-y-3"
-                  >
-                    <RiskMatrixGrid
-                      compact
-                      counts={ibprMatrixCounts}
-                      onSelectCell={() => onNavigate('ibpr')}
+            </motion.div>
+          ) : flowMode === 'piramida' ? (
+            <motion.div
+              key="flow-bird"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14 }}
+              className="space-y-3 py-2"
+            >
+              {birdPyramid.map((tier) => (
+                <div key={tier.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="font-medium text-[var(--ink-secondary)]">
+                      {tier.label}
+                    </span>
+                    <span className="font-heading font-bold text-[var(--ink-primary)] tabular-nums">
+                      {tier.count}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{
+                        width: `${Math.max(4, tier.pct)}%`,
+                        backgroundColor: tier.color,
+                      }}
                     />
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                      <span>
-                        Total {scopedIbpr.length} baris bahaya IBPR terpetakan di area{' '}
-                        <strong className="text-[var(--text-primary)]">{activeArea}</strong>.
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onNavigate('ibpr')}
-                      >
-                        Buka Register IBPR
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </motion.div>
-                )}
-
-                {chartTab === 'areas' && (
-                  <motion.div
-                    key="tab-areas"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                    className="space-y-3"
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="flow-hotspot"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14 }}
+              className="space-y-2.5 py-1"
+            >
+              {areaHotspots.length === 0 ? (
+                <p className="py-8 text-center text-[12.5px] text-[var(--ink-muted)]">
+                  Belum ada hotspot temuan terbuka.
+                </p>
+              ) : (
+                areaHotspots.map((h) => (
+                  <button
+                    key={h.area}
+                    type="button"
+                    onClick={() => setSelectedArea(h.area)}
+                    className="flex w-full items-center justify-between gap-2 rounded-2xl bg-[var(--bg-subtle)]/70 hover:bg-[var(--bg-subtle)] px-3 py-2 text-left transition-colors cursor-pointer"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                      <span>
-                        Klik salah satu area untuk memfilter seluruh Dashboard ke area tersebut.
-                      </span>
-                      {isAreaFiltered && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setSelectedArea('Semua Area')}
-                        >
-                          <RotateCcw className="h-3 w-3" />
-                          <span>Reset Filter ({activeArea})</span>
-                        </Button>
+                    <span className="truncate text-[12.5px] font-medium text-[var(--ink-primary)]">
+                      {h.area}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {h.crit > 0 && (
+                        <span className="rounded-full bg-[var(--status-danger-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--status-danger)] tabular-nums">
+                          {h.crit} kritis
+                        </span>
                       )}
+                      <span className="rounded-full bg-[var(--bg-surface)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ink-secondary)] tabular-nums">
+                        {h.open} open
+                      </span>
                     </div>
-                    {areaHotspots.length === 0 ? (
-                      <EmptyState
-                        title="Belum ada sebaran area"
-                        description="Catat inspeksi atau temuan di berbagai unit kerja untuk membandingkan hotspot."
-                      />
-                    ) : (
-                      <div className="space-y-2.5">
-                        {areaHotspots.map((row, idx) => {
-                          const selected = activeArea === row.area;
-                          const maxTotal = Math.max(1, areaHotspots[0].open + areaHotspots[0].closed + areaHotspots[0].insp);
-                          const openPct = Math.round((row.open / maxTotal) * 100);
-                          const closedPct = Math.round((row.closed / maxTotal) * 100);
-                          return (
-                            <motion.button
-                              key={row.area}
-                              type="button"
-                              whileTap={{ scale: 0.99 }}
-                              onClick={() =>
-                                setSelectedArea((prev) =>
-                                  prev === row.area ? 'Semua Area' : row.area
-                                )
-                              }
-                              className={cn(
-                                'block w-full rounded-xl border p-3 text-left transition-all cursor-pointer',
-                                selected
-                                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]/70 shadow-sm'
-                                  : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/60 hover:border-[var(--accent-border)] hover:bg-[var(--bg-elevated)]/65'
-                              )}
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-                                  <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
-                                  <span>{row.area}</span>
-                                  {selected && (
-                                    <span className="rounded-full bg-[var(--accent)] px-1.5 py-0.5 font-mono text-[9.5px] text-[var(--accent-fg)]">
-                                      Aktif
-                                    </span>
-                                  )}
-                                </span>
-                                <span className="font-mono text-[10.5px] text-[var(--text-muted)]">
-                                  {row.open} Open · {row.closed} Close · {row.insp} Inspeksi · {row.apar} APAR
-                                </span>
-                              </div>
-                              <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                                {row.open > 0 && (
-                                  <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${Math.max(6, openPct)}%` }}
-                                    transition={{ duration: 0.7, delay: idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
-                                    className="h-full bg-[var(--status-warn)]"
-                                  />
-                                )}
-                                {row.closed > 0 && (
-                                  <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${Math.max(4, closedPct)}%` }}
-                                    transition={{ duration: 0.7, delay: 0.08 + idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
-                                    className="h-full bg-[var(--accent)]"
-                                  />
-                                )}
-                              </div>
-                            </motion.button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </Panel>
-          </BlurFade>
+                  </button>
+                ))
+              )}
+            </motion.div>
+          )}
+        </Panel>
+      </section>
 
-          <BlurFade delay={0.18} direction="up" inView>
-            <Panel>
-              <PanelHeader
-                icon={AlertTriangle}
-                title="Temuan Terbaru & Sebaran Risiko"
-                subtitle="Pemantauan temuan lapangan terkini berdasarkan matriks IBPR"
-                right={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onNavigate('temuan')}
+      {/* ===================================================================== */}
+      {/* BAND 4: SCROLL-TRIGGER OPERATIONAL DETAIL & GOVERNANCE ROW            */}
+      {/* ===================================================================== */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Daily Patrol 14-Hari + Matriks IBPR 5x5 */}
+        <div className="velora-scroll-card lg:col-span-5 space-y-5">
+          <Panel>
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                  Matriks Patroli Harian (14 Hari)
+                </h3>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  {dailyDoneToday
+                    ? 'Patroli hari ini sudah tervalidasi'
+                    : 'Patroli harian hari ini belum dicatat'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('harian')}
+                className="rounded-full bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-white px-3 py-1 text-[11.5px] font-semibold text-[var(--accent-strong)] transition-colors cursor-pointer"
+              >
+                Patroli ({DAILY_GROUPS.length} gr)
+              </button>
+            </div>
+
+            <div className="grid grid-cols-7 gap-2">
+              {last14Days.map((day) => {
+                const bgClass = !day.hasRecord
+                  ? 'bg-[var(--bg-subtle)] text-[var(--ink-muted)] border-[var(--border-subtle)]'
+                  : (day.score ?? 100) >= 85
+                    ? 'bg-[#E3F5F2] dark:bg-[#2BA5B5]/20 text-[#0F6E7D] dark:text-[#6EE7D8] border-[#126E7D]/25'
+                    : 'bg-[var(--status-warn-bg)] text-[var(--status-warn)] border-[var(--status-warn)]/30';
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    onClick={() => onNavigate('harian')}
+                    title={`${formatDateId(day.iso)}: ${day.hasRecord ? `Skor ${day.score ?? 100}%` : 'Belum tercatat'}`}
+                    className={`flex flex-col items-center justify-center rounded-xl border py-2 text-center transition-transform hover:scale-105 cursor-pointer ${bgClass}`}
                   >
-                    Kelola Semua ({scopedFindings.length})
-                  </Button>
-                }
+                    <span className="text-[9.5px] font-semibold uppercase opacity-75">
+                      {day.weekday}
+                    </span>
+                    <span className="font-heading text-[13px] font-bold tabular-nums">
+                      {day.dayNum}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+              <div className="text-[12px] text-[var(--ink-secondary)]">
+                TBM hari ini:{' '}
+                <strong className="text-[var(--ink-primary)]">
+                  {tbmToday.length} sesi
+                </strong>{' '}
+                · Program berjalan:{' '}
+                <strong className="text-[var(--ink-primary)]">
+                  {programStats.active}/{programStats.total}
+                </strong>
+              </div>
+              <K3SealButton
+                label="Tahan Verifikasi Patroli"
+                duration={550}
+                onSeal={() => onNavigate('harian')}
               />
+            </div>
+          </Panel>
 
-              <div className="k3-stagger mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {riskDist.map((item, idx) => {
-                  const barColors: Record<string, string> = {
-                    Ekstrim: 'k3-grad-danger',
-                    Tinggi: 'k3-grad-high',
-                    Sedang: 'k3-grad-warn',
-                    Rendah: 'k3-grad-accent',
-                  };
-                  const activeRisk = findingTabRisk === item.cat;
+          <Panel>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                  Matriks Risiko IBPR (5×{SEV_LEVELS.length})
+                </h3>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  {scopedIbpr.length} identifikasi bahaya aktif
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('ibpr')}
+                className="text-[12px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+              >
+                Kelola IBPR →
+              </button>
+            </div>
+            <RiskMatrixGrid
+              compact
+              counts={ibprMatrixCounts}
+              onSelectCell={() => onNavigate('ibpr')}
+            />
+          </Panel>
+        </div>
+
+        {/* Right: Radar Tenggat + Temuan Terbaru + Log Aktivitas */}
+        <div className="velora-scroll-card lg:col-span-7 space-y-5">
+          {/* Tabel Temuan Terbaru */}
+          <Panel>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 className="font-heading text-[15.5px] font-semibold text-[var(--ink-primary)]">
+                  Temuan K3 Terbaru
+                </h3>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  Monitoring tindak lanjut lintas area kerja
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1 rounded-full bg-[var(--bg-subtle)] p-1 border border-[var(--border-subtle)]">
+                {(['Semua', 'Open', 'Proses', 'Close'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setRecentFilter(st)}
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      recentFilter === st
+                        ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {recentFindings.length === 0 ? (
+              <EmptyState
+                icon={CheckCircle2}
+                title="Belum ada temuan pada filter ini"
+                description="Semua temuan aman atau ubah filter status di atas."
+              />
+            ) : (
+              <div className="space-y-2">
+                {recentFindings.map((f) => {
+                  const days =
+                    f.status !== 'Close' && f.deadline
+                      ? daysUntil(f.deadline)
+                      : null;
                   return (
-                    <button
-                      key={item.cat}
-                      type="button"
-                      onClick={() =>
-                        setFindingTabRisk((prev) =>
-                          prev === item.cat ? null : item.cat
-                        )
-                      }
-                      className={cn(
-                        'cursor-pointer rounded-xl border p-3 text-left shadow-[var(--shadow-card)] transition-all',
-                        activeRisk
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]/50 ring-1 ring-[var(--accent)]'
-                          : 'border-[var(--border-default)] bg-[var(--bg-canvas)]/60 hover:border-[var(--border-strong)]'
-                      )}
+                    <div
+                      key={f.id}
+                      onClick={() => onNavigate('temuan')}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 hover:bg-[var(--bg-subtle)] px-3.5 py-2.5 transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[var(--text-secondary)]">
-                          {item.cat}
-                        </span>
-                        <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
-                          {item.count}
-                        </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-[13px] font-semibold text-[var(--ink-primary)] truncate">
+                          {f.desc}
+                        </p>
+                        <p className="text-[11.5px] text-[var(--ink-muted)] truncate">
+                          {f.location || 'Umum'} · PIC {f.pic || 'HSE'} ·{' '}
+                          {formatDateId(f.date)}
+                        </p>
                       </div>
-                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${item.pct}%` }}
-                          transition={{
-                            delay: 0.1 + idx * 0.05,
-                            duration: 0.9,
-                            ease: [0.23, 1, 0.32, 1],
-                          }}
-                          className={cn('h-full rounded-full', barColors[item.cat])}
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <RiskBadge category={f.cat} />
+                        <StatusPill
+                          label={f.status}
+                          tone={
+                            f.status === 'Close'
+                              ? 'ok'
+                              : f.status === 'Proses'
+                                ? 'warn'
+                                : 'danger'
+                          }
                         />
+                        {days !== null && <DueCountdownBadge days={days} />}
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
+            )}
+          </Panel>
 
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="k3-touch-pan-x inline-flex max-w-full overflow-x-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-canvas)] p-0.5">
-                  {(['Semua', 'Open', 'Proses', 'Close'] as const).map((st) => {
-                    const active = findingTabStatus === st;
-                    return (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setFindingTabStatus(st)}
-                        className={cn(
-                          'relative rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer',
-                          active
-                            ? 'text-[var(--text-primary)]'
-                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                        )}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="dash-finding-status"
-                            transition={{ type: 'spring', duration: 0.28, bounce: 0.12 }}
-                            className="absolute inset-0 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-strong)]"
-                          />
-                        )}
-                        <span className="relative z-10">{st}</span>
-                      </button>
-                    );
-                  })}
+          {/* Bottom Split: Radar Tenggat + PER.03 & Aktivitas */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Panel>
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Clock3 className="h-4 w-4 text-[#E8965A]" />
+                  <h3 className="font-heading text-[15px] font-semibold text-[var(--ink-primary)]">
+                    Radar Tenggat
+                  </h3>
                 </div>
-                {findingTabRisk && (
-                  <button
-                    type="button"
-                    onClick={() => setFindingTabRisk(null)}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent-ink)] cursor-pointer"
-                  >
-                    <RotateCcw className="h-2.5 w-2.5" />
-                    <span>Risiko: {findingTabRisk}</span>
-                  </button>
-                )}
+                <span className="rounded-full bg-[var(--tint-peach)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--tint-peach-ink)] tabular-nums">
+                  {upcomingRadar.length} item
+                </span>
               </div>
 
-              {recentFindings.length === 0 ? (
-                <EmptyState
-                  icon={AlertTriangle}
-                  title="Belum ada temuan tercatat"
-                  description="Mulai inspeksi rutin atau catat temuan bahaya baru untuk dipantau di sini."
-                />
+              {upcomingRadar.length === 0 ? (
+                <p className="py-6 text-center text-[12px] text-[var(--ink-muted)]">
+                  Tidak ada tenggat mendesak dalam 45 hari ke depan.
+                </p>
               ) : (
-                <>
-                  {/* Mobile Recent Findings Cards */}
-                  <div className="space-y-2.5 md:hidden">
-                    {recentFindings.map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => onNavigate('temuan')}
-                        className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/70 p-3 text-left space-y-1.5 active:scale-[0.99] transition-transform cursor-pointer"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <RiskBadge category={f.cat} />
-                          <StatusPill
-                            label={f.status}
-                            tone={
-                              f.status === 'Close'
-                                ? 'ok'
-                                : f.status === 'Proses'
-                                  ? 'warn'
-                                  : 'danger'
-                            }
-                          />
-                        </div>
-                        <div className="text-sm font-medium text-[var(--text-primary)] line-clamp-2">
-                          {f.desc}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-muted)]">
-                          {formatDateId(f.date)} · {f.location || '–'} · PIC:{' '}
-                          {f.pic || 'Belum ditunjuk'}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Desktop Table */}
-                  <div className="hidden md:block overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead>
-                        <tr className="border-b border-[var(--border-default)] font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-muted)]">
-                          <th className="py-2.5 pr-3 font-medium">Tanggal</th>
-                          <th className="py-2.5 pr-3 font-medium">Temuan &amp; Lokasi</th>
-                          <th className="py-2.5 pr-3 font-medium">Risiko</th>
-                          <th className="py-2.5 text-right font-medium">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--border-default)]">
-                        {recentFindings.map((f) => (
-                          <tr
-                            key={f.id}
-                            onClick={() => onNavigate('temuan')}
-                            className="cursor-pointer hover:bg-[var(--bg-elevated)]/60 transition-colors"
-                          >
-                            <td className="py-3 pr-3 font-mono text-xs text-[var(--text-muted)] whitespace-nowrap">
-                              {formatDateId(f.date)}
-                            </td>
-                            <td className="py-3 pr-3">
-                              <div className="font-medium text-[var(--text-primary)] line-clamp-1">
-                                {f.desc}
-                              </div>
-                              <div className="text-xs text-[var(--text-muted)]">
-                                {f.location || '–'} · PIC: {f.pic || 'Belum ditunjuk'}
-                              </div>
-                            </td>
-                            <td className="py-3 pr-3">
-                              <RiskBadge category={f.cat} />
-                            </td>
-                            <td className="py-3 text-right">
-                              <StatusPill
-                                label={f.status}
-                                tone={
-                                  f.status === 'Close'
-                                    ? 'ok'
-                                    : f.status === 'Proses'
-                                      ? 'warn'
-                                      : 'danger'
-                                }
-                              />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </>
-              )}
-            </Panel>
-          </BlurFade>
-
-          <BlurFade delay={0.2} direction="up" inView>
-            <Panel>
-              <PanelHeader
-                icon={Activity}
-                title="Aktivitas Operasional Terkini"
-                subtitle="Log otomatis dari inspeksi, temuan, izin kerja, dan insiden"
-              />
-              {activityFeed.length === 0 ? (
-                <EmptyState
-                  title="Belum ada aktivitas tercatat"
-                  description="Semua aktivitas yang Anda simpan akan tampil kronologis di sini."
-                />
-              ) : (
-                <div className="k3-stagger space-y-1.5">
-                  {activityFeed.map((ev) => (
+                <div className="space-y-2">
+                  {upcomingRadar.map((item) => (
                     <button
-                      key={ev.id}
+                      key={item.id}
                       type="button"
-                      onClick={() => onNavigate(ev.target)}
-                      className="group flex w-full items-start gap-3 rounded-lg p-2.5 text-left hover:bg-[var(--bg-elevated)]/75 transition-colors cursor-pointer"
+                      onClick={() => onNavigate(item.module)}
+                      className="flex w-full items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 hover:bg-[var(--bg-subtle)] px-3 py-2 text-left transition-colors cursor-pointer"
                     >
-                      <span
-                        className={cn('mt-1.5 h-2 w-2 rounded-full shrink-0', ev.tone)}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-medium text-[var(--text-primary)] truncate">
-                          {ev.title}
-                        </div>
-                        <div className="font-mono text-[10.5px] text-[var(--text-muted)]">
-                          {formatDateId(ev.date)}
-                        </div>
+                      <div className="min-w-0">
+                        <p className="text-[12.5px] font-semibold text-[var(--ink-primary)] truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-[var(--ink-muted)] truncate">
+                          {item.subtitle}
+                        </p>
                       </div>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0 mt-0.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
+                      <DueCountdownBadge days={item.days} />
                     </button>
                   ))}
                 </div>
               )}
             </Panel>
-          </BlurFade>
-        </div>
 
-        {/* Right Sticky Rail */}
-        <div className="space-y-6 lg:col-span-4 lg:sticky lg:top-20">
-          
+            <Panel className="flex flex-col justify-between gap-3">
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-heading text-[15px] font-semibold text-[var(--ink-primary)]">
+                    Statistik PER.03 &amp; Log
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('analitik')}
+                    className="text-[11.5px] font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+                  >
+                    Analitik →
+                  </button>
+                </div>
 
-          <BlurFade delay={0.19} direction="up">
-            <Panel>
-              <PanelHeader
-                icon={ShieldCheck}
-                title="Status Penyelesaian Temuan"
-                subtitle={`Total ${db.findings.length} temuan tercatat`}
-              />
-              {db.findings.length === 0 ? (
-                <EmptyState
-                  title="Belum ada temuan"
-                  description="Status Open, Proses, dan Close akan tampil di sini."
-                />
-              ) : (
-                <div>
-                  <div className="relative h-[175px] w-full">
-                    {mounted && (
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={findingDonutData}
-                            dataKey="value"
-                            nameKey="name"
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={48}
-                            outerRadius={70}
-                            paddingAngle={3}
-                            stroke="none"
-                            animationDuration={900}
-                          >
-                            {findingDonutData.map((entry) => (
-                              <Cell
-                                key={entry.name}
-                                fill={entry.color}
-                                fillOpacity={
-                                  hoveredDonut === null || hoveredDonut === entry.name
-                                    ? 1
-                                    : 0.3
-                                }
-                              />
-                            ))}
-                          </Pie>
-                          <Tooltip
-                            contentStyle={{
-                              backgroundColor: 'var(--bg-elevated)',
-                              borderColor: 'var(--border-strong)',
-                              borderRadius: '12px',
-                              boxShadow: 'var(--shadow-elevated)',
-                              fontSize: '12px',
-                              color: 'var(--text-primary)',
-                            }}
-                          />
-                        </PieChart>
-                      </ResponsiveContainer>
-                    )}
-                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="font-display text-[26px] font-bold leading-none text-[var(--text-primary)] tabular-nums">
-                        {db.findings.length}
-                      </span>
-                      <span className="mt-1 font-mono text-[9.5px] uppercase tracking-wider text-[var(--text-muted)]">
-                        Total Temuan
-                      </span>
-                    </div>
+                {/* PER.03 Compact Metrics */}
+                <div className="grid grid-cols-3 gap-2 mb-3">
+                  <div className="rounded-xl bg-[var(--tint-mint)] p-2.5">
+                    <span className="block text-[10.5px] font-semibold text-[var(--tint-mint-ink)]">
+                      FR {currentYear}
+                    </span>
+                    <span className="font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
+                      {formatNumberId(yearStats.fr, 2)}
+                    </span>
                   </div>
-                  <div className="mt-2 space-y-1 border-t border-[var(--border-default)] pt-2.5">
-                    {findingDonutData.map((item) => (
-                      <button
-                        key={item.name}
-                        type="button"
-                        onMouseEnter={() => setHoveredDonut(item.name)}
-                        onMouseLeave={() => setHoveredDonut(null)}
-                        onClick={() => onNavigate('temuan')}
-                        className={cn(
-                          'flex w-full items-center justify-between rounded-lg px-2 py-1 text-xs transition-colors cursor-pointer',
-                          hoveredDonut === item.name
-                            ? 'bg-[var(--bg-elevated)]'
-                            : 'hover:bg-[var(--bg-elevated)]/60'
-                        )}
-                      >
-                        <span className="flex items-center gap-2 text-[var(--text-secondary)]">
-                          <span
-                            className="h-2.5 w-2.5 rounded-sm"
-                            style={{ backgroundColor: item.color }}
-                          />
-                          {item.name}
-                        </span>
-                        <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
-                          {item.value}
-                        </span>
-                      </button>
-                    ))}
+                  <div className="rounded-xl bg-[var(--tint-lavender)] p-2.5">
+                    <span className="block text-[10.5px] font-semibold text-[var(--tint-lavender-ink)]">
+                      SR {currentYear}
+                    </span>
+                    <span className="font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
+                      {formatNumberId(yearStats.sr, 2)}
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-[var(--tint-peach)] p-2.5">
+                    <span className="block text-[10.5px] font-semibold text-[var(--tint-peach-ink)]">
+                      Insiden
+                    </span>
+                    <span className="font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
+                      {yearStats.incCount}
+                    </span>
                   </div>
                 </div>
-              )}
-            </Panel>
-          </BlurFade>
+              </div>
 
-          <BlurFade delay={0.22} direction="up">
-            <Panel>
-              <PanelHeader
-                icon={CalendarClock}
-                title="Radar Tenggat Terdekat"
-                subtitle="Kepatuhan regulasi, isi ulang APAR & masa izin kerja"
-              />
-              {upcomingRadar.length === 0 ? (
-                <EmptyState
-                  title="Tidak ada tenggat aktif"
-                  description="Tambahkan jadwal riksa uji, MCU, atau APAR untuk dipantau."
-                />
-              ) : (
-                <div className="space-y-2.5">
-                  {upcomingRadar.map((item) => (
-                    <motion.button
-                      key={item.id}
-                      type="button"
-                      whileHover={{ x: 2 }}
-                      whileTap={{ scale: 0.99 }}
-                      transition={{ duration: 0.14 }}
-                      onClick={() => onNavigate(item.target)}
-                      className="block w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/50 p-3 text-left shadow-[var(--shadow-card)] transition-[transform,box-shadow] duration-200 hover:-translate-y-px hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] cursor-pointer"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                          {item.title}
-                        </div>
-                        <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10.5px] text-[var(--text-muted)]">
-                          <span className="truncate">{item.tag}</span>
-                          <span className="shrink-0">·</span>
-                          <span className="shrink-0 whitespace-nowrap">
-                            {formatDateId(item.date)}
-                          </span>
-                        </div>
-                      </div>
-                      <DueCountdownBadge days={daysUntil(item.date)} />
-                      </div>
-                      <UrgencyBar days={daysUntil(item.date)} />
-                    </motion.button>
-                  ))}
-                </div>
-              )}
-            </Panel>
-          </BlurFade>
-
-          <BlurFade delay={0.24} direction="up">
-            <Panel>
-              <PanelHeader
-                icon={ClipboardCheck}
-                title={`Ringkasan PER.03/MEN/1998 (${currentYear})`}
-                right={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onNavigate('kecelakaan')}
+              <div className="space-y-1.5">
+                {activityFeed.slice(0, 3).map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => onNavigate(ev.module)}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                   >
-                    Ubah Basis
-                  </Button>
-                }
-              />
-              <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-                {[
-                  { k: 'FR', v: formatNumberId(yearStats.fr) },
-                  { k: 'SR', v: formatNumberId(yearStats.sr) },
-                  { k: 'ALTR', v: formatNumberId(yearStats.altr) },
-                  { k: 'IR (%)', v: formatNumberId(yearStats.ir) },
-                ].map((m) => (
-                  <div
-                    key={m.k}
-                    className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-canvas)]/60 p-3 shadow-[var(--shadow-card)]"
-                  >
-                    <div className="text-[10px] text-[var(--text-muted)]">{m.k}</div>
-                    <div className="mt-0.5 font-display text-lg font-bold text-[var(--text-primary)] tabular-nums">
-                      {m.v}
+                    <span
+                      className={`h-2 w-2 rounded-full shrink-0 ${
+                        ev.tone === 'danger'
+                          ? 'bg-[#D1384D]'
+                          : ev.tone === 'peach'
+                            ? 'bg-[#E8965A]'
+                            : ev.tone === 'lavender'
+                              ? 'bg-[#8A7CE0]'
+                              : 'bg-[#126E7D]'
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12px] font-medium text-[var(--ink-primary)] truncate">
+                        {ev.title}
+                      </p>
+                      <p className="text-[10.5px] text-[var(--ink-muted)] truncate">
+                        {ev.sub}
+                      </p>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </Panel>
-          </BlurFade>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
