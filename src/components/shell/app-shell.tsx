@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -103,6 +103,9 @@ export function AppShell({
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navDragX, setNavDragX] = useState(0);
+  const [navSwiping, setNavSwiping] = useState(false);
+  const navTouchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [moduleSwitcherOpen, setModuleSwitcherOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
@@ -734,7 +737,7 @@ export function AppShell({
       {/* Desktop Sidebar */}
       <aside
         className={cn(
-          'no-print hidden lg:flex flex-col sticky top-0 h-screen shrink-0 border-r border-[var(--border-default)] bg-[var(--bg-surface)] transition-[width] duration-200 ease-out z-30',
+          'no-print hidden lg:flex flex-col sticky top-0 h-dvh shrink-0 border-r border-[var(--border-default)] bg-[var(--bg-surface)] transition-[width] duration-200 ease-out z-30',
           railCollapsed ? 'w-[72px]' : 'w-[252px]'
         )}
       >
@@ -755,10 +758,47 @@ export function AppShell({
             />
             <motion.aside
               initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
+              animate={{ x: mobileMenuOpen ? navDragX : '-100%' }}
               exit={{ x: '-100%' }}
-              transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}
-              className="relative z-10 w-[min(86vw,310px)] h-dvh bg-[var(--bg-surface)] border-r border-[var(--border-default)] shadow-2xl"
+              transition={
+                navSwiping
+                  ? { duration: 0 }
+                  : { duration: 0.26, ease: [0.32, 0.72, 0, 1] }
+              }
+              onTouchStart={(e) => {
+                if (e.touches.length !== 1) return;
+                navTouchStartRef.current = {
+                  x: e.touches[0].clientX,
+                  y: e.touches[0].clientY,
+                };
+              }}
+              onTouchMove={(e) => {
+                const start = navTouchStartRef.current;
+                if (!start) return;
+                const dx = e.touches[0].clientX - start.x;
+                const dy = Math.abs(e.touches[0].clientY - start.y);
+                if (!navSwiping && dy > Math.abs(dx)) {
+                  navTouchStartRef.current = null;
+                  return;
+                }
+                if (dx < -6) {
+                  setNavSwiping(true);
+                  setNavDragX(dx);
+                }
+              }}
+              onTouchEnd={() => {
+                const shouldClose = navDragX < -72;
+                navTouchStartRef.current = null;
+                setNavSwiping(false);
+                setNavDragX(0);
+                if (shouldClose) setMobileMenuOpen(false);
+              }}
+              onTouchCancel={() => {
+                navTouchStartRef.current = null;
+                setNavSwiping(false);
+                setNavDragX(0);
+              }}
+              className="relative z-10 w-[min(86vw,310px)] h-dvh pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)] bg-[var(--bg-surface)] border-r border-[var(--border-default)] shadow-2xl"
             >
               {renderSidebarContent(true)}
             </motion.aside>
@@ -781,7 +821,7 @@ export function AppShell({
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
       {/* Top Command Floating Capsule Navbar */}
-      <div className="no-print sticky top-0 z-30 px-2.5 sm:px-5 lg:px-7 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1 pointer-events-none">
+      <div className="no-print sticky top-0 z-30 pl-[max(0.625rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))] sm:px-5 lg:px-7 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-1 pointer-events-none">
         <header
           className={cn(
             'pointer-events-auto relative mx-auto flex max-w-[1380px] min-h-[54px] items-center justify-between gap-2 rounded-2xl border px-2.5 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-300',
@@ -817,7 +857,7 @@ export function AppShell({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/80 text-[var(--text-primary)] lg:hidden active:scale-95 transition-transform"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/80 text-[var(--text-primary)] lg:hidden active:scale-95 transition-transform"
             >
               <Menu className="h-[18px] w-[18px]" />
             </button>
@@ -997,7 +1037,7 @@ export function AppShell({
               onClick={() => setQuickCaptureOpen(true)}
               title="Lapor Temuan Cepat (N)"
               aria-label="Lapor Temuan Cepat"
-              className="inline-flex h-8 w-8 sm:h-9 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-xl bg-[image:var(--btn-grad)] text-xs font-semibold text-[var(--accent-fg)] k3-sheen hover:brightness-105 active:scale-[0.96] transition-[filter,transform] cursor-pointer"
+              className="inline-flex h-9 w-9 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-xl bg-[image:var(--btn-grad)] text-xs font-semibold text-[var(--accent-fg)] k3-sheen hover:brightness-105 active:scale-[0.96] transition-[filter,transform] cursor-pointer"
             >
               <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               <span className="hidden 2xl:inline">Lapor</span>
@@ -1014,7 +1054,7 @@ export function AppShell({
                 aria-label="Pusat Peringatan Shift"
                 title={`Pusat Peringatan Shift (${shiftAlerts.length})`}
                 className={cn(
-                  'relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl border transition-colors cursor-pointer active:scale-95',
+                  'relative flex h-9 w-9 items-center justify-center rounded-xl border transition-colors cursor-pointer active:scale-95',
                   alertsOpen
                     ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--border-default)] bg-[var(--bg-elevated)]/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -1024,9 +1064,9 @@ export function AppShell({
                 {shiftAlerts.length > 0 && (
                   <span
                     className={cn(
-                      'absolute -right-1 -top-1 flex min-w-[16px] h-4 items-center justify-center rounded-full px-1 font-mono text-[9px] font-bold text-white shadow-sm',
+                      'absolute -right-1 -top-1 flex min-w-[16px] h-4 items-center justify-center rounded-full px-1 font-mono text-[9px] font-bold shadow-sm',
                       shiftAlerts.some((a) => a.tone === 'danger')
-                        ? 'bg-[var(--status-danger)]'
+                        ? 'bg-rose-600 text-white'
                         : 'bg-[var(--accent)] text-[var(--accent-fg)]'
                     )}
                   >
@@ -1238,7 +1278,7 @@ export function AppShell({
       {/* Floating Island Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navigasi Cepat Mobile"
-        className="no-print fixed inset-x-3 bottom-[max(0.65rem,env(safe-area-inset-bottom,0px))] z-30 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-elevated)] k3-dock-in md:hidden"
+        className="no-print fixed left-[max(0.75rem,env(safe-area-inset-left,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[max(0.65rem,env(safe-area-inset-bottom,0px))] z-30 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-elevated)] k3-dock-in md:hidden"
       >
         <span
           aria-hidden="true"
@@ -1301,7 +1341,7 @@ export function AppShell({
                 >
                   <Icon className="h-[18px] w-[18px]" />
                   {tab.badge !== undefined && tab.badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[var(--status-danger)] px-1 font-mono text-[9px] font-bold text-white shadow-sm">
+                    <span className="absolute -right-2.5 -top-1.5 flex min-w-[16px] h-4 items-center justify-center rounded-full bg-rose-600 px-1 font-mono text-[9px] font-bold text-white shadow-sm">
                       {tab.badge > 99 ? '99+' : tab.badge}
                     </span>
                   )}

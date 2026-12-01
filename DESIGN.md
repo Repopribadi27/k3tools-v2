@@ -332,3 +332,26 @@ Yang SENGAJA tidak dikerjakan: efek dekoratif baru (melanggar aturan anti-slop r
   - `HarianView` mendukung *Kustomisasi Item* (tambah/hapus kategori & poin periksa, pulihkan bawaan); `InspeksiView` mendukung hapus poin & simpan template per jenis inspeksi; `TbmView` mendukung tambah/hapus preset topik; `IzinView` mendukung tambah/hapus syarat PTW; `TemuanView` mendukung sumber temuan kustom & tombol hapus CAPA; `KecelakaanView` & `AuditView` memperluas jenis laporan/cedera/audit; `IbprView` menyediakan pembersihan cepat data contoh (`Bersihkan Contoh`).
   - `PengaturanView` menghadirkan **5 Profil Sektor Industri Universal** (`Umum & Manufaktur`, `Konstruksi & Proyek Sipil`, `Energi, Migas & Laboratorium B3`, `Gudang, Ritel & Logistik`, `Perkantoran, Klinik & Fasilitas`) untuk mengganti template Inspeksi Harian, TBM, PTW, dan starter IBPR dalam satu klik.
 
+## Ronde 36 — Sistem Palet Baby Blue (`#EEF6FF → #172554`) (01 Des 2026)
+
+- **Primitif Skala 10-Tingkat (`globals.css`, `layout.tsx`, `hse-store.tsx`)**: Mengadopsi penuh skala **Baby Blue** (`50: #EEF6FF`, `100: #DBEAFE`, `200: #BFDBFE`, `300: #93C5FD`, `400: #60A5FA`, `500: #3B82F6`, `600: #2563EB`, `700: #1D4ED8`, `800: #1E40AF`, `900: #172554`) dengan penjagaan kontras AAA/AA.
+- **Gelap (Midnight Sapphire & Baby Blue)**: Kanvas `#060B16`, kartu `#0B1426`, elevasi `#13203D`, subtle `#172554`, teks `#EEF6FF`, serta tombol utama gradasi `#BFDBFE → #93C5FD` dengan teks `#172554` (**12.9:1 AAA**).
+- **Terang (Silk-Frost & Sapphire Navy)**: Kanvas `#F4F8FF` dengan atmosfer cahaya `#93C5FD`, hero gradasi `#DBEAFE → #EEF6FF → #FFFFFF`, teks `#172554`, soft pill berbasis `#93C5FD`, serta aksen teks/CTA `#1D4ED8` / `#2563EB` agar bebas gagal kontras putih-di-atas-biru-muda.
+- **Harmonisasi Visual Penuh (`dashboard-view.tsx`, `analitik-view.tsx`, `kecelakaan-view.tsx`, `border-beam.tsx`, `SpotlightCard.tsx`, `temuan-view.tsx`, `app-shell.tsx`)**: Menyelaraskan grafik, roda kesiapan 12 gerigi, border-beam, spotlight KPI, serta semantik status agar tidak ada warna hijau/teal berlebih yang bertabrakan — sementara **Lambang K3 resmi Kepmenaker `#2FBF71`** tetap dijaga autentik berdiri bersih di atas permukaan tema.
+
+## Ronde 37 — Kokpit Dashboard Interaktif, Bento Dinamis & Harmoni Semantik Halus (01 Des 2026)
+
+- **Harmoni Kenyamanan Mata (`globals.css`)**: Memperhalus saturasi semantik tema Terang (`--status-ok: #0d9469`, `--status-warn: #b7791f`, `--status-danger: #c53052`) dan menambahkan animasi ambient orb `.k3-hero-orb` (`prefers-reduced-motion` aman).
+- **Hero Eksekutif Dinamis (`dashboard-view.tsx`)**: Dilengkapi `BorderBeam` lembut di tepi hero, pil **Sektor Industri Aktif** menuju Pengaturan, seluruh 6 tombol aksi cepat tersusun dalam satu baris rapi di desktop `1440px`, dan tombol **Sim All** pada Roda Kesiapan K3.
+- **Keragaman Widget Bento Operasional**: Mengganti 6 kartu seragam dengan 3 mikro-widget interaktif berbeda — **Patroli 14-Hari Matrix Dots + Tanpa Insiden**, **Tim Lapangan & Ketersediaan APD**, serta **Progress Kepatuhan Regulasi & Program Kerja K3**.
+- **Telemetri 5 Tab + Filter Langsung (`dashboard-view.tsx`)**: Menambahkan tab **Area Hotspot** untuk memfilter seluruh Dashboard dari grafik area, filter status (`Semua`, `Open`, `Proses`, `Close`) beranimasi `layoutId` & filter kategori risiko klik-langsung di tabel temuan, serta sinkronisasi sorotan hover pada Donut `Status Penyelesaian Temuan`.
+
+## Ronde 38 — Optimalisasi Mobile-Native Penuh (`mobile-native`, 01 Des 2026)
+
+- **Gestur Sentuh 1:1 (`slide-drawer.tsx`, `app-shell.tsx`)**: Menambahkan *swipe-down-to-dismiss* dengan pelacakan jari langsung (`touch-pan-x` pada handle & header bottom sheet) di semua `SlideDrawer`, serta *swipe-left-to-close* pada drawer navigasi mobile tanpa mengganggu *scroll* vertikal konten.
+- **Rel Horizontal Halus Bebas Scrollbar (`globals.css`, `dashboard-view.tsx`, `primitives.tsx`)**: `.k3-touch-pan-x` menggunakan `touch-action: pan-x pan-y`, `scroll-snap-type: x proximity`, `-webkit-overflow-scrolling: touch`, dan menyembunyikan track scrollbar bawaan agar rel aksi cepat hero, prioritas, dan 5 tab telemetri tergulir bersih dalam 1 baris di layar 360–390px.
+- **Presisi Target Sentuh & Safe-Area (`app-shell.tsx`, `risk-matrix-grid.tsx`, `dashboard-view.tsx`)**: Menyematkan `env(safe-area-inset-left/right/top/bottom)` untuk mode portrait & landscape ber-notch, memperbesar tombol navigasi header & sel Matriks Risiko (`min-h-[44px]`) serta pil **Sektor Industri Aktif** agar tampil nyaman di perangkat seluler.
+
+
+
+

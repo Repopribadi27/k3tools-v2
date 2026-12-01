@@ -36,8 +36,8 @@ export function RiskMatrixGrid({
     <div className="k3-touch-pan-x w-full overflow-x-auto pb-1">
       <div
         className={cn(
-          'w-full min-w-[284px] sm:min-w-[500px]',
-          compact && 'w-full min-w-[280px] sm:min-w-[420px]'
+          'w-full min-w-[320px] sm:min-w-[500px]',
+          compact && 'w-full min-w-[310px] sm:min-w-[420px]'
         )}
       >
         <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-[var(--text-muted)]">
@@ -45,7 +45,7 @@ export function RiskMatrixGrid({
           <span>Ketuk sel</span>
         </div>
 
-        <div className="grid grid-cols-[60px_repeat(5,minmax(0,1fr))] sm:grid-cols-[120px_repeat(5,minmax(0,1fr))] gap-1 sm:gap-1.5 items-stretch">
+        <div className="grid grid-cols-[68px_repeat(5,minmax(0,1fr))] sm:grid-cols-[120px_repeat(5,minmax(0,1fr))] gap-1 sm:gap-1.5 items-stretch">
           <div />
           {SEV_LEVELS.map((sev) => (
             <div
@@ -79,7 +79,7 @@ export function RiskMatrixGrid({
                     title={`${freq} × ${sev} = ${cat} (${count} item)`}
                     className={cn(
                       'relative flex flex-col items-center justify-center rounded-lg border transition-colors duration-150 cursor-pointer',
-                      compact ? 'h-10 sm:h-11 px-0.5 sm:px-1' : 'h-12 sm:h-14 px-1 sm:px-2',
+                      compact ? 'h-11 px-0.5 sm:px-1' : 'h-12 sm:h-14 px-1 sm:px-2',
                       CELL_COLORS[cat],
                       cat === 'Ekstrim' && count > 0 && 'k3-cell-pulse'
                     )}

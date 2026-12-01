@@ -187,7 +187,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.classList.toggle('k3-outdoor', isOutdoor);
     }
     document.documentElement.style.colorScheme = mode;
-    const color = mode === 'light' ? '#f2f6f4' : '#080c10';
+    const color = mode === 'light' ? '#f4f8ff' : '#060b16';
     let meta = document.querySelector<HTMLMetaElement>(
       'meta[data-k3-theme-color]'
     );

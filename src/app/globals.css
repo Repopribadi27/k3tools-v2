@@ -5,107 +5,130 @@
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #080c10;
-  --bg-surface: #0e141a;
-  --surface-grad: linear-gradient(180deg, #131b23 0%, #0d1319 100%);
-  --btn-grad: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-  --bg-elevated: #151e27;
-  --bg-subtle: #1e2935;
-  --border-subtle: rgba(226, 240, 234, 0.06);
-  --border-default: rgba(226, 240, 234, 0.11);
-  --border-strong: rgba(226, 240, 234, 0.20);
-  --text-primary: #f1f6f4;
-  --text-secondary: #9fb0aa;
-  --text-muted: #6b7f79;
-  --accent: #2fbf71;
-  --accent-hover: #4ade80;
-  --accent-fg: #032012;
-  --hero-bg: #0b241d;
-  --hero-grad: linear-gradient(135deg, #0a3629 0%, #0b242c 54%, #0f1924 100%);
-  --accent-soft: rgba(47, 191, 113, 0.12);
-  --accent-border: rgba(47, 191, 113, 0.30);
 
-  --status-ok: #2fbf71;
-  --status-ok-bg: rgba(47, 191, 113, 0.14);
-  --status-warn: #f59e0b;
-  --status-warn-bg: rgba(245, 158, 11, 0.14);
+  /* Baby Blue (#EEF6FF -> #172554) palette primitives */
+  --baby-blue-50: #eef6ff;
+  --baby-blue-100: #dbeafe;
+  --baby-blue-200: #bfdbfe;
+  --baby-blue-300: #93c5fd;
+  --baby-blue-400: #60a5fa;
+  --baby-blue-500: #3b82f6;
+  --baby-blue-600: #2563eb;
+  --baby-blue-700: #1d4ed8;
+  --baby-blue-800: #1e40af;
+  --baby-blue-900: #172554;
+
+  --bg-canvas: #060b16;
+  --bg-surface: #0b1426;
+  --surface-grad: linear-gradient(180deg, #101b33 0%, #0b1426 100%);
+  --btn-grad: linear-gradient(180deg, var(--baby-blue-200) 0%, var(--baby-blue-300) 100%);
+  --bg-elevated: #13203d;
+  --bg-subtle: var(--baby-blue-900);
+  --border-subtle: rgba(147, 197, 253, 0.08);
+  --border-default: rgba(147, 197, 253, 0.14);
+  --border-strong: rgba(147, 197, 253, 0.26);
+  --text-primary: var(--baby-blue-50);
+  --text-secondary: #b0c8e8;
+  --text-muted: #7c97bc;
+  --accent: var(--baby-blue-300);
+  --accent-hover: var(--baby-blue-200);
+  --accent-fg: var(--baby-blue-900);
+  --hero-bg: #0f1b38;
+  --hero-grad:
+    radial-gradient(ellipse 90% 80% at 88% 8%, rgba(147, 197, 253, 0.2) 0%, transparent 56%),
+    linear-gradient(135deg, #172554 0%, #0f1c3d 52%, #0a1326 100%);
+  --accent-soft: rgba(147, 197, 253, 0.14);
+  --accent-border: rgba(147, 197, 253, 0.34);
+
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(52, 211, 153, 0.13);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.13);
   --status-high: #fb923c;
   --status-high-bg: rgba(251, 146, 60, 0.14);
-  --status-danger: #f43f5e;
-  --status-danger-bg: rgba(244, 63, 94, 0.14);
-  --status-info: #38bdf8;
-  --status-info-bg: rgba(56, 189, 248, 0.14);
+  --status-danger: #fb7185;
+  --status-danger-bg: rgba(251, 113, 133, 0.14);
+  --status-info: var(--baby-blue-300);
+  --status-info-bg: rgba(147, 197, 253, 0.15);
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 6px rgba(0, 0, 0, 0.35);
-  --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(226, 240, 234, 0.06);
-  --glow-accent: 0 8px 24px -6px rgba(47, 191, 113, 0.30);
-  --ring-soft: 0 0 0 3px rgba(47, 191, 113, 0.25);
+  --shadow-card: 0 1px 0 rgba(238, 246, 255, 0.04) inset, 0 4px 14px rgba(3, 8, 20, 0.42);
+  --shadow-elevated: 0 24px 48px -12px rgba(2, 6, 18, 0.72), 0 0 0 1px rgba(147, 197, 253, 0.08);
+  --glow-accent: 0 8px 26px -6px rgba(147, 197, 253, 0.28);
+  --ring-soft: 0 0 0 3px rgba(147, 197, 253, 0.28);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --shadow-ink: #000000;
-  --hero-fg: #f2faf6;
-  --hero-dim: rgba(226, 245, 236, 0.74);
-  --accent-ink: #34d399;
+  --shadow-ink: #020612;
+  --hero-fg: var(--baby-blue-50);
+  --hero-dim: rgba(219, 234, 254, 0.8);
+  --accent-ink: var(--baby-blue-300);
 }
 
 html.light {
   color-scheme: light;
-  --bg-canvas: #f2f6f4;
+  --bg-canvas: #f4f8ff;
   --bg-surface: #ffffff;
-  --surface-grad: linear-gradient(180deg, #ffffff 0%, #f8fbfa 100%);
-  --btn-grad: linear-gradient(180deg, #059669 0%, #047857 100%);
-  --bg-elevated: #e8efec;
-  --bg-subtle: #dbe5e1;
-  --border-subtle: rgba(12, 26, 22, 0.07);
-  --shadow-card: 0 1px 2px rgba(12, 26, 22, 0.05), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
-  --shadow-elevated: 0 20px 44px -12px rgba(12, 26, 22, 0.18), 0 2px 6px rgba(12, 26, 22, 0.05);
-  --glow-accent: 0 8px 22px -6px rgba(5, 150, 105, 0.28);
-  --ring-soft: 0 0 0 3px rgba(5, 150, 105, 0.22);
-  --border-default: rgba(12, 26, 22, 0.11);
-  --border-strong: rgba(12, 26, 22, 0.20);
-  --text-primary: #0c1a16;
-  --text-secondary: #41544e;
-  --text-muted: #647872;
-  --accent: #047857;
-  --accent-hover: #065f46;
+  --surface-grad: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  --btn-grad: linear-gradient(180deg, var(--baby-blue-600) 0%, var(--baby-blue-700) 100%);
+  --bg-elevated: var(--baby-blue-50);
+  --bg-subtle: var(--baby-blue-100);
+  --border-subtle: rgba(23, 37, 84, 0.06);
+  --shadow-card:
+    0 1px 2px rgba(23, 37, 84, 0.04),
+    0 10px 26px -16px rgba(37, 99, 235, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.92) inset;
+  --shadow-elevated:
+    0 20px 44px -12px rgba(23, 37, 84, 0.16),
+    0 2px 8px rgba(37, 99, 235, 0.07);
+  --glow-accent: 0 8px 22px -6px rgba(37, 99, 235, 0.26);
+  --ring-soft: 0 0 0 3px rgba(96, 165, 250, 0.28);
+  --border-default: rgba(23, 37, 84, 0.11);
+  --border-strong: rgba(23, 37, 84, 0.2);
+  --text-primary: var(--baby-blue-900);
+  --text-secondary: #394b74;
+  --text-muted: #5a6d94;
+  --accent: var(--baby-blue-700);
+  --accent-hover: var(--baby-blue-800);
   --accent-fg: #ffffff;
-  --hero-bg: #e7f6ee;
-  --hero-grad: linear-gradient(135deg, #e7f6ee 0%, #eaf4fa 55%, #ffffff 100%);
-  --accent-soft: rgba(4, 120, 87, 0.10);
-  --accent-border: rgba(4, 120, 87, 0.26);
+  --hero-bg: var(--baby-blue-50);
+  --hero-grad:
+    radial-gradient(ellipse 85% 75% at 88% 12%, rgba(147, 197, 253, 0.48) 0%, transparent 56%),
+    radial-gradient(ellipse 65% 60% at 14% 86%, rgba(191, 219, 254, 0.36) 0%, transparent 60%),
+    linear-gradient(135deg, #dbeafe 0%, #eef6ff 48%, #ffffff 100%);
+  --accent-soft: rgba(147, 197, 253, 0.28);
+  --accent-border: rgba(59, 130, 246, 0.32);
 
-  --status-ok: #047857;
-  --status-ok-bg: rgba(4, 120, 87, 0.11);
-  --status-warn: #b45309;
-  --status-warn-bg: rgba(180, 83, 9, 0.12);
-  --status-high: #c2410c;
-  --status-high-bg: rgba(194, 65, 12, 0.12);
-  --status-danger: #be123c;
-  --status-danger-bg: rgba(190, 18, 60, 0.11);
-  --status-info: #0369a1;
-  --status-info-bg: rgba(3, 105, 161, 0.11);
-  --shadow-ink: #0c1a16;
-  --hero-fg: #0c1a16;
-  --hero-dim: #3d524c;
-  --accent-ink: #047857;
+  --status-ok: #0d9469;
+  --status-ok-bg: rgba(13, 148, 105, 0.1);
+  --status-warn: #b7791f;
+  --status-warn-bg: rgba(245, 158, 11, 0.1);
+  --status-high: #c95820;
+  --status-high-bg: rgba(234, 88, 12, 0.1);
+  --status-danger: #c53052;
+  --status-danger-bg: rgba(225, 29, 72, 0.09);
+  --status-info: var(--baby-blue-700);
+  --status-info-bg: rgba(147, 197, 253, 0.28);
+  --shadow-ink: var(--baby-blue-900);
+  --hero-fg: var(--baby-blue-900);
+  --hero-dim: #394b74;
+  --accent-ink: var(--baby-blue-800);
 }
 
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
 html.k3-outdoor {
-  --border-subtle: rgba(241, 246, 244, 0.14);
-  --border-default: rgba(241, 246, 244, 0.24);
-  --border-strong: rgba(241, 246, 244, 0.38);
-  --text-secondary: #cad8d2;
-  --text-muted: #98aea6;
+  --border-subtle: rgba(238, 246, 255, 0.15);
+  --border-default: rgba(238, 246, 255, 0.26);
+  --border-strong: rgba(238, 246, 255, 0.4);
+  --text-secondary: #d4e4fb;
+  --text-muted: #9eb7db;
 }
 html.light.k3-outdoor {
-  --border-subtle: rgba(12, 26, 22, 0.16);
-  --border-default: rgba(12, 26, 22, 0.26);
-  --border-strong: rgba(12, 26, 22, 0.42);
-  --text-secondary: #1e2f29;
-  --text-muted: #394d47;
+  --border-subtle: rgba(23, 37, 84, 0.16);
+  --border-default: rgba(23, 37, 84, 0.28);
+  --border-strong: rgba(23, 37, 84, 0.44);
+  --text-secondary: #1e315c;
+  --text-muted: #354a78;
 }
 
 @theme inline {
@@ -136,10 +159,24 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+    ellipse 75% 42% at 50% -10%,
+    rgba(147, 197, 253, 0.08),
+    transparent 70%
+  );
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
   overscroll-behavior: none;
+}
+
+html.light body {
+  background-image: radial-gradient(
+    ellipse 82% 48% at 50% -10%,
+    rgba(147, 197, 253, 0.26),
+    transparent 72%
+  );
 }
 
 :focus-visible {
@@ -182,10 +219,22 @@ button,
 
 .k3-scroll-contain {
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .k3-touch-pan-x {
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.k3-touch-pan-x::-webkit-scrollbar {
+  display: none;
+}
+
+.k3-touch-pan-x > * {
+  scroll-snap-align: start;
 }
 
 ::selection {
@@ -251,7 +300,7 @@ html.light .k3-shimmer::after {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(15, 23, 20, 0.055) 50%,
+    rgba(23, 37, 84, 0.055) 50%,
     transparent 100%
   );
 }
@@ -387,16 +436,16 @@ html.light img {
   }
 }
 
-/* Di dalam band hero (emerald pine ke slate di kedua tema), aksen menyatu ke mint luminous:
-   Lambang K3, teks metrik, dan tombol hero terbaca tajam di tema gelap & terang. */
+/* Di dalam band hero (Midnight Navy di gelap & Baby-Blue Silk di terang),
+   seluruh teks, ikon, dan tombol hero menyatu harmonis dengan sistem Baby Blue. */
 .k3-hero {
-  --accent: #34d399;
-  --accent-hover: #6ee7b7;
-  --accent-fg: #032014;
-  --accent-soft: rgba(52, 211, 153, 0.14);
-  --accent-border: rgba(52, 211, 153, 0.34);
+  --accent: var(--baby-blue-300);
+  --accent-hover: var(--baby-blue-200);
+  --accent-fg: var(--baby-blue-900);
+  --accent-soft: rgba(147, 197, 253, 0.16);
+  --accent-border: rgba(147, 197, 253, 0.36);
   --glow-accent: 0 0 0 rgba(0, 0, 0, 0);
-  --ring-soft: 0 0 0 3px rgba(52, 211, 153, 0.25);
+  --ring-soft: 0 0 0 3px rgba(147, 197, 253, 0.28);
 }
 
 /* Gradasi halus di atas warna aksen apa pun: cahaya di atas, bayang tipis
@@ -426,13 +475,13 @@ html.light img {
 }
 
 html.light .k3-hero {
-  --accent: #047857;
-  --accent-hover: #065f46;
+  --accent: var(--baby-blue-700);
+  --accent-hover: var(--baby-blue-800);
   --accent-fg: #ffffff;
-  --accent-soft: rgba(4, 120, 87, 0.11);
-  --accent-border: rgba(4, 120, 87, 0.28);
+  --accent-soft: rgba(147, 197, 253, 0.3);
+  --accent-border: rgba(59, 130, 246, 0.32);
   --glow-accent: 0 0 0 rgba(0, 0, 0, 0);
-  --ring-soft: 0 0 0 3px rgba(4, 120, 87, 0.24);
+  --ring-soft: 0 0 0 3px rgba(96, 165, 250, 0.28);
 }
 
 /* Hover lift hanya untuk pointer presisi (mencegah sticky hover di layar sentuh) */
@@ -536,6 +585,13 @@ html.light .k3-hero {
     var(--status-ok)
   );
 }
+.k3-grad-accent {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 55%, white),
+    var(--accent)
+  );
+}
 
 /* ===== Ronde 30: lapisan hidup — animasi ambient ===== */
 @keyframes k3-spin {
@@ -604,12 +660,26 @@ html.light .k3-hero {
     opacity: 0.7;
   }
 }
+@keyframes k3-orb-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(-18px, 12px, 0) scale(1.08);
+    opacity: 0.8;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .k3-cell-pulse {
     animation: k3-cell-pulse 2.8s ease-in-out infinite;
   }
   .k3-breathe {
     animation: k3-breathe 2.8s ease-in-out infinite;
+  }
+  .k3-hero-orb {
+    animation: k3-orb-drift 16s ease-in-out infinite;
   }
   .k3-tier-in {
     animation: k3-rise 480ms var(--ease-snappy) backwards;

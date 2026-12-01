@@ -1394,15 +1394,15 @@ export function TemuanView() {
                     className="object-cover"
                   />
                 </div>
-                <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] text-[#fff7ed]">
+                <span className="pointer-events-none absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] text-[#eef6ff]">
                   AFTER CAPA
                 </span>
-                <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] text-[#fbbf24]">
+                <span className="pointer-events-none absolute right-2 top-2 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] text-[#93c5fd]">
                   BEFORE
                 </span>
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#fff7ed] shadow"
+                  className="pointer-events-none absolute inset-y-0 w-0.5 bg-[#eef6ff] shadow"
                   style={{ left: `${compareSplit}%` }}
                 />
               </div>

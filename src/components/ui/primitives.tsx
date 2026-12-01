@@ -141,7 +141,9 @@ export function PanelHeader({
           )}
         </div>
       </div>
-      {right && <div className="flex items-center gap-2">{right}</div>}
+      {right && (
+        <div className="flex max-w-full min-w-0 items-center gap-2">{right}</div>
+      )}
     </div>
   );
 }

@@ -39,8 +39,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f2f6f4' },
-    { media: '(prefers-color-scheme: dark)', color: '#080c10' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f8ff' },
+    { media: '(prefers-color-scheme: dark)', color: '#060b16' },
   ],
 };
 
@@ -58,7 +58,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='light'?'light':'dark';var o=localStorage.getItem('k3_outdoor')==='1';var c=m==='light'?'#f2f6f4':'#080c10';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);if(o)document.documentElement.classList.add('k3-outdoor');document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='light'?'light':'dark';var o=localStorage.getItem('k3_outdoor')==='1';var c=m==='light'?'#f4f8ff':'#060b16';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);if(o)document.documentElement.classList.add('k3-outdoor');document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
           }}
         />
       </head>
