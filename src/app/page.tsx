@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useHse } from '@/lib/store/hse-store';
+import { NAV_MODULES } from '@/lib/hse/navigation';
 import { useSmoothScroll } from '@/components/providers/smooth-scroll-provider';
 import { LoginScreen } from '@/components/auth/login-screen';
 import { AppShell } from '@/components/shell/app-shell';
@@ -33,7 +34,21 @@ import type { ModuleSlug } from '@/types/hse';
 export default function HomePage() {
   const { user, authReady } = useHse();
   const { scrollToTop } = useSmoothScroll();
-  const [activeModule, setActiveModule] = useState<ModuleSlug>('dashboard');
+  const [activeModule, setActiveModule] = useState<ModuleSlug>(() => {
+    if (typeof window === 'undefined') return 'dashboard';
+    const param = new URLSearchParams(window.location.search).get('modul');
+    return NAV_MODULES.some((m) => m.slug === param)
+      ? (param as ModuleSlug)
+      : 'dashboard';
+  });
+  const [deepLinkArea, setDeepLinkArea] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('area') || '';
+  });
+  const [deepLinkShift, setDeepLinkShift] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('shift') || '';
+  });
   const [handoverOpen, setHandoverOpen] = useState(false);
 
   if (!authReady) {
@@ -51,8 +66,19 @@ export default function HomePage() {
     return <LoginScreen />;
   }
 
+  const clearDeepLinkUrl = () => {
+    setDeepLinkArea('');
+    setDeepLinkShift('');
+    if (typeof window !== 'undefined' && window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
   const handleSelectModule = (slug: ModuleSlug) => {
     setActiveModule(slug);
+    if (slug !== 'harian') {
+      clearDeepLinkUrl();
+    }
     scrollToTop();
   };
 
@@ -68,7 +94,13 @@ export default function HomePage() {
       case 'inspeksi':
         return <InspeksiView />;
       case 'harian':
-        return <HarianView />;
+        return (
+          <HarianView
+            initialArea={deepLinkArea}
+            initialShift={deepLinkShift}
+            onConsumeDeepLink={clearDeepLinkUrl}
+          />
+        );
       case 'temuan':
         return <TemuanView />;
       case 'kecelakaan':

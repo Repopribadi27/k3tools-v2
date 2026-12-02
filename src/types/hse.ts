@@ -56,6 +56,9 @@ export interface InspectionRecord {
 export interface DailyCheckItem {
   t: string;
   ok: 0 | 1 | 2; // 1 = OK, 0 = NG, 2 = N/A
+  ngNote?: string;
+  ngCat?: RiskCategory;
+  ngFoto?: string;
 }
 
 export interface DailyInspectionRecord {
