@@ -21,6 +21,7 @@ import {
   fieldLabelClass,
 } from '@/components/ui/primitives';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
+import { PaletteSwitcher } from '@/components/ui/palette-switcher';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { cn } from '@/lib/utils';
 
@@ -69,7 +70,8 @@ export function LoginScreen() {
 
   return (
     <div className="relative min-h-dvh w-full bg-[var(--bg-canvas)] flex flex-col lg:flex-row overflow-hidden">
-      <div className="fixed right-4 top-4 z-30">
+      <div className="fixed right-4 top-4 z-30 flex items-center gap-2">
+        <PaletteSwitcher variant="floating" />
         <AnimatedThemeToggler
           theme={theme}
           onToggleTheme={toggleTheme}
@@ -77,14 +79,14 @@ export function LoginScreen() {
         />
       </div>
 
-      {/* Left Column: Coastal Petrol Showcase matching Velora OS */}
+      {/* Left Column: Dynamic Palette Showcase matching Velora OS */}
       <div
         className="relative z-10 hidden lg:flex lg:w-[49%] lg:max-w-[660px] flex-col justify-between px-12 py-11 text-white overflow-hidden"
         style={{ background: 'var(--showcase-grad)' }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#2BA5B5]/20 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[var(--hood-highlight-strong)]/20 blur-3xl"
         />
 
         <div className="relative z-10 flex items-center gap-3">
@@ -93,7 +95,7 @@ export function LoginScreen() {
           </div>
           <div>
             <div className="font-heading text-lg font-bold tracking-tight text-white">
-              K3<span className="text-[#8EE6DC]">Tools</span>
+              K3<span className="text-[var(--hood-highlight)]">Tools</span>
             </div>
             <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/70">
               Safety Command OS v2.0
@@ -104,7 +106,7 @@ export function LoginScreen() {
         <div className="relative z-10 my-auto py-8 space-y-6">
           <BlurFade delay={0.02} direction="up">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-3 py-1 font-mono text-[11px] text-white/95 backdrop-blur-md">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#8EE6DC]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--hood-highlight)]" />
               <span>Standar PER.03/MEN/1998 &amp; SMK3 PP 50/2012</span>
             </div>
           </BlurFade>
@@ -124,7 +126,7 @@ export function LoginScreen() {
           <BlurFade delay={0.14} direction="up">
             <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md shadow-xl">
               <div className="flex items-center justify-between text-xs mb-3 pt-0.5">
-                <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[#8EE6DC]">
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[var(--hood-highlight)]">
                   <span className="k3-breathe h-2 w-2 rounded-full bg-[#34D399]" />
                   LIVE TELEMETRY PREVIEW
                 </span>
@@ -134,9 +136,9 @@ export function LoginScreen() {
               </div>
               <div className="grid grid-cols-3 gap-2.5">
                 {[
-                  { label: 'Skor K3', val: '94/100', tone: 'text-[#6EE7D8]' },
+                  { label: 'Skor K3', val: '94/100', tone: 'text-[var(--hood-highlight-strong)]' },
                   { label: 'IBPR Terpetakan', val: '23 Risiko', tone: 'text-white' },
-                  { label: 'Regulasi JDIH', val: '27 Aktif', tone: 'text-[#C4B5FD]' },
+                  { label: 'Regulasi JDIH', val: '27 Aktif', tone: 'text-white/90' },
                 ].map((stat) => (
                   <div
                     key={stat.label}
@@ -171,7 +173,7 @@ export function LoginScreen() {
                   className="rounded-xl border border-white/14 bg-white/8 p-3 backdrop-blur-sm"
                 >
                   <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#6EE7D8] shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--hood-highlight-strong)] shrink-0" />
                     <span>{item.title}</span>
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-white/70">
@@ -185,7 +187,7 @@ export function LoginScreen() {
 
         <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-5 font-mono text-[11px] text-white/70">
           <span className="inline-flex items-center gap-1.5">
-            <Activity className="h-3.5 w-3.5 text-[#8EE6DC]" />
+            <Activity className="h-3.5 w-3.5 text-[var(--hood-highlight)]" />
             Workspace HSE Pribadi &amp; Tim
           </span>
           <span>Siap Deploy Vercel + Supabase</span>

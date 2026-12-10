@@ -13,6 +13,7 @@ import {
   ScanLine,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useHse } from '@/lib/store/hse-store';
 import { cn, useIsMounted } from '@/lib/utils';
 import { Button, fieldInputClass, fieldLabelClass } from '@/components/ui/primitives';
 import { SlideDrawer } from '@/components/ui/slide-drawer';
@@ -44,7 +45,11 @@ export function QrCheckpointDrawer({
   currentArea,
   onSelectArea,
 }: QrCheckpointDrawerProps) {
+  const { palette } = useHse();
   const mounted = useIsMounted();
+  const bannerBg = palette === 'garnet' ? '#7A1027' : '#15434C';
+  const bannerHighlight = palette === 'garnet' ? '#FBE6E8' : '#8EE6DC';
+  const inkDark = palette === 'garnet' ? '#330511' : '#102A30';
   const [tab, setTab] = useState<'generate' | 'scan'>('generate');
   const [targetArea, setTargetArea] = useState(
     currentArea.trim() || availableAreas[0] || 'Lantai Produksi'
@@ -72,7 +77,7 @@ export function QrCheckpointDrawer({
       width: 320,
       margin: 2,
       color: {
-        dark: '#102A30',
+        dark: inkDark,
         light: '#FFFFFF',
       },
     })
@@ -86,7 +91,7 @@ export function QrCheckpointDrawer({
     return () => {
       cancelled = true;
     };
-  }, [deepLinkUrl, open, mounted]);
+  }, [deepLinkUrl, open, mounted, inkDark]);
 
   const stopCameraScan = () => {
     if (scanLoopRef.current !== null) {
@@ -192,11 +197,11 @@ export function QrCheckpointDrawer({
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Coastal Petrol top banner
-    ctx.fillStyle = '#15434C';
+    // Top banner matching active palette
+    ctx.fillStyle = bannerBg;
     ctx.fillRect(0, 0, canvas.width, 108);
 
-    ctx.fillStyle = '#8EE6DC';
+    ctx.fillStyle = bannerHighlight;
     ctx.font = 'bold 14px ui-monospace, monospace';
     ctx.textAlign = 'center';
     ctx.fillText('K3TOOLS · CHECKPOINT INSPEKSI HARIAN', 240, 38);
@@ -209,7 +214,7 @@ export function QrCheckpointDrawer({
     qrImg.onload = () => {
       ctx.drawImage(qrImg, 90, 145, 300, 300);
 
-      ctx.fillStyle = '#102A30';
+      ctx.fillStyle = inkDark;
       ctx.font = 'bold 16px ui-sans-serif, system-ui, sans-serif';
       ctx.fillText('Pindai QR untuk Mulai Patroli Area Ini', 240, 488);
 
@@ -260,7 +265,7 @@ export function QrCheckpointDrawer({
             className={cn(
               'flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors cursor-pointer',
               tab === 'generate'
-                ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white'
+                ? 'bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
@@ -273,7 +278,7 @@ export function QrCheckpointDrawer({
             className={cn(
               'flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors cursor-pointer',
               tab === 'scan'
-                ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white'
+                ? 'bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             )}
           >
@@ -318,9 +323,9 @@ export function QrCheckpointDrawer({
             </div>
 
             {/* Printable QR Card Preview */}
-            <div className="overflow-hidden rounded-[22px] border border-[var(--border-default)] bg-white text-[#102A30] shadow-[var(--shadow-card)]">
-              <div className="bg-[#15434C] px-4 py-3 text-center text-white">
-                <span className="block font-mono text-[10px] tracking-[0.14em] text-[#8EE6DC] uppercase">
+            <div className="overflow-hidden rounded-[22px] border border-[var(--border-default)] bg-white text-[var(--pill-active-ink)] shadow-[var(--shadow-card)]">
+              <div className="bg-[var(--hero-bg)] px-4 py-3 text-center text-white">
+                <span className="block font-mono text-[10px] tracking-[0.14em] text-[var(--hood-highlight)] uppercase">
                   K3Tools · Checkpoint Harian
                 </span>
                 <h3 className="mt-0.5 font-heading text-base font-bold truncate">
@@ -342,7 +347,7 @@ export function QrCheckpointDrawer({
                     Menghasilkan QR...
                   </div>
                 )}
-                <p className="mt-2.5 text-xs font-semibold text-[#102A30]">
+                <p className="mt-2.5 text-xs font-semibold" style={{ color: inkDark }}>
                   Scan dengan kamera HP untuk langsung patroli
                 </p>
                 <p className="mt-0.5 max-w-full truncate font-mono text-[10px] text-[#708a90]">

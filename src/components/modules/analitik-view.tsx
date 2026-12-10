@@ -55,10 +55,10 @@ const TOOLTIP_STYLE = {
 const AXIS_TICK = { fill: 'var(--text-muted)', fontSize: 11 } as const;
 
 const CAT_COLORS: Record<string, string> = {
-  Rendah: '#2BA5B5',
-  Sedang: '#E8965A',
-  Tinggi: '#F07148',
-  Ekstrim: '#D1384D',
+  Rendah: 'var(--status-ok)',
+  Sedang: 'var(--chart-tertiary)',
+  Tinggi: 'var(--status-high)',
+  Ekstrim: 'var(--status-danger)',
 };
 
 function StatCard({
@@ -225,12 +225,12 @@ export function AnalitikView() {
   const insights: Array<{ icon: typeof Activity; tint: string; text: string }> = [
     {
       icon: TrendingUp,
-      tint: '#3b82f6',
+      tint: 'var(--chart-primary)',
       text: `Aktivitas pencegahan paling padat terjadi di bulan ${data.bulanTersibuk} — gabungan inspeksi terjadwal dan toolbox meeting.`,
     },
     {
       icon: AlertTriangle,
-      tint: '#f43f5e',
+      tint: 'var(--status-danger)',
       text:
         data.totalInsiden > 0
           ? `Insiden terbanyak tercatat di bulan ${data.bulanInsidenMax} (${data.insidenMax} kasus) dengan rasio LTI ${data.rasioLti}% dari total insiden tahun ini.`
@@ -238,7 +238,7 @@ export function AnalitikView() {
     },
     {
       icon: ClipboardCheck,
-      tint: '#60a5fa',
+      tint: 'var(--chart-secondary)',
       text: `${data.persenSelesai}% temuan sudah berstatus Close dari total ${data.totalTemuan} temuan — ${
         data.persenSelesai >= 80
           ? 'tindak lanjut berjalan baik.'
@@ -247,7 +247,7 @@ export function AnalitikView() {
     },
     {
       icon: Flame,
-      tint: '#fb923c',
+      tint: 'var(--chart-tertiary)',
       text:
         data.aparKedaluwarsa > 0
           ? `${data.aparKedaluwarsa} unit APAR sudah melewati tanggal kedaluwarsa — jadwalkan pengisian ulang sebelum inspeksi berikutnya.`
@@ -327,14 +327,14 @@ export function AnalitikView() {
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard
           icon={Activity}
-          tint="#D1384D"
+          tint="var(--status-danger)"
           value={data.totalInsiden}
           label={`Insiden (${quarterMeta.label})`}
           sub={`Rasio LTI ${data.rasioLti}% dari total kasus`}
         />
         <StatCard
           icon={ClipboardCheck}
-          tint="#126E7D"
+          tint="var(--chart-primary)"
           value={data.persenSelesai}
           suffix="%"
           label="Temuan Selesai"
@@ -342,14 +342,14 @@ export function AnalitikView() {
         />
         <StatCard
           icon={Megaphone}
-          tint="#8A7CE0"
+          tint="var(--chart-secondary)"
           value={data.totalTbm}
           label="Toolbox Meeting"
           sub={`Sesi TBM (${quarterMeta.label})`}
         />
         <StatCard
           icon={Flame}
-          tint="#E8965A"
+          tint="var(--chart-tertiary)"
           value={data.persenAparSehat}
           suffix="%"
           label="APAR Sehat"
@@ -438,16 +438,16 @@ export function AnalitikView() {
                 <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ stroke: 'var(--border-strong)' }} />
                 <defs>
                 <linearGradient id="gradAkt1" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#126E7D" stopOpacity={0.34} />
-                  <stop offset="95%" stopColor="#126E7D" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--chart-primary)" stopOpacity={0.34} />
+                  <stop offset="95%" stopColor="var(--chart-primary)" stopOpacity={0.02} />
                 </linearGradient>
                 <linearGradient id="gradAkt2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8A7CE0" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#8A7CE0" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--chart-secondary)" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="var(--chart-secondary)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <Area type="linear" dataKey="inspeksi" name="Inspeksi" stroke="#126E7D" fill="url(#gradAkt1)" strokeWidth={2.5} dot={{ r: 2.5, fill: '#126E7D', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} animationDuration={900} />
-                <Area type="linear" dataKey="tbm" name="TBM" stroke="#8A7CE0" fill="url(#gradAkt2)" strokeWidth={2} dot={{ r: 2.5, fill: '#8A7CE0', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} animationDuration={900} animationBegin={90} />
+              <Area type="linear" dataKey="inspeksi" name="Inspeksi" stroke="var(--chart-primary)" fill="url(#gradAkt1)" strokeWidth={2.5} dot={{ r: 2.5, fill: 'var(--chart-primary)', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} animationDuration={900} />
+                <Area type="linear" dataKey="tbm" name="TBM" stroke="var(--chart-secondary)" fill="url(#gradAkt2)" strokeWidth={2} dot={{ r: 2.5, fill: 'var(--chart-secondary)', stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} activeDot={{ r: 4, stroke: 'var(--bg-surface)', strokeWidth: 1.5 }} animationDuration={900} animationBegin={90} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -516,7 +516,7 @@ export function AnalitikView() {
             {data.statusCounts.map((row) => {
               const pct = data.totalTemuan ? Math.round((row.value / data.totalTemuan) * 100) : 0;
               const color =
-                row.status === 'Close' ? '#126E7D' : row.status === 'Proses' ? '#E8965A' : '#D1384D';
+                row.status === 'Close' ? 'var(--chart-primary)' : row.status === 'Proses' ? 'var(--chart-tertiary)' : 'var(--status-danger)';
               return (
                 <div key={row.status}>
                   <div className="mb-1.5 flex items-baseline justify-between text-[12.5px]">

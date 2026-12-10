@@ -115,18 +115,21 @@ export function VeloraLollipopChart({
     });
   };
 
-  const accentConfig = {
+  const accentColors = {
     primary: {
-      dot: 'bg-[#126E7D] dark:bg-[#2BA5B5] ring-[#126E7D]/15 dark:ring-[#2BA5B5]/25',
-      stem: 'from-[#126E7D]/85 via-[#126E7D]/30 to-[#126E7D]/5 dark:from-[#2BA5B5]/85 dark:via-[#2BA5B5]/25 dark:to-transparent',
+      main: 'var(--chart-primary)',
+      ring: 'color-mix(in srgb, var(--chart-primary) 22%, transparent)',
+      stem: 'linear-gradient(to bottom, var(--chart-primary) 0%, transparent 100%)',
     },
     secondary: {
-      dot: 'bg-[#8A7CE0] dark:bg-[#A69AF0] ring-[#8A7CE0]/15 dark:ring-[#A69AF0]/25',
-      stem: 'from-[#8A7CE0]/85 via-[#8A7CE0]/30 to-[#8A7CE0]/5 dark:from-[#A69AF0]/85 dark:via-[#A69AF0]/25 dark:to-transparent',
+      main: 'var(--chart-secondary)',
+      ring: 'color-mix(in srgb, var(--chart-secondary) 22%, transparent)',
+      stem: 'linear-gradient(to bottom, var(--chart-secondary) 0%, transparent 100%)',
     },
     tertiary: {
-      dot: 'bg-[#E8965A] dark:bg-[#F0A973] ring-[#E8965A]/15 dark:ring-[#F0A973]/25',
-      stem: 'from-[#E8965A]/85 via-[#E8965A]/30 to-[#E8965A]/5 dark:from-[#F0A973]/85 dark:via-[#F0A973]/25 dark:to-transparent',
+      main: 'var(--chart-tertiary)',
+      ring: 'color-mix(in srgb, var(--chart-tertiary) 22%, transparent)',
+      stem: 'linear-gradient(to bottom, var(--chart-tertiary) 0%, transparent 100%)',
     },
   };
 
@@ -138,9 +141,9 @@ export function VeloraLollipopChart({
       {/* Interactive Legend Dots */}
       <div className="flex flex-wrap items-center gap-3 text-[12px]">
         {[
-          { idx: 0, label: seriesLabels[0], color: '#126E7D', darkColor: '#2BA5B5' },
-          { idx: 1, label: seriesLabels[1], color: '#8A7CE0', darkColor: '#A69AF0' },
-          { idx: 2, label: seriesLabels[2], color: '#E8965A', darkColor: '#F0A973' },
+          { idx: 0, label: seriesLabels[0], color: 'var(--chart-primary)' },
+          { idx: 1, label: seriesLabels[1], color: 'var(--chart-secondary)' },
+          { idx: 2, label: seriesLabels[2], color: 'var(--chart-tertiary)' },
         ].map((item) => {
           const isMuted = Boolean(hiddenSeries[item.idx]);
           return (
@@ -214,7 +217,7 @@ export function VeloraLollipopChart({
               const pct = Math.max(4, Math.min(100, (point.total / maxVal) * 100));
               const isPeak = idx === peakIdx && point.total > 0;
               const isHovered = hoveredIdx === idx;
-              const cfg = accentConfig[point.accent];
+              const cfg = accentColors[point.accent];
 
               return (
                 <div
@@ -230,7 +233,7 @@ export function VeloraLollipopChart({
                   {/* Floating Peak Pill */}
                   {isPeak && peakPoint && peakPoint.total > 0 && (
                     <div
-                      className="pointer-events-none absolute z-20 -translate-x-1/2 left-1/2 whitespace-nowrap rounded-full bg-[#102A30] dark:bg-[#2BA5B5] text-white dark:text-[#071316] px-2.5 py-0.5 text-[10px] font-semibold shadow-md tabular-nums"
+                      className="pointer-events-none absolute z-20 -translate-x-1/2 left-1/2 whitespace-nowrap rounded-full bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)] px-2.5 py-0.5 text-[10px] font-semibold shadow-md tabular-nums"
                       style={{ bottom: `calc(${pct}% + 12px)` }}
                     >
                       <span>{point.total}</span>{' '}
@@ -245,15 +248,20 @@ export function VeloraLollipopChart({
                   >
                     {/* Lollipop Dot */}
                     <span
-                      className={`velora-lollipop-dot relative z-10 -mb-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-surface)] ring-4 transition-transform duration-200 ${
-                        cfg.dot
-                      } ${isPeak || isHovered ? 'scale-125' : 'group-hover:scale-125'}`}
+                      className={`velora-lollipop-dot relative z-10 -mb-1 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-surface)] transition-transform duration-200 ${
+                        isPeak || isHovered ? 'scale-125' : 'group-hover:scale-125'
+                      }`}
+                      style={{
+                        backgroundColor: cfg.main,
+                        boxShadow: `0 0 0 4px ${cfg.ring}`,
+                      }}
                     />
                     {/* Gradient Stem */}
                     <div
-                      className={`velora-lollipop-stem w-[2px] flex-1 rounded-full bg-gradient-to-b transition-all duration-200 ${
-                        cfg.stem
-                      } ${isPeak || isHovered ? 'w-[2.5px] opacity-100' : 'opacity-85 group-hover:opacity-100'}`}
+                      className={`velora-lollipop-stem w-[2px] flex-1 rounded-full transition-all duration-200 ${
+                        isPeak || isHovered ? 'w-[2.5px] opacity-100' : 'opacity-85 group-hover:opacity-100'
+                      }`}
+                      style={{ backgroundImage: cfg.stem }}
                     />
                   </div>
                 </div>
@@ -348,9 +356,13 @@ export function VeloraSegmentedGauge({
       const y2 = cy - outerR * Math.sin(angleRad);
       const isActive = i < activeCount;
 
-      // Subtle Coastal Petrol gradient along active arc: #126E7D -> #2093A2 -> #2BA5B5
+      // Palette-aware gradient along active 26-tick arch
       const activeColor =
-        progress < 0.35 ? '#126E7D' : progress < 0.7 ? '#1A8595' : '#2BA5B5';
+        progress < 0.35
+          ? 'var(--gauge-tick-1)'
+          : progress < 0.7
+            ? 'var(--gauge-tick-2)'
+            : 'var(--gauge-tick-3)';
 
       items.push({
         i,
@@ -399,7 +411,7 @@ export function VeloraSegmentedGauge({
             {subtitle}
           </span>
           {isSimulating && simBonus > 0 && (
-            <span className="rounded-full bg-[#E3F5F2] dark:bg-[#2BA5B5]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#0F6E7D] dark:text-[#6EE7D8] tabular-nums">
+            <span className="rounded-full bg-[var(--tint-mint)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--tint-mint-ink)] tabular-nums">
               +{simBonus}
             </span>
           )}
@@ -482,11 +494,17 @@ export function VeloraPairedBarsChart({
       {/* Compact Legend */}
       <div className="flex flex-wrap items-center gap-3 text-[12px]">
         <span className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-secondary)]">
-          <span className="h-2 w-2 rounded-full bg-[#126E7D] dark:bg-[#2BA5B5]" />
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: 'var(--chart-primary)' }}
+          />
           {leftLabel}
         </span>
         <span className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-secondary)]">
-          <span className="h-2 w-2 rounded-full bg-[#8A7CE0] dark:bg-[#A69AF0]" />
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ backgroundColor: 'var(--chart-secondary)' }}
+          />
           {rightLabel}
         </span>
 
@@ -538,7 +556,7 @@ export function VeloraPairedBarsChart({
                 >
                   {isPeak && (
                     <div
-                      className="pointer-events-none absolute z-20 -translate-x-1/2 left-1/2 rounded-full bg-[#102A30] dark:bg-[#2BA5B5] text-white dark:text-[#071316] px-2.5 py-0.5 text-[10.5px] font-bold shadow-md tabular-nums whitespace-nowrap"
+                      className="pointer-events-none absolute z-20 -translate-x-1/2 left-1/2 rounded-full bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)] px-2.5 py-0.5 text-[10.5px] font-bold shadow-md tabular-nums whitespace-nowrap"
                       style={{
                         bottom: `calc(${Math.max(leftPct, rightPct)}% + 8px)`,
                       }}
@@ -547,24 +565,32 @@ export function VeloraPairedBarsChart({
                     </div>
                   )}
 
-                  {/* Left Capsule: Petrol */}
+                  {/* Left Capsule: Primary Series */}
                   <div
                     className={`velora-capsule-bar w-2.5 sm:w-3.5 rounded-full transition-colors duration-200 ${
-                      isPeak || isHovered
-                        ? 'bg-[#126E7D] dark:bg-[#2BA5B5] shadow-sm'
-                        : 'bg-[#CFE4E7] dark:bg-[#2BA5B5]/28 group-hover:bg-[#126E7D]/70 dark:group-hover:bg-[#2BA5B5]/65'
+                      isPeak || isHovered ? 'shadow-sm' : 'opacity-90 group-hover:opacity-100'
                     }`}
-                    style={{ height: `${leftPct}%` }}
+                    style={{
+                      height: `${leftPct}%`,
+                      backgroundColor:
+                        isPeak || isHovered
+                          ? 'var(--chart-primary)'
+                          : 'var(--chart-primary-soft)',
+                    }}
                   />
 
-                  {/* Right Capsule: Iris Lavender */}
+                  {/* Right Capsule: Secondary Series */}
                   <div
                     className={`velora-capsule-bar w-2.5 sm:w-3.5 rounded-full transition-colors duration-200 ${
-                      isPeak || isHovered
-                        ? 'bg-[#8A7CE0] dark:bg-[#A69AF0] shadow-sm'
-                        : 'bg-[#E6E1FB] dark:bg-[#8A7CE0]/30 group-hover:bg-[#8A7CE0]/75 dark:group-hover:bg-[#A69AF0]/70'
+                      isPeak || isHovered ? 'shadow-sm' : 'opacity-90 group-hover:opacity-100'
                     }`}
-                    style={{ height: `${rightPct}%` }}
+                    style={{
+                      height: `${rightPct}%`,
+                      backgroundColor:
+                        isPeak || isHovered
+                          ? 'var(--chart-secondary)'
+                          : 'var(--chart-secondary-soft)',
+                    }}
                   />
                 </div>
               );

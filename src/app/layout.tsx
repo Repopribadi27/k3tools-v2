@@ -53,13 +53,14 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      data-palette="petrol"
       className={`${bricolage.variable} ${manrope.variable} ${jetbrainsMono.variable} light`}
       suppressHydrationWarning
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='dark'?'dark':'light';var o=localStorage.getItem('k3_outdoor')==='1';var c=m==='light'?'#15434c':'#071316';document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);if(o)document.documentElement.classList.add('k3-outdoor');document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('k3_theme');var m=t==='dark'?'dark':'light';var p=localStorage.getItem('k3_palette')==='garnet'?'garnet':'petrol';var o=localStorage.getItem('k3_outdoor')==='1';var c=p==='garnet'?(m==='light'?'#330511':'#160308'):(m==='light'?'#15434c':'#071316');document.documentElement.classList.remove('dark','light');document.documentElement.classList.add(m);document.documentElement.setAttribute('data-palette',p);if(o)document.documentElement.classList.add('k3-outdoor');document.documentElement.style.colorScheme=m;var meta=document.querySelector('meta[data-k3-theme-color]');if(!meta){meta=document.createElement('meta');meta.name='theme-color';meta.setAttribute('data-k3-theme-color','1');document.head.appendChild(meta);}meta.content=c;}catch(e){}})();`,
           }}
         />
       </head>

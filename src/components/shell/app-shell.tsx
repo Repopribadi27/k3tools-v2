@@ -45,6 +45,7 @@ import { useHse } from '@/lib/store/hse-store';
 import { cn, useIsMounted } from '@/lib/utils';
 import { K3Logo } from '@/components/ui/primitives';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
+import { PaletteSwitcher } from '@/components/ui/palette-switcher';
 import { CommandPalette } from '@/components/shell/command-palette';
 import { EmergencyDrawer } from '@/components/shell/emergency-drawer';
 import { QuickCaptureDrawer } from '@/components/shell/quick-capture-drawer';
@@ -397,6 +398,7 @@ export function AppShell({
               <span>{outdoor ? 'Lapangan On' : 'Kontras Site'}</span>
             </button>
           </div>
+          <PaletteSwitcher variant="card" />
         </div>
       </div>
 
@@ -612,7 +614,7 @@ export function AppShell({
           className={cn(
             'pointer-events-auto relative mx-auto flex max-w-[1400px] items-center justify-between gap-2.5 rounded-full px-2.5 py-2 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-250',
             scrolled
-              ? 'border border-white/18 bg-[#15424b]/90 shadow-[0_14px_34px_-12px_rgba(6,24,29,0.5)] backdrop-blur-xl'
+              ? 'border border-white/18 bg-[var(--header-scrolled-bg)] shadow-[0_14px_34px_-12px_rgba(6,24,29,0.5)] backdrop-blur-xl'
               : 'border border-transparent bg-transparent'
           )}
         >
@@ -621,7 +623,7 @@ export function AppShell({
             <motion.div
               style={{ scaleX }}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 bottom-0 h-[1.5px] origin-left rounded-full bg-gradient-to-r from-emerald-300/70 via-white/80 to-indigo-300/70 opacity-85"
+              className="pointer-events-none absolute inset-x-8 bottom-0 h-[1.5px] origin-left rounded-full bg-gradient-to-r from-[var(--hood-highlight)]/75 via-white/85 to-[var(--hood-highlight-strong)]/75 opacity-85"
             />
           )}
 
@@ -697,7 +699,7 @@ export function AppShell({
                     className={cn(
                       'relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
                       isActive
-                        ? 'text-[#102a30] font-semibold'
+                        ? 'text-[var(--pill-active-ink)] font-semibold'
                         : 'text-white/85 hover:text-white'
                     )}
                   >
@@ -711,7 +713,7 @@ export function AppShell({
                     <Icon
                       className={cn(
                         'relative z-10 h-3.5 w-3.5',
-                        isActive ? 'text-[#126e7d]' : 'text-white/80'
+                        isActive ? 'text-[var(--accent)]' : 'text-white/80'
                       )}
                     />
                     <span className="relative z-10">{domain.label}</span>
@@ -929,6 +931,8 @@ export function AppShell({
               <LifeBuoy className="h-4 w-4" />
             </button>
 
+            <PaletteSwitcher variant="pill" />
+
             <AnimatedThemeToggler
               theme={theme}
               onToggleTheme={toggleTheme}
@@ -946,7 +950,7 @@ export function AppShell({
                 }}
                 aria-expanded={accountOpen}
                 aria-label="Akun & Pengaturan Cepat"
-                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/40 bg-white font-display text-xs font-bold text-[#126e7d] shadow-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/40 bg-white font-display text-xs font-bold text-[var(--pill-active-ink)] shadow-sm transition-transform hover:scale-105 active:scale-95 cursor-pointer"
               >
                 {initials}
               </button>
@@ -1014,6 +1018,8 @@ export function AppShell({
                       </button>
                     </div>
 
+                    <PaletteSwitcher variant="card" />
+
                     <div className="space-y-1 border-t border-[var(--border-subtle)] pt-2 text-xs">
                       {onOpenHandover && (
                         <button
@@ -1070,7 +1076,7 @@ export function AppShell({
                     className={cn(
                       'relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap',
                       active
-                        ? 'text-[#102a30] font-semibold'
+                        ? 'text-[var(--pill-active-ink)] font-semibold'
                         : 'text-white/85 hover:text-white'
                     )}
                   >
@@ -1084,7 +1090,7 @@ export function AppShell({
                     <Icon
                       className={cn(
                         'relative z-10 h-3 w-3',
-                        active ? 'text-[#126e7d]' : 'text-white/80'
+                        active ? 'text-[var(--accent)]' : 'text-white/80'
                       )}
                     />
                     <span className="relative z-10">{item.label}</span>

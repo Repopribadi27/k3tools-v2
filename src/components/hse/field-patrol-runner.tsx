@@ -275,10 +275,10 @@ export function FieldPatrolRunner({
       className="no-print fixed inset-0 z-[90] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
       {/* Top Field HUD Header */}
-      <header className="shrink-0 border-b border-[var(--border-default)] bg-[#15434c] px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] text-white">
+      <header className="shrink-0 border-b border-[var(--border-default)] bg-[var(--hero-bg)] px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] text-white">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#8EE6DC]">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-[var(--hood-highlight)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
               <span>PATROLI LAPANGAN · SHIFT {shift.toUpperCase()}</span>
             </div>
@@ -312,19 +312,23 @@ export function FieldPatrolRunner({
               <button
                 type="button"
                 onClick={handleJumpNextPending}
-                className="font-semibold text-[#8EE6DC] underline-offset-2 hover:underline cursor-pointer"
+                className="font-semibold text-[var(--hood-highlight)] underline-offset-2 hover:underline cursor-pointer"
               >
                 Lompat belum cek ({remainingCount}) →
               </button>
             ) : (
-              <span className="font-semibold text-[#6EE7D8]">Lengkap!</span>
+              <span className="font-semibold text-[var(--hood-highlight-strong)]">Lengkap!</span>
             )}
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
             <motion.div
               animate={{ width: `${progressPct}%` }}
               transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
-              className="h-full rounded-full bg-gradient-to-r from-[#6EE7D8] to-[#2BA5B5]"
+              className="h-full rounded-full"
+              style={{
+                backgroundImage:
+                  'linear-gradient(90deg, var(--showcase-bar-2-from), var(--showcase-bar-2-to))',
+              }}
             />
           </div>
         </div>
@@ -455,7 +459,7 @@ export function FieldPatrolRunner({
                                 ? 'border-[#D1384D] bg-[#D1384D] text-white shadow-sm'
                                 : opt.cat === 'Tinggi'
                                   ? 'border-[#CF5E24] bg-[#CF5E24] text-white shadow-sm'
-                                  : 'border-[#126E7D] bg-[#126E7D] text-white shadow-sm'
+                                  : 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)] shadow-sm'
                               : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                           )}
                         >
@@ -654,7 +658,7 @@ export function FieldPatrolRunner({
               className={cn(
                 'flex min-h-[54px] items-center justify-center gap-2 rounded-2xl font-heading text-sm font-bold transition-all active:scale-95 cursor-pointer',
                 currentItem.ok === 2
-                  ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white shadow-md'
+                  ? 'bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)] shadow-md'
                   : 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
               )}
             >

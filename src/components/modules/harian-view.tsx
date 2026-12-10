@@ -1063,7 +1063,7 @@ export function HarianView({
                                               ? 'border-[#D1384D] bg-[#D1384D] text-white'
                                               : cat === 'Tinggi'
                                                 ? 'border-[#CF5E24] bg-[#CF5E24] text-white'
-                                                : 'border-[#126E7D] bg-[#126E7D] text-white'
+                                                : 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                                             : 'border-[var(--border-default)] text-[var(--text-secondary)]'
                                         )}
                                       >

@@ -42,6 +42,7 @@ import {
   fieldInputClass,
   fieldLabelClass,
 } from '@/components/ui/primitives';
+import { PaletteSwitcher } from '@/components/ui/palette-switcher';
 import type { HseDatabase } from '@/types/hse';
 
 /* ===================== MODUL 14: PERPUSTAKAAN REGULASI ===================== */
@@ -639,8 +640,18 @@ export function PengaturanView() {
         icon={SlidersHorizontal}
         eyebrow="Modul 16 — Pengaturan & Backup"
         title="Pengaturan Sektor, Supabase & Backup"
-        description="Sesuaikan profil sektor industri universal (Inspeksi Harian, TBM, PTW, IBPR), kelola sinkronisasi cloud Supabase, serta backup JSON & ekspor Excel."
+        description="Sesuaikan profil sektor industri universal (Inspeksi Harian, TBM, PTW, IBPR), ganti palet warna antarmuka, kelola sinkronisasi cloud Supabase, serta backup JSON & ekspor Excel."
       />
+
+      {/* Mode Palet Warna & Tampilan */}
+      <Panel>
+        <PanelHeader
+          icon={Sparkles}
+          title="Palet Warna & Tampilan Sistem"
+          subtitle="Ubah tema warna utama antara Coastal Petrol Teal atau Garnet Crimson Rose dengan gradasi lembut di seluruh modul."
+        />
+        <PaletteSwitcher variant="card" className="max-w-lg" />
+      </Panel>
 
       {/* Profil Sektor Industri Universal */}
       <Panel>

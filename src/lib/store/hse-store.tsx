@@ -28,8 +28,10 @@ import type { HseDatabase, SyncState, UserProfile } from '@/types/hse';
 
 const LOCAL_SESSION_KEY = 'k3tools_local_session';
 const THEME_KEY = 'k3_theme';
+const PALETTE_KEY = 'k3_palette';
 const DENSITY_KEY = 'k3_density';
 const OUTDOOR_KEY = 'k3_outdoor';
+export type ColorPalette = 'petrol' | 'garnet';
 const dataStorageKey = (email: string) => `k3tools_data_${email.toLowerCase()}`;
 const legacyDataKey = (email: string) => `hse_data_${email.toLowerCase()}`;
 
@@ -41,10 +43,13 @@ interface HseContextValue {
   schemaMode: SchemaMode;
   lastSavedAt: string | null;
   theme: 'dark' | 'light';
+  palette: ColorPalette;
   density: 'comfortable' | 'compact';
   outdoor: boolean;
   supabaseEnabled: boolean;
   toggleTheme: () => void;
+  setPalette: (next: ColorPalette) => void;
+  togglePalette: () => void;
   toggleDensity: () => void;
   toggleOutdoor: () => void;
   updateDb: (updater: (prev: HseDatabase) => HseDatabase) => void;
@@ -114,6 +119,13 @@ const getThemeSnapshot = (): 'dark' | 'light' => {
     return 'light';
   }
 };
+const getPaletteSnapshot = (): ColorPalette => {
+  try {
+    return localStorage.getItem(PALETTE_KEY) === 'garnet' ? 'garnet' : 'petrol';
+  } catch {
+    return 'petrol';
+  }
+};
 const getDensitySnapshot = (): 'comfortable' | 'compact' => {
   try {
     return localStorage.getItem(DENSITY_KEY) === 'compact'
@@ -156,6 +168,11 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     getThemeSnapshot,
     () => 'light'
   );
+  const palette = useSyncExternalStore<ColorPalette>(
+    subscribePrefs,
+    getPaletteSnapshot,
+    () => 'petrol'
+  );
   const density = useSyncExternalStore<'comfortable' | 'compact'>(
     subscribePrefs,
     getDensitySnapshot,
@@ -180,29 +197,41 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     schemaModeRef.current = schemaMode;
   }, [db, user, schemaMode]);
 
-  const applyDocumentTheme = useCallback((mode: 'dark' | 'light', isOutdoor?: boolean) => {
-    document.documentElement.classList.toggle('light', mode === 'light');
-    document.documentElement.classList.toggle('dark', mode === 'dark');
-    if (typeof isOutdoor === 'boolean') {
-      document.documentElement.classList.toggle('k3-outdoor', isOutdoor);
-    }
-    document.documentElement.style.colorScheme = mode;
-    const color = mode === 'light' ? '#15434c' : '#071316';
-    let meta = document.querySelector<HTMLMetaElement>(
-      'meta[data-k3-theme-color]'
-    );
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'theme-color';
-      meta.setAttribute('data-k3-theme-color', '1');
-      document.head.appendChild(meta);
-    }
-    meta.content = color;
-  }, []);
+  const applyDocumentTheme = useCallback(
+    (mode: 'dark' | 'light', isOutdoor?: boolean, pal?: ColorPalette) => {
+      const activePal = pal ?? getPaletteSnapshot();
+      document.documentElement.classList.toggle('light', mode === 'light');
+      document.documentElement.classList.toggle('dark', mode === 'dark');
+      document.documentElement.setAttribute('data-palette', activePal);
+      if (typeof isOutdoor === 'boolean') {
+        document.documentElement.classList.toggle('k3-outdoor', isOutdoor);
+      }
+      document.documentElement.style.colorScheme = mode;
+      const color =
+        activePal === 'garnet'
+          ? mode === 'light'
+            ? '#330511'
+            : '#160308'
+          : mode === 'light'
+            ? '#15434c'
+            : '#071316';
+      let meta = document.querySelector<HTMLMetaElement>(
+        'meta[data-k3-theme-color]'
+      );
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        meta.setAttribute('data-k3-theme-color', '1');
+        document.head.appendChild(meta);
+      }
+      meta.content = color;
+    },
+    []
+  );
 
   useEffect(() => {
-    applyDocumentTheme(theme, outdoor);
-  }, [theme, outdoor, applyDocumentTheme]);
+    applyDocumentTheme(theme, outdoor, palette);
+  }, [theme, outdoor, palette, applyDocumentTheme]);
 
   const toggleTheme = useCallback(() => {
     const next = getThemeSnapshot() === 'dark' ? 'light' : 'dark';
@@ -210,7 +239,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
     style.textContent = '*,*::before,*::after{transition:none !important}';
     document.head.appendChild(style);
 
-    applyDocumentTheme(next, getOutdoorSnapshot());
+    applyDocumentTheme(next, getOutdoorSnapshot(), getPaletteSnapshot());
     void document.body.offsetHeight;
 
     requestAnimationFrame(() => {
@@ -224,6 +253,30 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       // Ignore
     }
   }, [applyDocumentTheme]);
+
+  const setPalette = useCallback(
+    (next: ColorPalette) => {
+      applyDocumentTheme(getThemeSnapshot(), getOutdoorSnapshot(), next);
+      try {
+        localStorage.setItem(PALETTE_KEY, next);
+        window.dispatchEvent(new Event(PREFS_EVENT));
+      } catch {
+        // Ignore
+      }
+      toast.success(
+        next === 'garnet'
+          ? 'Mode Palet Garnet (#B8283F → #330511) aktif'
+          : 'Mode Palet Coastal Petrol (#126E7D → #15434C) aktif'
+      );
+    },
+    [applyDocumentTheme]
+  );
+
+  const togglePalette = useCallback(() => {
+    const next: ColorPalette =
+      getPaletteSnapshot() === 'garnet' ? 'petrol' : 'garnet';
+    setPalette(next);
+  }, [setPalette]);
 
   const toggleDensity = useCallback(() => {
     const next =
@@ -668,10 +721,13 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       schemaMode,
       lastSavedAt,
       theme,
+      palette,
       density,
       outdoor,
       supabaseEnabled,
       toggleTheme,
+      setPalette,
+      togglePalette,
       toggleDensity,
       toggleOutdoor,
       updateDb,
@@ -694,10 +750,13 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       schemaMode,
       lastSavedAt,
       theme,
+      palette,
       density,
       outdoor,
       supabaseEnabled,
       toggleTheme,
+      setPalette,
+      togglePalette,
       toggleDensity,
       toggleOutdoor,
       updateDb,

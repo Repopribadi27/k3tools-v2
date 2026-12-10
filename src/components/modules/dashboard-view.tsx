@@ -605,10 +605,10 @@ export function DashboardView({
     const unsafe = scopedFindings.length;
     const maxVal = Math.max(1, unsafe, nearMiss, minor, lti);
     return [
-      { label: 'LTI / Cedera Berat', count: lti, color: '#D1384D', pct: (lti / maxVal) * 100 },
-      { label: 'Cedera Ringan / Medis', count: minor, color: '#E8965A', pct: (minor / maxVal) * 100 },
-      { label: 'Near Miss / Hampir Celaka', count: nearMiss, color: '#8A7CE0', pct: (nearMiss / maxVal) * 100 },
-      { label: 'Kondisi & Tindakan KTA/TTA', count: unsafe, color: '#126E7D', pct: (unsafe / maxVal) * 100 },
+      { label: 'LTI / Cedera Berat', count: lti, color: 'var(--status-danger)', pct: (lti / maxVal) * 100 },
+      { label: 'Cedera Ringan / Medis', count: minor, color: 'var(--chart-tertiary)', pct: (minor / maxVal) * 100 },
+      { label: 'Near Miss / Hampir Celaka', count: nearMiss, color: 'var(--chart-secondary)', pct: (nearMiss / maxVal) * 100 },
+      { label: 'Kondisi & Tindakan KTA/TTA', count: unsafe, color: 'var(--chart-primary)', pct: (unsafe / maxVal) * 100 },
     ];
   }, [scopedIncidents, scopedFindings]);
 
@@ -897,14 +897,14 @@ export function DashboardView({
               aria-label="Filter Area Operasi K3"
               className="appearance-none rounded-full border border-white/20 bg-white/10 hover:bg-white/16 py-1 pl-8 pr-7 text-[11.5px] font-medium text-white backdrop-blur-md transition-colors focus:outline-none focus:ring-2 focus:ring-white/40 cursor-pointer"
             >
-              <option value="Semua Area" className="bg-[#102A30] text-white">
+              <option value="Semua Area" className="bg-[var(--hero-bg)] text-white">
                 Semua Area ({availableAreas.length || 1})
               </option>
               {availableAreas.map((area) => (
                 <option
                   key={area}
                   value={area}
-                  className="bg-[#102A30] text-white"
+                  className="bg-[var(--hero-bg)] text-white"
                 >
                   {area}
                 </option>
@@ -918,7 +918,7 @@ export function DashboardView({
             className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 hover:bg-white/18 px-3 py-1 text-[11.5px] font-medium text-white/90 backdrop-blur-md transition-colors cursor-pointer"
             title="Ubah Sektor Industri Universal di Pengaturan"
           >
-            <Factory className="h-3.5 w-3.5 text-[#8EE6DC]" />
+            <Factory className="h-3.5 w-3.5 text-[var(--hood-highlight)]" />
             <span>{activeSector.label}</span>
           </button>
         </div>
@@ -972,10 +972,10 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('temuan')}
-              className="inline-flex items-center gap-2.5 rounded-full bg-white hover:bg-[#F3F8F9] pl-4 pr-1.5 py-1.5 text-[13px] font-semibold text-[#102A30] shadow-md transition-all cursor-pointer active:scale-[0.98]"
+              className="inline-flex items-center gap-2.5 rounded-full bg-white hover:bg-white/95 pl-4 pr-1.5 py-1.5 text-[13px] font-semibold text-[var(--pill-active-ink)] shadow-md transition-all cursor-pointer active:scale-[0.98]"
             >
               <span>Catat Temuan</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#126E7D] text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--chart-primary)] text-white">
                 <Plus className="h-4 w-4" />
               </span>
             </button>
@@ -1075,7 +1075,7 @@ export function DashboardView({
                   <span
                     key={i}
                     className={`velora-sparkbar w-[2.5px] sm:w-[3px] rounded-full ${
-                      i >= 7 ? 'bg-[#6EE7D8]' : 'bg-white/40 group-hover:bg-white/65'
+                      i >= 7 ? 'bg-[var(--hood-highlight-strong)]' : 'bg-white/40 group-hover:bg-white/65'
                     } transition-colors`}
                     style={{ height: `${Math.max(25, Math.min(100, h))}%` }}
                   />
@@ -1241,10 +1241,10 @@ export function DashboardView({
                             stiffness: 420,
                             damping: 34,
                           }}
-                          className="absolute inset-0 rounded-full bg-[#102A30] dark:bg-[var(--accent)]"
+                          className="absolute inset-0 rounded-full bg-[var(--pill-active-ink)] dark:bg-[var(--accent)]"
                         />
                       )}
-                      <span className="relative z-10">{tab.label}</span>
+                      <span className={active ? 'relative z-10 dark:text-[var(--accent-fg)]' : 'relative z-10'}>{tab.label}</span>
                     </button>
                   );
                 })}
@@ -1387,7 +1387,7 @@ export function DashboardView({
           <div className="grid grid-cols-3 gap-2 border-t border-[var(--border-subtle)] pt-3">
             <div>
               <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#126E7D]" />
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--chart-primary)' }} />
                 Patuh
               </span>
               <span className="mt-0.5 block font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
@@ -1396,7 +1396,7 @@ export function DashboardView({
             </div>
             <div>
               <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#8A7CE0]" />
+                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: 'var(--chart-secondary)' }} />
                 Streak
               </span>
               <span className="mt-0.5 block font-heading text-[15px] font-bold text-[var(--ink-primary)] tabular-nums">
@@ -1489,7 +1489,7 @@ export function DashboardView({
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px]">
                 <span className="flex items-center gap-1.5 text-white/85 font-medium">
-                  <Wrench className="h-3.5 w-3.5 text-[#C4B5FD]" />
+                  <Wrench className="h-3.5 w-3.5 text-[var(--hood-highlight)]" />
                   Skor Patroli Harian
                 </span>
                 <span className="font-semibold text-white tabular-nums">
@@ -1498,8 +1498,12 @@ export function DashboardView({
               </div>
               <div className="h-2 w-full rounded-full bg-white/14 overflow-hidden">
                 <div
-                  className="velora-progress-fill h-full rounded-full bg-gradient-to-r from-[#C4B5FD] to-[#8A7CE0]"
-                  style={{ width: `${Math.max(8, dailyPassPct)}%` }}
+                  className="velora-progress-fill h-full rounded-full"
+                  style={{
+                    width: `${Math.max(8, dailyPassPct)}%`,
+                    backgroundImage:
+                      'linear-gradient(90deg, var(--showcase-bar-1-from), var(--showcase-bar-1-to))',
+                  }}
                 />
               </div>
             </div>
@@ -1507,7 +1511,7 @@ export function DashboardView({
             <div>
               <div className="mb-1.5 flex items-center justify-between text-[12px]">
                 <span className="flex items-center gap-1.5 text-white/85 font-medium">
-                  <Flame className="h-3.5 w-3.5 text-[#6EE7D8]" />
+                  <Flame className="h-3.5 w-3.5 text-[var(--hood-highlight-strong)]" />
                   Kesiapan Unit APAR
                 </span>
                 <span className="font-semibold text-white tabular-nums">
@@ -1516,21 +1520,25 @@ export function DashboardView({
               </div>
               <div className="h-2 w-full rounded-full bg-white/14 overflow-hidden">
                 <div
-                  className="velora-progress-fill h-full rounded-full bg-gradient-to-r from-[#6EE7D8] to-[#2BA5B5]"
-                  style={{ width: `${Math.max(8, aparReadyPct)}%` }}
+                  className="velora-progress-fill h-full rounded-full"
+                  style={{
+                    width: `${Math.max(8, aparReadyPct)}%`,
+                    backgroundImage:
+                      'linear-gradient(90deg, var(--showcase-bar-2-from), var(--showcase-bar-2-to))',
+                  }}
                 />
               </div>
             </div>
           </div>
 
           {/* Crisp White High-Contrast Action Banner */}
-          <div className="relative z-10 flex items-center justify-between gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[#102A30] shadow-sm">
+          <div className="relative z-10 flex items-center justify-between gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[var(--pill-active-ink)] shadow-sm">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FEECEF] text-[#D1384D]">
                 <AlertTriangle className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="text-[12.5px] font-bold text-[#102A30] truncate">
+                <p className="text-[12.5px] font-bold text-[var(--pill-active-ink)] truncate">
                   {urgentBannerTotal > 0
                     ? `${urgentBannerTotal} item prioritas segera`
                     : 'Semua proteksi area optimal'}
@@ -1546,7 +1554,7 @@ export function DashboardView({
               onClick={() =>
                 onNavigate(overdueFindings.length > 0 || criticalActive.length > 0 ? 'temuan' : aparExpired.length > 0 ? 'apar' : 'izin')
               }
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#102A30] hover:bg-[#173A42] px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition-colors cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--pill-active-ink)] hover:opacity-90 px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition-opacity cursor-pointer"
             >
               <span>Tindak</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -1601,22 +1609,31 @@ export function DashboardView({
             <div className="mt-4 flex h-3 w-full items-center gap-1 overflow-hidden">
               {closedFindings.length > 0 && (
                 <div
-                  className="velora-progress-fill h-full rounded-full bg-[#126E7D] dark:bg-[#2BA5B5]"
-                  style={{ width: `${Math.max(8, pctCloseSeg)}%` }}
+                  className="velora-progress-fill h-full rounded-full"
+                  style={{
+                    width: `${Math.max(8, pctCloseSeg)}%`,
+                    backgroundColor: 'var(--chart-primary)',
+                  }}
                   title={`Close: ${closedFindings.length}`}
                 />
               )}
               {prosesFindings.length > 0 && (
                 <div
-                  className="velora-progress-fill h-full rounded-full bg-[#E8965A]"
-                  style={{ width: `${Math.max(8, pctProsesSeg)}%` }}
+                  className="velora-progress-fill h-full rounded-full"
+                  style={{
+                    width: `${Math.max(8, pctProsesSeg)}%`,
+                    backgroundColor: 'var(--chart-tertiary)',
+                  }}
                   title={`Proses: ${prosesFindings.length}`}
                 />
               )}
               {pureOpenFindings.length > 0 && (
                 <div
-                  className="velora-progress-fill h-full rounded-full bg-[#D1384D]"
-                  style={{ width: `${Math.max(8, pctOpenSeg)}%` }}
+                  className="velora-progress-fill h-full rounded-full"
+                  style={{
+                    width: `${Math.max(8, pctOpenSeg)}%`,
+                    backgroundColor: 'var(--status-danger)',
+                  }}
                   title={`Open: ${pureOpenFindings.length}`}
                 />
               )}
@@ -1628,7 +1645,10 @@ export function DashboardView({
             <div className="mt-3.5 grid grid-cols-3 gap-2">
               <div>
                 <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
-                  <span className="h-2 w-2 rounded-full bg-[#126E7D] dark:bg-[#2BA5B5]" />
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: 'var(--chart-primary)' }}
+                  />
                   Close
                 </span>
                 <span className="mt-0.5 block font-heading text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
@@ -1637,7 +1657,10 @@ export function DashboardView({
               </div>
               <div>
                 <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
-                  <span className="h-2 w-2 rounded-full bg-[#E8965A]" />
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: 'var(--chart-tertiary)' }}
+                  />
                   Proses
                 </span>
                 <span className="mt-0.5 block font-heading text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
@@ -1646,7 +1669,10 @@ export function DashboardView({
               </div>
               <div>
                 <span className="flex items-center gap-1.5 text-[11px] text-[var(--ink-muted)]">
-                  <span className="h-2 w-2 rounded-full bg-[#D1384D]" />
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: 'var(--status-danger)' }}
+                  />
                   Open
                 </span>
                 <span className="mt-0.5 block font-heading text-[16px] font-bold text-[var(--ink-primary)] tabular-nums">
@@ -1659,7 +1685,10 @@ export function DashboardView({
           {/* 3 Mini Metrics Strip */}
           <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[var(--bg-subtle)]/80 p-2.5">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#126E7D] text-white text-[11px] font-bold tabular-nums">
+              <span
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white text-[11px] font-bold tabular-nums"
+                style={{ backgroundColor: 'var(--chart-primary)' }}
+              >
                 {findingsThisMonth}
               </span>
               <span className="text-[11px] font-medium text-[var(--ink-secondary)] leading-tight">
@@ -1675,7 +1704,7 @@ export function DashboardView({
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E3F5F2] dark:bg-[#2BA5B5]/20 text-[#0F6E7D] dark:text-[#6EE7D8] text-[11px] font-bold tabular-nums">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tint-mint)] text-[var(--tint-mint-ink)] text-[11px] font-bold tabular-nums">
                 +{closedThisMonth}
               </span>
               <span className="text-[11px] font-medium text-[var(--ink-secondary)] leading-tight">
@@ -1707,19 +1736,21 @@ export function DashboardView({
               {crewMembers.slice(0, 3).map((m, idx) => (
                 <span
                   key={m.name}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] text-[10px] font-bold text-white shadow-sm ${
-                    idx === 0
-                      ? 'bg-[#126E7D]'
-                      : idx === 1
-                        ? 'bg-[#8A7CE0]'
-                        : 'bg-[#E8965A]'
-                  }`}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] text-[10px] font-bold text-white shadow-sm"
+                  style={{
+                    backgroundColor:
+                      idx === 0
+                        ? 'var(--chart-primary)'
+                        : idx === 1
+                          ? 'var(--chart-secondary)'
+                          : 'var(--chart-tertiary)',
+                  }}
                   title={`${m.name} (${m.role})`}
                 >
                   {getInitials(m.name)}
                 </span>
               ))}
-              <span className="flex h-7 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] bg-[#102A30] dark:bg-[#2BA5B5] px-1.5 text-[10px] font-bold text-white dark:text-[#071316] tabular-nums">
+              <span className="flex h-7 items-center justify-center rounded-full border-2 border-[var(--bg-surface)] bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] px-1.5 text-[10px] font-bold text-white dark:text-[var(--accent-fg)] tabular-nums">
                 +{Math.max(1, latestManpowerTotal - 3)}
               </span>
             </div>
@@ -1779,9 +1810,11 @@ export function DashboardView({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white ${
-                      idx === 0 ? 'bg-[#126E7D]' : 'bg-[#8A7CE0]'
-                    }`}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                    style={{
+                      backgroundColor:
+                        idx === 0 ? 'var(--chart-primary)' : 'var(--chart-secondary)',
+                    }}
                   >
                     {getInitials(member.name)}
                   </span>
@@ -1858,7 +1891,7 @@ export function DashboardView({
                   onClick={() => setFlowMode(m.id)}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                     flowMode === m.id
-                      ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white'
+                      ? 'bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)]'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
@@ -1985,7 +2018,7 @@ export function DashboardView({
                 const bgClass = !day.hasRecord
                   ? 'bg-[var(--bg-subtle)] text-[var(--ink-muted)] border-[var(--border-subtle)]'
                   : (day.score ?? 100) >= 85
-                    ? 'bg-[#E3F5F2] dark:bg-[#2BA5B5]/20 text-[#0F6E7D] dark:text-[#6EE7D8] border-[#126E7D]/25'
+                    ? 'bg-[var(--tint-mint)] text-[var(--tint-mint-ink)] border-[var(--accent-border)]'
                     : 'bg-[var(--status-warn-bg)] text-[var(--status-warn)] border-[var(--status-warn)]/30';
                 return (
                   <button
@@ -2073,7 +2106,7 @@ export function DashboardView({
                     onClick={() => setRecentFilter(st)}
                     className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       recentFilter === st
-                        ? 'bg-[#102A30] dark:bg-[var(--accent)] text-white'
+                        ? 'bg-[var(--pill-active-ink)] dark:bg-[var(--accent)] text-white dark:text-[var(--accent-fg)]'
                         : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
@@ -2228,15 +2261,17 @@ export function DashboardView({
                     className="flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                   >
                     <span
-                      className={`h-2 w-2 rounded-full shrink-0 ${
-                        ev.tone === 'danger'
-                          ? 'bg-[#D1384D]'
-                          : ev.tone === 'peach'
-                            ? 'bg-[#E8965A]'
-                            : ev.tone === 'lavender'
-                              ? 'bg-[#8A7CE0]'
-                              : 'bg-[#126E7D]'
-                      }`}
+                      className="h-2 w-2 rounded-full shrink-0"
+                      style={{
+                        backgroundColor:
+                          ev.tone === 'danger'
+                            ? 'var(--status-danger)'
+                            : ev.tone === 'peach'
+                              ? 'var(--chart-tertiary)'
+                              : ev.tone === 'lavender'
+                                ? 'var(--chart-secondary)'
+                                : 'var(--chart-primary)',
+                      }}
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-[12px] font-medium text-[var(--ink-primary)] truncate">
