@@ -32,7 +32,26 @@ const PALETTE_OPTIONS: Array<{
     gradient: 'linear-gradient(180deg, #FBE6E8 0%, #E8939C 32%, #B8283F 62%, #7A1027 84%, #330511 100%)',
     swatch: '#B8283F',
   },
+  {
+    id: 'bordeaux',
+    label: 'Velvet Bordeaux',
+    desc: '#F6ECEE · #7E3546 · #2A0E16',
+    gradient: 'linear-gradient(180deg, #F6ECEE 0%, #D5A7B1 32%, #7E3546 62%, #59202F 84%, #2A0E16 100%)',
+    swatch: '#7E3546',
+  },
 ];
+
+const PALETTE_SHORT: Record<ColorPalette, string> = {
+  petrol: 'Petrol',
+  garnet: 'Garnet',
+  bordeaux: 'Bordeaux',
+};
+
+const NEXT_PALETTE: Record<ColorPalette, ColorPalette> = {
+  petrol: 'garnet',
+  garnet: 'bordeaux',
+  bordeaux: 'petrol',
+};
 
 export function PaletteSwitcher({
   variant = 'pill',
@@ -103,11 +122,11 @@ export function PaletteSwitcher({
             <span>Palet Warna Utama</span>
           </span>
           <span className="text-[var(--accent-ink)]">
-            {palette === 'garnet' ? 'Garnet' : 'Petrol'}
+            {PALETTE_SHORT[palette]}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {PALETTE_OPTIONS.map((opt) => {
             const active = palette === opt.id;
             return (
@@ -132,7 +151,7 @@ export function PaletteSwitcher({
                     {opt.label}
                   </div>
                   <div className="truncate font-mono text-[9px] text-[var(--text-muted)]">
-                    {opt.id === 'garnet' ? '#B8283F' : '#126E7D'}
+                    {opt.swatch}
                   </div>
                 </div>
                 {active && (
@@ -146,7 +165,7 @@ export function PaletteSwitcher({
     );
   }
 
-  const nextPalette: ColorPalette = palette === 'garnet' ? 'petrol' : 'garnet';
+  const nextPalette: ColorPalette = NEXT_PALETTE[palette];
 
   if (variant === 'floating') {
     return (
@@ -154,8 +173,8 @@ export function PaletteSwitcher({
         ref={btnRef}
         type="button"
         onClick={() => runWithTransition(nextPalette, btnRef.current)}
-        title={`Ganti mode warna ke ${palette === 'garnet' ? 'Coastal Petrol' : 'Garnet'} (${palette === 'garnet' ? 'Saat ini: Garnet' : 'Saat ini: Coastal Petrol'})`}
-        aria-label={`Ubah palet warna (aktif: ${palette === 'garnet' ? 'Garnet Rose' : 'Coastal Petrol'})`}
+        title={`Ganti mode warna ke ${PALETTE_OPTIONS.find((p) => p.id === nextPalette)?.label} (Saat ini: ${PALETTE_OPTIONS.find((p) => p.id === palette)?.label})`}
+        aria-label={`Ubah palet warna (aktif: ${PALETTE_OPTIONS.find((p) => p.id === palette)?.label})`}
         className={cn(
           'inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] shadow-md hover:border-[var(--accent)] transition-all cursor-pointer active:scale-95',
           className
@@ -167,7 +186,7 @@ export function PaletteSwitcher({
             backgroundImage: PALETTE_OPTIONS.find((p) => p.id === palette)?.gradient,
           }}
         />
-        <span>{palette === 'garnet' ? 'Garnet' : 'Petrol'}</span>
+        <span>{PALETTE_SHORT[palette]}</span>
       </button>
     );
   }
@@ -180,35 +199,28 @@ export function PaletteSwitcher({
         if (btnRef.current) runWithTransition(nextPalette, btnRef.current);
         else togglePalette();
       }}
-      title={`Ganti mode warna ke ${palette === 'garnet' ? 'Coastal Petrol' : 'Garnet'} (Saat ini: ${palette === 'garnet' ? 'Garnet Rose' : 'Coastal Petrol'})`}
-      aria-label={`Ganti palet warna (aktif: ${palette === 'garnet' ? 'Garnet Rose' : 'Coastal Petrol'})`}
+      title={`Ganti mode warna ke ${PALETTE_OPTIONS.find((p) => p.id === nextPalette)?.label} (Saat ini: ${PALETTE_OPTIONS.find((p) => p.id === palette)?.label})`}
+      aria-label={`Ganti palet warna (aktif: ${PALETTE_OPTIONS.find((p) => p.id === palette)?.label})`}
       className={cn(
         'flex h-9 sm:h-10 items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-2.5 text-[11px] font-semibold text-white backdrop-blur-md transition-all hover:bg-white/18 active:scale-95 cursor-pointer',
         className
       )}
     >
-      <span className="relative flex h-4.5 w-7 items-center">
-        <span
-          className={cn(
-            'h-3.5 w-3.5 rounded-full border border-white/80 transition-transform',
-            palette === 'petrol' ? 'scale-110 z-10 shadow-sm' : 'opacity-70 scale-90'
-          )}
-          style={{
-            backgroundImage: PALETTE_OPTIONS[0].gradient,
-          }}
-        />
-        <span
-          className={cn(
-            '-ml-1.5 h-3.5 w-3.5 rounded-full border border-white/80 transition-transform',
-            palette === 'garnet' ? 'scale-110 z-10 shadow-sm' : 'opacity-70 scale-90'
-          )}
-          style={{
-            backgroundImage: PALETTE_OPTIONS[1].gradient,
-          }}
-        />
+      <span className="relative flex h-4.5 w-9 items-center">
+        {PALETTE_OPTIONS.map((opt, i) => (
+          <span
+            key={opt.id}
+            className={cn(
+              'h-3.5 w-3.5 rounded-full border border-white/80 transition-transform',
+              i > 0 && '-ml-1.5',
+              palette === opt.id ? 'scale-110 z-10 shadow-sm' : 'opacity-70 scale-90'
+            )}
+            style={{ backgroundImage: opt.gradient }}
+          />
+        ))}
       </span>
       <span className="hidden xl:inline whitespace-nowrap">
-        {palette === 'garnet' ? 'Garnet' : 'Petrol'}
+        {PALETTE_SHORT[palette]}
       </span>
     </button>
   );

@@ -389,6 +389,202 @@ html.light.k3-outdoor[data-palette='garnet'] {
   --text-muted: #7a1027;
 }
 
+/* ========================================================================== */
+/* VELVET BORDEAUX PALETTE MODE (#F6ECEE -> #D5A7B1 -> #7E3546 -> #2A0E16)    */
+/* Crushed silk steeped in aged burgundy — quiet luxury, muted, hue 335-350.  */
+/* Ramp inti dari DeepSeek V4.1 Flash; kontras diverifikasi WCAG AA.          */
+/* ========================================================================== */
+
+html[data-palette='bordeaux'] {
+  --data-lavender: #d5a7b1;
+  --data-lavender-soft: rgba(213, 167, 177, 0.16);
+  --data-peach: #b08a6a;
+  --data-peach-soft: rgba(176, 138, 106, 0.16);
+
+  --bg-canvas: #12070b;
+  --bg-surface: #1b0c12;
+  --surface-grad: linear-gradient(180deg, #211019 0%, #180a11 100%);
+  --btn-grad: linear-gradient(180deg, #d5a7b1 0%, #b57e8d 100%);
+  --bg-elevated: #25121a;
+  --bg-subtle: #321923;
+  --border-subtle: rgba(246, 236, 238, 0.09);
+  --border-default: rgba(246, 236, 238, 0.16);
+  --border-strong: rgba(213, 167, 177, 0.3);
+  --text-primary: #f6ecee;
+  --text-secondary: #d5a7b1;
+  --text-muted: #a77a86;
+  --accent: #d5a7b1;
+  --accent-hover: #f6ecee;
+  --accent-fg: #2a0e16;
+  --hero-bg: #2a0e16;
+  --hero-grad:
+    radial-gradient(ellipse 85% 75% at 88% 8%, rgba(213, 167, 177, 0.18) 0%, transparent 56%),
+    linear-gradient(135deg, #3d1424 0%, #2a0e16 56%, #1a0810 100%);
+  --hood-grad:
+    radial-gradient(ellipse 68% 58% at 92% 4%, rgba(213, 167, 177, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 58% 62% at 68% 20%, rgba(126, 53, 70, 0.25) 0%, transparent 62%),
+    linear-gradient(180deg, #381222 0%, #2a0e16 36%, #1e0a12 72%, #12070b 100%);
+  --showcase-grad:
+    radial-gradient(ellipse 75% 65% at 86% 10%, rgba(213, 167, 177, 0.28) 0%, transparent 62%),
+    linear-gradient(145deg, #2a0e16 0%, #4a1c2c 50%, #7e3546 100%);
+  --accent-soft: rgba(213, 167, 177, 0.16);
+  --accent-border: rgba(213, 167, 177, 0.36);
+
+  /* Distinct orthogonal HSE semantics so Bordeaux brand never hides alerts */
+  --status-ok: #34d399;
+  --status-ok-bg: rgba(52, 211, 153, 0.14);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(251, 191, 36, 0.15);
+  --status-high: #fb923c;
+  --status-high-bg: rgba(251, 146, 60, 0.18);
+  --status-danger: #e05a5a;
+  --status-danger-bg: rgba(224, 90, 90, 0.18);
+  --status-info: #e3b7c0;
+  --status-info-bg: rgba(227, 183, 192, 0.15);
+
+  --shadow-card: 0 1px 0 rgba(246, 236, 238, 0.05) inset, 0 10px 26px -10px rgba(10, 3, 6, 0.65);
+  --shadow-elevated: 0 24px 48px -14px rgba(7, 2, 4, 0.8), 0 0 0 1px rgba(213, 167, 177, 0.12);
+  --glow-accent: 0 8px 26px -6px rgba(126, 53, 70, 0.42);
+  --ring-soft: 0 0 0 3px rgba(213, 167, 177, 0.28);
+  --shadow-ink: #0d0408;
+  --hero-fg: #f6ecee;
+  --hero-dim: rgba(246, 236, 238, 0.84);
+  --accent-ink: #e3b7c0;
+  --accent-strong: #f6ecee;
+  --ink-primary: var(--text-primary);
+  --ink-secondary: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+
+  --tint-lavender: rgba(126, 53, 70, 0.2);
+  --tint-lavender-ink: #f6ecee;
+  --tint-mint: rgba(52, 211, 153, 0.14);
+  --tint-mint-ink: #6ee7b7;
+  --tint-peach: rgba(176, 138, 106, 0.18);
+  --tint-peach-ink: #cda982;
+
+  --header-scrolled-bg: rgba(42, 14, 22, 0.92);
+  --hood-highlight: #f6ecee;
+  --hood-highlight-strong: #d5a7b1;
+  --pill-active-ink: #2a0e16;
+  --glass-kpi-bg: rgba(246, 236, 238, 0.08);
+  --glass-kpi-border: rgba(246, 236, 238, 0.18);
+  --glass-kpi-hover: rgba(246, 236, 238, 0.14);
+  --glass-kpi-hover-border: rgba(246, 236, 238, 0.3);
+  --chart-primary: #d5a7b1;
+  --chart-primary-soft: rgba(213, 167, 177, 0.28);
+  --chart-secondary: #8e3f52;
+  --chart-secondary-soft: rgba(142, 63, 82, 0.34);
+  --chart-tertiary: #b08a6a;
+  --gauge-tick-1: #8e3f52;
+  --gauge-tick-2: #d5a7b1;
+  --gauge-tick-3: #f6ecee;
+  --showcase-bar-1-from: #f6ecee;
+  --showcase-bar-1-to: #d5a7b1;
+  --showcase-bar-2-from: #c08a97;
+  --showcase-bar-2-to: #8e3f52;
+}
+
+html.light[data-palette='bordeaux'] {
+  --data-lavender: #7e3546;
+  --data-lavender-soft: #f6ecee;
+  --data-peach: #96684a;
+  --data-peach-soft: #f7efe8;
+
+  --bg-canvas: #faf3f4;
+  --bg-surface: #ffffff;
+  --surface-grad: linear-gradient(180deg, #ffffff 0%, #fdf8f9 100%);
+  --btn-grad: linear-gradient(180deg, #8e3f52 0%, #7e3546 100%);
+  --bg-elevated: #f3e2e6;
+  --bg-subtle: #ead7dc;
+  --border-subtle: rgba(42, 14, 22, 0.06);
+  --border-default: rgba(42, 14, 22, 0.1);
+  --border-strong: rgba(126, 53, 70, 0.22);
+  --text-primary: #2a0e16;
+  --text-secondary: #5a2a36;
+  --text-muted: #8a5a66;
+  --accent: #7e3546;
+  --accent-hover: #6a2b3a;
+  --accent-fg: #ffffff;
+  --hero-bg: #7e3546;
+  --hero-grad: linear-gradient(135deg, #2a0e16 0%, #59202f 52%, #7e3546 100%);
+  /* 180deg signature Bordeaux smooth cascade blending into porcelain #FAF3F4 */
+  --hood-grad:
+    radial-gradient(ellipse 68% 58% at 90% 5%, rgba(213, 167, 177, 0.22) 0%, transparent 58%),
+    radial-gradient(ellipse 56% 58% at 68% 24%, rgba(126, 53, 70, 0.28) 0%, transparent 62%),
+    linear-gradient(180deg, #2a0e16 0%, #471827 22%, #7e3546 42%, #a05a6b 62%, #d5a7b1 80%, #f6ecee 92%, #faf3f4 100%);
+  --showcase-grad:
+    radial-gradient(ellipse 75% 65% at 86% 10%, rgba(213, 167, 177, 0.3) 0%, transparent 62%),
+    linear-gradient(145deg, #2a0e16 0%, #471827 48%, #7e3546 100%);
+  --accent-soft: rgba(126, 53, 70, 0.1);
+  --accent-border: rgba(126, 53, 70, 0.26);
+
+  --status-ok: #108863;
+  --status-ok-bg: rgba(16, 136, 99, 0.11);
+  --status-warn: #c4761c;
+  --status-warn-bg: rgba(232, 150, 90, 0.16);
+  --status-high: #d95d24;
+  --status-high-bg: rgba(217, 93, 36, 0.13);
+  --status-danger: #c23a3a;
+  --status-danger-bg: rgba(194, 58, 58, 0.11);
+  --status-info: #7e3546;
+  --status-info-bg: rgba(126, 53, 70, 0.1);
+
+  --shadow-card:
+    0 1px 2px rgba(42, 14, 22, 0.04),
+    0 14px 34px -18px rgba(126, 53, 70, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.94) inset;
+  --shadow-elevated:
+    0 22px 46px -14px rgba(42, 14, 22, 0.18),
+    0 3px 10px rgba(126, 53, 70, 0.08);
+  --glow-accent: 0 8px 22px -6px rgba(126, 53, 70, 0.3);
+  --ring-soft: 0 0 0 3px rgba(126, 53, 70, 0.22);
+  --shadow-ink: #2a0e16;
+  --hero-fg: #ffffff;
+  --hero-dim: rgba(246, 236, 238, 0.86);
+  --accent-ink: #7e3546;
+  --accent-strong: #59202f;
+  --ink-primary: var(--text-primary);
+  --ink-secondary: var(--text-secondary);
+  --ink-muted: var(--text-muted);
+
+  --tint-lavender: #f6ecee;
+  --tint-lavender-ink: #7e3546;
+  --tint-mint: #e8f5f1;
+  --tint-mint-ink: #0f6e59;
+  --tint-peach: #f7efe8;
+  --tint-peach-ink: #96684a;
+
+  --header-scrolled-bg: rgba(71, 24, 39, 0.91);
+  --hood-highlight: #f6ecee;
+  --hood-highlight-strong: #d5a7b1;
+  --pill-active-ink: #2a0e16;
+  --glass-kpi-bg: rgba(42, 14, 22, 0.44);
+  --glass-kpi-border: rgba(246, 236, 238, 0.26);
+  --glass-kpi-hover: rgba(42, 14, 22, 0.56);
+  --glass-kpi-hover-border: rgba(246, 236, 238, 0.38);
+  --chart-primary: #7e3546;
+  --chart-primary-soft: #eedde1;
+  --chart-secondary: #59202f;
+  --chart-secondary-soft: #e2ccd2;
+  --chart-tertiary: #b08a6a;
+  --gauge-tick-1: #59202f;
+  --gauge-tick-2: #7e3546;
+  --gauge-tick-3: #d5a7b1;
+  --showcase-bar-1-from: #f6ecee;
+  --showcase-bar-1-to: #d5a7b1;
+  --showcase-bar-2-from: #d9b3bc;
+  --showcase-bar-2-to: #a05a6b;
+}
+
+html.k3-outdoor[data-palette='bordeaux'] {
+  --text-secondary: #f6ecee;
+  --text-muted: #d5a7b1;
+}
+html.light.k3-outdoor[data-palette='bordeaux'] {
+  --text-secondary: #3d1424;
+  --text-muted: #7e3546;
+}
+
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
 html.k3-outdoor {
   --border-subtle: rgba(236, 245, 246, 0.16);

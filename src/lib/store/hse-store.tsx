@@ -31,7 +31,7 @@ const THEME_KEY = 'k3_theme';
 const PALETTE_KEY = 'k3_palette';
 const DENSITY_KEY = 'k3_density';
 const OUTDOOR_KEY = 'k3_outdoor';
-export type ColorPalette = 'petrol' | 'garnet';
+export type ColorPalette = 'petrol' | 'garnet' | 'bordeaux';
 const dataStorageKey = (email: string) => `k3tools_data_${email.toLowerCase()}`;
 const legacyDataKey = (email: string) => `hse_data_${email.toLowerCase()}`;
 
@@ -121,7 +121,8 @@ const getThemeSnapshot = (): 'dark' | 'light' => {
 };
 const getPaletteSnapshot = (): ColorPalette => {
   try {
-    return localStorage.getItem(PALETTE_KEY) === 'garnet' ? 'garnet' : 'petrol';
+    const stored = localStorage.getItem(PALETTE_KEY);
+    return stored === 'garnet' || stored === 'bordeaux' ? stored : 'petrol';
   } catch {
     return 'petrol';
   }
@@ -212,9 +213,13 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
           ? mode === 'light'
             ? '#330511'
             : '#160308'
-          : mode === 'light'
-            ? '#15434c'
-            : '#071316';
+          : activePal === 'bordeaux'
+            ? mode === 'light'
+              ? '#2a0e16'
+              : '#12070b'
+            : mode === 'light'
+              ? '#15434c'
+              : '#071316';
       let meta = document.querySelector<HTMLMetaElement>(
         'meta[data-k3-theme-color]'
       );
@@ -266,15 +271,18 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
       toast.success(
         next === 'garnet'
           ? 'Mode Palet Garnet (#B8283F → #330511) aktif'
-          : 'Mode Palet Coastal Petrol (#126E7D → #15434C) aktif'
+          : next === 'bordeaux'
+            ? 'Mode Palet Velvet Bordeaux (#7E3546 → #2A0E16) aktif'
+            : 'Mode Palet Coastal Petrol (#126E7D → #15434C) aktif'
       );
     },
     [applyDocumentTheme]
   );
 
   const togglePalette = useCallback(() => {
+    const current = getPaletteSnapshot();
     const next: ColorPalette =
-      getPaletteSnapshot() === 'garnet' ? 'petrol' : 'garnet';
+      current === 'petrol' ? 'garnet' : current === 'garnet' ? 'bordeaux' : 'petrol';
     setPalette(next);
   }, [setPalette]);
 
