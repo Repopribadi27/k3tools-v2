@@ -648,7 +648,7 @@ export function PengaturanView() {
         <PanelHeader
           icon={Sparkles}
           title="Palet Warna & Tampilan Sistem"
-          subtitle="Ubah tema warna utama antara Coastal Petrol Teal, Garnet Crimson Rose, atau Velvet Bordeaux dengan gradasi lembut di seluruh modul."
+          subtitle="Ubah tema warna utama antara Coastal Petrol Teal, Garnet Crimson Rose, atau Carbon Graphite dengan gradasi lembut di seluruh modul."
         />
         <PaletteSwitcher variant="card" className="max-w-lg" />
       </Panel>

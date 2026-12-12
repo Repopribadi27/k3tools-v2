@@ -215,8 +215,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
             : '#160308'
           : activePal === 'bordeaux'
             ? mode === 'light'
-              ? '#2a0e16'
-              : '#12070b'
+              ? '#171a21'
+              : '#060709'
             : mode === 'light'
               ? '#15434c'
               : '#071316';
@@ -272,7 +272,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
         next === 'garnet'
           ? 'Mode Palet Garnet (#B8283F → #330511) aktif'
           : next === 'bordeaux'
-            ? 'Mode Palet Velvet Bordeaux (#7E3546 → #2A0E16) aktif'
+            ? 'Mode Palet Carbon Graphite (#858A92 → #060709) aktif'
             : 'Mode Palet Coastal Petrol (#126E7D → #15434C) aktif'
       );
     },

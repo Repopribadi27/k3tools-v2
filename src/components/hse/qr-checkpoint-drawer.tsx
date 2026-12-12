@@ -47,9 +47,9 @@ export function QrCheckpointDrawer({
 }: QrCheckpointDrawerProps) {
   const { palette } = useHse();
   const mounted = useIsMounted();
-  const bannerBg = palette === 'garnet' ? '#7A1027' : palette === 'bordeaux' ? '#59202F' : '#15434C';
-  const bannerHighlight = palette === 'garnet' ? '#FBE6E8' : palette === 'bordeaux' ? '#F6ECEE' : '#8EE6DC';
-  const inkDark = palette === 'garnet' ? '#330511' : palette === 'bordeaux' ? '#2A0E16' : '#102A30';
+  const bannerBg = palette === 'garnet' ? '#7A1027' : palette === 'bordeaux' ? '#454B55' : '#15434C';
+  const bannerHighlight = palette === 'garnet' ? '#FBE6E8' : palette === 'bordeaux' ? '#E6E7E9' : '#8EE6DC';
+  const inkDark = palette === 'garnet' ? '#330511' : palette === 'bordeaux' ? '#060709' : '#102A30';
   const [tab, setTab] = useState<'generate' | 'scan'>('generate');
   const [targetArea, setTargetArea] = useState(
     currentArea.trim() || availableAreas[0] || 'Lantai Produksi'

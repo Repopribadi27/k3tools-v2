@@ -34,17 +34,17 @@ const PALETTE_OPTIONS: Array<{
   },
   {
     id: 'bordeaux',
-    label: 'Velvet Bordeaux',
-    desc: '#F6ECEE · #7E3546 · #2A0E16',
-    gradient: 'linear-gradient(180deg, #F6ECEE 0%, #D5A7B1 32%, #7E3546 62%, #59202F 84%, #2A0E16 100%)',
-    swatch: '#7E3546',
+    label: 'Carbon Graphite',
+    desc: '#E6E7E9 · #858A92 · #060709',
+    gradient: 'linear-gradient(180deg, #E6E7E9 0%, #A8ADB6 32%, #858A92 62%, #454B55 84%, #060709 100%)',
+    swatch: '#858A92',
   },
 ];
 
 const PALETTE_SHORT: Record<ColorPalette, string> = {
   petrol: 'Petrol',
   garnet: 'Garnet',
-  bordeaux: 'Bordeaux',
+  bordeaux: 'Carbon',
 };
 
 const NEXT_PALETTE: Record<ColorPalette, ColorPalette> = {
