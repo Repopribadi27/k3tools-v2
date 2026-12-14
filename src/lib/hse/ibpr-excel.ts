@@ -162,10 +162,15 @@ function buildFormSheet(
     for (const [col, v] of Object.entries(vals)) {
       if (v !== undefined && v !== '') ws.getCell(`${col}${r}`).value = v;
     }
-    ws.getCell(`I${r}`).value = { formula: `IF(COUNT(F${r}:H${r})=3,F${r}*G${r}*H${r},"")` };
-    ws.getCell(`J${r}`).value = { formula: `IF(I${r}="","",IF(I${r}>20,"AA – Very High",IF(I${r}>=10,"A – Priority",IF(I${r}>=3,"B – Moderate","C – Acceptable"))))` };
-    ws.getCell(`P${r}`).value = { formula: `IF(COUNT(M${r}:O${r})=3,M${r}*N${r}*O${r},"")` };
-    ws.getCell(`Q${r}`).value = { formula: `IF(P${r}="","",IF(P${r}>20,"AA – Very High",IF(P${r}>=10,"A – Priority",IF(P${r}>=3,"B – Moderate","C – Acceptable"))))` };
+    // Rumus hidup + hasil terhitung tersimpan (cached) agar nilai langsung
+    // tampil di semua penampil Excel tanpa menunggu hitung ulang.
+    const tingkat = (v?: number) => v === undefined ? '' : v > 20 ? 'AA – Very High' : v >= 10 ? 'A – Priority' : v >= 3 ? 'B – Moderate' : 'C – Acceptable';
+    const rAwal = row && row.pAwal != null && row.fAwal != null && row.sAwal != null ? row.pAwal * row.fAwal * row.sAwal : undefined;
+    const rSisa = row && row.pSisa != null && row.fSisa != null && row.sSisa != null ? row.pSisa * row.fSisa * row.sSisa : undefined;
+    ws.getCell(`I${r}`).value = { formula: `IF(COUNT(F${r}:H${r})=3,F${r}*G${r}*H${r},"")`, result: rAwal ?? '' };
+    ws.getCell(`J${r}`).value = { formula: `IF(I${r}="","",IF(I${r}>20,"AA – Very High",IF(I${r}>=10,"A – Priority",IF(I${r}>=3,"B – Moderate","C – Acceptable"))))`, result: tingkat(rAwal) };
+    ws.getCell(`P${r}`).value = { formula: `IF(COUNT(M${r}:O${r})=3,M${r}*N${r}*O${r},"")`, result: rSisa ?? '' };
+    ws.getCell(`Q${r}`).value = { formula: `IF(P${r}="","",IF(P${r}>20,"AA – Very High",IF(P${r}>=10,"A – Priority",IF(P${r}>=3,"B – Moderate","C – Acceptable"))))`, result: tingkat(rSisa) };
     for (const col of ['F', 'G', 'H', 'I', 'M', 'N', 'O', 'P']) {
       ws.getCell(`${col}${r}`).numFmt = '0.##';
     }
