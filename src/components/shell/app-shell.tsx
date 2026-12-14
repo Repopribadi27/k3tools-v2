@@ -612,7 +612,7 @@ export function AppShell({
       <div className="no-print sticky top-0 z-30 pl-[max(0.625rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))] sm:px-6 lg:px-8 pt-[calc(0.65rem+env(safe-area-inset-top,0px))] pb-1 pointer-events-none">
         <header
           className={cn(
-            'pointer-events-auto relative mx-auto flex max-w-[1400px] items-center justify-between gap-2.5 rounded-full px-2.5 py-2 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-250',
+            'pointer-events-auto relative z-50 mx-auto flex max-w-[1400px] items-center justify-between gap-2.5 rounded-full px-2.5 py-2 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-250',
             scrolled
               ? 'border border-white/18 bg-[var(--header-scrolled-bg)] shadow-[0_14px_34px_-12px_rgba(6,24,29,0.5)] backdrop-blur-xl'
               : 'border border-transparent bg-transparent'
@@ -1063,7 +1063,7 @@ export function AppShell({
 
         {/* Sub-Module Translucent Pill Ribbon on Non-Dashboard Pages (Desktop lg+) */}
         {subModules.length > 0 && (
-          <div className="pointer-events-auto mx-auto mt-2 hidden max-w-[1400px] justify-center lg:flex">
+          <div className="pointer-events-auto relative z-0 mx-auto mt-2 hidden max-w-[1400px] justify-center lg:flex">
             <div className="k3-touch-pan-x inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/16 bg-white/10 p-1 backdrop-blur-md">
               {subModules.map((item) => {
                 const Icon = item.icon;
