@@ -91,6 +91,13 @@
   --glass-kpi-border: rgba(255, 255, 255, 0.16);
   --glass-kpi-hover: rgba(255, 255, 255, 0.14);
   --glass-kpi-hover-border: rgba(255, 255, 255, 0.28);
+  /* Chip tren di atas permukaan gelap (hood/glass): tinta pucat di tint */
+  --chip-ok-bg: rgba(16, 185, 129, 0.3);
+  --chip-ok-ink: #a7f3d0;
+  --chip-warn-bg: rgba(245, 158, 11, 0.3);
+  --chip-warn-ink: #fde68a;
+  --chip-danger-bg: #d92d20;
+  --chip-danger-ink: #ffffff;
   --chart-primary: #2ba5b5;
   --chart-primary-soft: rgba(43, 165, 181, 0.28);
   --chart-secondary: #a69af0;
@@ -604,7 +611,7 @@ html[data-palette='studio'] {
   --border-strong: rgba(230, 231, 233, 0.22);
   --text-primary: #eceef1;
   --text-secondary: #b4b8c0;
-  --text-muted: #878d99;
+  --text-muted: #9298a4;
   --accent: #e6e7e9;
   --accent-hover: #ffffff;
   --accent-fg: #17181c;
@@ -639,7 +646,7 @@ html[data-palette='studio'] {
   --gauge-tick-2: #858a92;
   --gauge-tick-3: #c9cdd4;
   --status-ok: #2fbf71;
-  --status-danger: #fb4d6d;
+  --status-danger: #ff7d94;
 }
 html.light[data-palette='studio'] {
   --bg-canvas: #d9dadc;
@@ -653,7 +660,7 @@ html.light[data-palette='studio'] {
   --border-strong: rgba(23, 24, 28, 0.2);
   --text-primary: #232429;
   --text-secondary: #55575f;
-  --text-muted: #7c7f88;
+  --text-muted: #585b64;
   --accent: #26272e;
   --accent-hover: #17181c;
   --accent-fg: #f4f4f5;
@@ -681,14 +688,41 @@ html.light[data-palette='studio'] {
   --ring-soft: 0 0 0 3px rgba(38,39,46,0.18);
   --chart-primary: #34353b;
   --chart-primary-soft: #c9cacd;
-  --chart-secondary: #858a92;
+  --chart-secondary: #5f646d;
   --chart-secondary-soft: #d8d9db;
-  --chart-tertiary: #a8adb6;
-  --gauge-tick-1: #a8adb6;
-  --gauge-tick-2: #6d7078;
+  --chart-tertiary: #6d7078;
+  --gauge-tick-1: #7d8089;
+  --gauge-tick-2: #55575f;
   --gauge-tick-3: #26272e;
-  --status-ok: #128c68;
-  --status-danger: #d1384d;
+  /* Status di abu terang: tinta gelap jenuh (AA >=4.5 di surface/canvas),
+     bukan pastel transparan warisan tema gelap. */
+  --status-ok: #0a5c42;
+  --status-ok-bg: rgba(18, 140, 104, 0.14);
+  --status-warn: #7c4a08;
+  --status-warn-bg: rgba(217, 138, 31, 0.16);
+  --status-high: #8f3c10;
+  --status-high-bg: rgba(207, 94, 36, 0.13);
+  --status-danger: #9e1b32;
+  --status-danger-bg: rgba(209, 56, 77, 0.12);
+  --status-info: #274b63;
+  --status-info-bg: rgba(74, 122, 153, 0.14);
+  --data-lavender: #5a4bb0;
+  --data-lavender-soft: #e6e2f5;
+  --data-peach: #96500f;
+  --data-peach-soft: #f3e3d3;
+  --tint-lavender: #e6e2f5;
+  --tint-lavender-ink: #4c3f9e;
+  --tint-mint: #d8ece2;
+  --tint-mint-ink: #0a5c42;
+  --tint-peach: #f3e3d3;
+  --tint-peach-ink: #8f4a10;
+  /* Chip tren KPI di glass terang: tint lembut + tinta gelap (AA) */
+  --chip-ok-bg: rgba(18, 140, 104, 0.16);
+  --chip-ok-ink: #0a5c42;
+  --chip-warn-bg: rgba(217, 138, 31, 0.18);
+  --chip-warn-ink: #7c4a08;
+  --chip-danger-bg: #c81e3a;
+  --chip-danger-ink: #ffffff;
 }
 /* Geometri Studio: radius besar, bayangan sangat halus, KPI angka tipis */
 html[data-palette='studio'] .rounded-2xl { border-radius: 24px; }
@@ -1454,3 +1488,91 @@ html.light[data-palette='studio'] main button[aria-selected='true'] .text-white,
 html.light[data-palette='studio'] main button[aria-pressed='true'][class*='text-white'],
 html.light[data-palette='studio'] main button[aria-selected='true'][class*='text-white'] { color: #ffffff; }
 html.light[data-palette='studio'] main button[aria-pressed='true'] > span.relative { color: #ffffff; }
+
+/* ===== Ronde 33: kontras Studio tuntas + lapisan gerak panel (14 Des 2026) =====
+   better-colors/accessibility: chip & status memakai tinta gelap di tint
+   terang (AA), bukan pastel transparan. better-motion/ui: gerak 150-400ms,
+   ease-out konsisten, transform/opacity saja, stagger pendek, hover lift
+   hanya pointer presisi. Semua di bawah no-preference / dimatikan reduce. */
+
+/* Ikon di kartu showcase gelap harus terang walau tema Studio terang */
+html.light[data-palette='studio'] .k3-showcase-card {
+  --hood-highlight: #d8d9db;
+  --hood-highlight-strong: #ffffff;
+}
+/* Placeholder & disabled terbaca di Studio (muted kini AA) */
+html[data-palette='studio'] ::placeholder { color: var(--text-muted); opacity: 1; }
+
+@keyframes k3-panel-rise {
+  from { opacity: 0; transform: translateY(12px) scale(0.996); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes k3-pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Panel masuk bertahap: panel bersaudara dalam grid bergiliran halus */
+  .k3-panel-in { animation: k3-panel-rise 420ms var(--ease-snappy) backwards; }
+  main .grid > .k3-panel-in:nth-child(2) { animation-delay: 45ms; }
+  main .grid > .k3-panel-in:nth-child(3) { animation-delay: 90ms; }
+  main .grid > .k3-panel-in:nth-child(4) { animation-delay: 135ms; }
+  main .grid > .k3-panel-in:nth-child(5) { animation-delay: 180ms; }
+  main .grid > .k3-panel-in:nth-child(6) { animation-delay: 225ms; }
+  /* Baris tabel & item daftar masuk lembut sekali */
+  main tbody tr { animation: k3-pop-in 320ms var(--ease-out) both; }
+  main tbody tr:nth-child(2) { animation-delay: 25ms; }
+  main tbody tr:nth-child(3) { animation-delay: 50ms; }
+  main tbody tr:nth-child(4) { animation-delay: 75ms; }
+  main tbody tr:nth-child(5) { animation-delay: 100ms; }
+  main tbody tr:nth-child(6) { animation-delay: 125ms; }
+  main tbody tr:nth-child(7) { animation-delay: 150ms; }
+  main tbody tr:nth-child(8) { animation-delay: 175ms; }
+  /* Chip/badge muncul pop halus */
+  main [class*='rounded-full'][class*='status-'] { animation: k3-pop-in 300ms var(--ease-out) both; }
+  /* Transisi warna tema/palet mulus di permukaan utama */
+  body, main section, .k3-glass-kpi, .k3-showcase-card {
+    transition: background-color 300ms var(--ease-out), border-color 300ms var(--ease-out), color 200ms var(--ease-out);
+  }
+  /* Input/select: fokus membesar sangat halus */
+  main input, main select, main textarea {
+    transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  /* Tab & pill: warna bergeser halus */
+  main [role='tab'], main button[aria-pressed] {
+    transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+  main button[aria-pressed]:active, main [role='tab']:active { transform: scale(0.97); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Kartu KPI & panel terangkat halus, bayangan membesar */
+  .k3-glass-kpi {
+    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out),
+      background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  }
+  .k3-glass-kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 44px -20px rgba(23, 24, 28, 0.4);
+  }
+  .k3-glass-kpi:active { transform: translateY(-1px) scale(0.99); }
+  .k3-panel-lift { transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out); }
+  .k3-panel-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-elevated);
+  }
+  /* Baris tabel: sorot bergeser halus */
+  main tbody tr { transition: background-color 160ms var(--ease-out); }
+}
+/* Tombol aksi header modul di Studio terang: tinta gelap di pill terang,
+   mengalahkan aturan hood putih-untuk-gelap yang !important. */
+html.light[data-palette='studio'] .k3-hood-actions > button:not([class*='--btn-grad']):not([class*='status-danger']),
+html.light[data-palette='studio'] .k3-hood-actions > label,
+html.light[data-palette='studio'] .k3-hood-actions > select {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  border-color: var(--border-default) !important;
+  color: var(--text-primary) !important;
+}
+html.light[data-palette='studio'] .k3-hood-actions > button:not([class*='--btn-grad']):not([class*='status-danger']):hover,
+html.light[data-palette='studio'] .k3-hood-actions > label:hover {
+  background-color: #ffffff !important;
+}

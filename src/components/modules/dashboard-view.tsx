@@ -1002,8 +1002,8 @@ export function DashboardView({
               <span
                 className={`shrink-0 whitespace-nowrap inline-flex items-center rounded-full px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none tabular-nums ${
                   inspDelta >= 0
-                    ? 'bg-[#10B981]/30 text-[#A7F3D0]'
-                    : 'bg-[#F59E0B]/30 text-[#FDE68A]'
+                    ? 'bg-[var(--chip-ok-bg)] text-[var(--chip-ok-ink)]'
+                    : 'bg-[var(--chip-warn-bg)] text-[var(--chip-warn-ink)]'
                 }`}
               >
                 {inspDelta >= 0 ? `+${inspDelta}` : inspDelta}
@@ -1052,7 +1052,7 @@ export function DashboardView({
                   Kesiapan K3
                 </span>
               </div>
-              <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-[#10B981]/30 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none text-[#A7F3D0] tabular-nums">
+              <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-[var(--chip-ok-bg)] px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none text-[var(--chip-ok-ink)] tabular-nums">
                 {streak} hr
               </span>
             </div>
@@ -1099,7 +1099,7 @@ export function DashboardView({
                   Hari Tanpa LTI
                 </span>
               </div>
-              <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-[#10B981]/30 px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none text-[#A7F3D0] tabular-nums">
+              <span className="shrink-0 whitespace-nowrap inline-flex items-center rounded-full bg-[var(--chip-ok-bg)] px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none text-[var(--chip-ok-ink)] tabular-nums">
                 FR {formatNumberId(yearStats.fr, 1)}
               </span>
             </div>
@@ -1149,8 +1149,8 @@ export function DashboardView({
               <span
                 className={`shrink-0 whitespace-nowrap inline-flex items-center rounded-full px-1.5 sm:px-2 py-0.5 text-[9.5px] sm:text-[10.5px] font-semibold leading-none tabular-nums ${
                   criticalActive.length > 0
-                    ? 'bg-[#EF4444]/85 text-white'
-                    : 'bg-[#10B981]/30 text-[#A7F3D0]'
+                    ? 'bg-[var(--chip-danger-bg)] text-[var(--chip-danger-ink)]'
+                    : 'bg-[var(--chip-ok-bg)] text-[var(--chip-ok-ink)]'
                 }`}
               >
                 {criticalActive.length > 0
@@ -1535,7 +1535,7 @@ export function DashboardView({
           {/* Crisp White High-Contrast Action Banner */}
           <div className="relative z-10 flex items-center justify-between gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-[var(--pill-active-ink)] shadow-sm">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FEECEF] text-[#D1384D]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--status-danger-bg)] text-[var(--status-danger)]">
                 <AlertTriangle className="h-4 w-4" />
               </span>
               <div className="min-w-0">

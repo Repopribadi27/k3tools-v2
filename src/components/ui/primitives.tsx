@@ -68,7 +68,7 @@ export function PageHeader({
         )}
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" />
             <span>{eyebrow}</span>
           </div>
           <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-[34px] sm:leading-[1.12]">
@@ -98,7 +98,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        'rounded-[24px] border border-[var(--border-default)] bg-[image:var(--surface-grad)] shadow-[var(--shadow-card)] k3-panel-in',
+        'rounded-[24px] border border-[var(--border-default)] bg-[image:var(--surface-grad)] shadow-[var(--shadow-card)] k3-panel-in k3-panel-lift',
         padding && 'p-4 sm:p-6',
         className
       )}
