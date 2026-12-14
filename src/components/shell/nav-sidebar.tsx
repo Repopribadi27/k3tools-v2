@@ -191,7 +191,7 @@ export function NavSidebar({
         onClick={() => onSelectModule(item.slug)}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'k3-nav-item relative flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-[7px] text-left text-[13px] cursor-pointer',
+          'k3-nav-item relative flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-left text-[13px] cursor-pointer',
           active
             ? 'font-semibold text-[var(--text-primary)]'
             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -201,7 +201,7 @@ export function NavSidebar({
           <motion.span
             layoutId="k3-nav-pill"
             transition={spring}
-            className="absolute inset-0 rounded-[10px] border border-[var(--nav-pill-border)] bg-[var(--nav-pill-bg)] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.35)]"
+            className="absolute inset-0 rounded-xl border border-[var(--nav-pill-border)] bg-[var(--nav-pill-bg)] shadow-[var(--nav-pill-shadow)]"
           />
         )}
         <Icon className="relative z-10 h-4 w-4 shrink-0" strokeWidth={1.8} />
@@ -209,8 +209,10 @@ export function NavSidebar({
         {item.count !== undefined && (
           <span
             className={cn(
-              'relative z-10 shrink-0 font-mono text-[10.5px] tabular-nums',
-              item.danger ? 'font-bold text-[var(--status-danger)]' : 'text-[var(--text-muted)]'
+              'relative z-10 flex h-5 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[10.5px] tabular-nums',
+              item.danger
+                ? 'bg-[var(--status-danger)]/12 font-bold text-[var(--status-danger)]'
+                : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
             )}
           >
             {item.count}
@@ -223,9 +225,9 @@ export function NavSidebar({
   return (
     <div className="no-print pointer-events-none fixed inset-y-0 left-0 z-40 hidden lg:flex">
       {/* ===== Rel kiri tersegmentasi dua potong ===== */}
-      <div className="pointer-events-auto my-4 ml-4 flex w-[62px] flex-col gap-3">
+      <div className="pointer-events-auto my-4 ml-4 flex w-16 flex-col gap-3">
         {/* Potong atas: gelap panjang */}
-        <div className="flex min-h-0 flex-[2.7] flex-col items-center rounded-[22px] bg-[var(--nav-rail-bg)] px-2 py-4 shadow-[0_24px_48px_-20px_rgba(0,0,0,0.55)] ring-1 ring-white/10">
+        <div className="flex min-h-0 flex-[2.7] flex-col items-center rounded-3xl bg-[var(--nav-rail-bg)] px-2.5 py-4 shadow-[var(--nav-shadow)] ring-1 ring-white/10">
           <button
             type="button"
             title="K3Tools — Dashboard"
@@ -235,7 +237,7 @@ export function NavSidebar({
           >
             <K3Logo className="h-7 w-7" />
           </button>
-          <nav aria-label="Domain K3Tools" className="mt-5 flex flex-col items-center gap-1.5">
+          <nav aria-label="Domain K3Tools" className="mt-6 flex flex-col items-center gap-2">
             {TOP_DOMAIN_NAV.map((domain) => {
               const Icon = domain.icon;
               const active = activeDomain.id === domain.id;
@@ -248,7 +250,7 @@ export function NavSidebar({
                   aria-current={active ? 'page' : undefined}
                   onClick={() => onSelectModule(domain.defaultSlug)}
                   className={cn(
-                    'relative flex h-11 w-11 items-center justify-center rounded-[14px] transition-colors duration-200 cursor-pointer active:scale-95',
+                    'relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors duration-200 cursor-pointer active:scale-95',
                     active ? 'text-white' : 'text-white/50 hover:text-white'
                   )}
                 >
@@ -256,7 +258,7 @@ export function NavSidebar({
                     <motion.span
                       layoutId="k3-rail-active"
                       transition={spring}
-                      className="absolute inset-0 rounded-[14px] bg-white/16 ring-1 ring-white/25"
+                      className="absolute inset-0 rounded-2xl bg-white/16 ring-1 ring-white/25"
                     />
                   )}
                   <Icon className="relative z-10 h-5 w-5" strokeWidth={1.8} />
@@ -273,7 +275,7 @@ export function NavSidebar({
         </div>
 
         {/* Potong bawah: terang pendek, label vertikal + pengaturan gelap */}
-        <div className="flex min-h-[188px] flex-1 flex-col items-center rounded-[22px] border border-[var(--border-default)] bg-[var(--nav-panel-bg)] px-2 py-3 shadow-[var(--shadow-elevated)]">
+        <div className="flex min-h-[188px] flex-1 flex-col items-center rounded-3xl border border-[var(--border-default)] bg-[var(--nav-panel-bg)] px-2.5 py-3 shadow-[var(--nav-shadow)]">
           <button
             type="button"
             title={collapsed ? 'Bentangkan sidebar' : 'Ciutkan sidebar'}
@@ -308,12 +310,12 @@ export function NavSidebar({
       {/* ===== Panel sidebar model jendela aplikasi ===== */}
       <motion.aside
         aria-label="Menu modul K3Tools"
-        animate={{ width: collapsed ? 0 : 296, opacity: collapsed ? 0 : 1 }}
+        animate={{ width: collapsed ? 0 : 300, opacity: collapsed ? 0 : 1 }}
         transition={spring}
-        className="pointer-events-auto my-4 ml-3 overflow-hidden rounded-[24px] border border-[var(--border-default)] bg-[var(--nav-panel-bg)] shadow-[var(--shadow-elevated)]"
+        className="pointer-events-auto my-4 ml-3 overflow-hidden rounded-3xl border border-[var(--border-default)] bg-[var(--nav-panel-bg)] shadow-[var(--nav-shadow)]"
         style={{ pointerEvents: collapsed ? 'none' : 'auto' }}
       >
-        <div className="flex h-full w-[296px] flex-col px-4 py-4">
+        <div className="flex h-full w-[300px] flex-col px-3 py-4">
           {/* Bar jendela: tiga titik + ikon panel */}
           <div className="flex items-center px-1">
             <span aria-hidden="true" className="flex items-center gap-1.5">
@@ -337,7 +339,7 @@ export function NavSidebar({
             type="button"
             onClick={() => onSelectModule('pengaturan')}
             title="Profil & Pengaturan"
-            className="mt-3 flex w-full items-center gap-3 rounded-[14px] px-1 py-1 text-left cursor-pointer transition-colors hover:bg-[var(--bg-elevated)]/60"
+            className="mt-4 flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left cursor-pointer transition-colors hover:bg-[var(--bg-elevated)]/60"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--nav-rail-bg)] text-[12px] font-bold text-white ring-1 ring-white/15">
               {initials}
@@ -354,14 +356,14 @@ export function NavSidebar({
           </button>
 
           {/* Seksi Utama / Status / Riwayat */}
-          <div className="k3-scroll-contain mt-2 min-h-0 flex-1 overflow-y-auto pr-0.5">
+          <div className="k3-scroll-contain k3-nav-scroll mt-4 min-h-0 flex-1 overflow-y-auto">
             {!q &&
               sections.map((section, si) => (
                 <div
                   key={section.label}
-                  className={cn(si > 0 && 'mt-3 border-t border-[var(--border-subtle)] pt-3')}
+                  className={cn(si > 0 && 'mt-4 border-t border-[var(--border-subtle)] pt-4')}
                 >
-                  <div className="px-2.5 pb-1 text-[11px] font-medium text-[var(--text-secondary)]">
+                  <div className="px-3 pb-2 text-[11px] font-medium text-[var(--text-secondary)]">
                     {section.label}
                   </div>
                   <div className="space-y-0.5">{section.items.map(renderSectionItem)}</div>
@@ -369,8 +371,8 @@ export function NavSidebar({
               ))}
 
             {/* Dokumen: pencarian + pohon folder modul */}
-            <div className={cn(!q && 'mt-3 border-t border-[var(--border-subtle)] pt-3')}>
-              <div className="flex items-center px-2.5 pb-1.5">
+            <div className={cn(!q && 'mt-4 border-t border-[var(--border-subtle)] pt-4')}>
+              <div className="flex items-center px-3 pb-2">
                 <span className="text-[11px] font-medium text-[var(--text-secondary)]">
                   Modul K3
                 </span>
@@ -384,7 +386,7 @@ export function NavSidebar({
                   <Plus className="h-4 w-4" strokeWidth={1.8} />
                 </button>
               </div>
-              <label className="flex items-center gap-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)]/70 px-3 py-2">
+              <label className="flex h-10 items-center gap-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/70 px-3 transition-colors focus-within:border-[var(--border-strong)]">
                 <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 <input
                   ref={searchRef}
@@ -396,7 +398,7 @@ export function NavSidebar({
                 />
               </label>
 
-              <div className="mt-2.5 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-elevated)]/45 p-2">
+              <div className="mt-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-elevated)]/45 p-1.5">
                 {tree.map(({ group, items, total }) => {
                   const open = isGroupOpen(group);
                   return (
@@ -407,7 +409,7 @@ export function NavSidebar({
                         onClick={() =>
                           setOpenGroups((prev) => ({ ...prev, [group]: !open }))
                         }
-                        className="flex w-full items-center gap-2 rounded-[9px] px-2 py-[6px] text-left text-[12.5px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
+                        className="flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] cursor-pointer"
                       >
                         {open ? (
                           <FolderOpen className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.8} />
@@ -415,12 +417,12 @@ export function NavSidebar({
                           <Folder className="h-4 w-4 shrink-0 text-[var(--text-muted)]" strokeWidth={1.8} />
                         )}
                         <span className="min-w-0 flex-1 truncate">{group}</span>
-                        <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-[var(--text-muted)]">
+                        <span className="flex h-5 min-w-6 shrink-0 items-center justify-center rounded-full bg-[var(--bg-elevated)] px-1.5 font-mono text-[10.5px] tabular-nums text-[var(--text-muted)]">
                           {total}
                         </span>
                       </button>
                       {open && (
-                        <div className="relative ml-[15px] border-l border-[var(--border-strong)]/55 pl-2">
+                        <div className="relative ml-[17px] border-l border-[var(--border-strong)]/50 pl-1.5">
                           {items.map((item) => {
                             const Icon = item.icon;
                             const active = activeModule === item.slug;
@@ -432,7 +434,7 @@ export function NavSidebar({
                                 onClick={() => onSelectModule(item.slug)}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                  'k3-nav-item relative flex w-full items-center gap-2 rounded-[9px] px-2 py-[6px] text-left text-[12.5px] cursor-pointer',
+                                  'k3-nav-item relative flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[13px] cursor-pointer',
                                   active
                                     ? 'font-semibold text-[var(--text-primary)]'
                                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -442,20 +444,20 @@ export function NavSidebar({
                                   <motion.span
                                     layoutId="k3-nav-pill"
                                     transition={spring}
-                                    className="absolute inset-0 rounded-[9px] border border-[var(--nav-pill-border)] bg-[var(--nav-pill-bg)] shadow-[0_4px_14px_-6px_rgba(0,0,0,0.35)]"
+                                    className="absolute inset-0 rounded-xl border border-[var(--nav-pill-border)] bg-[var(--nav-pill-bg)] shadow-[var(--nav-pill-shadow)]"
                                   />
                                 )}
-                                <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
+                                <Icon className="relative z-10 h-4 w-4 shrink-0" strokeWidth={1.8} />
                                 <span className="relative z-10 min-w-0 flex-1 truncate">
                                   {item.label}
                                 </span>
                                 {count !== undefined && count > 0 && (
                                   <span
                                     className={cn(
-                                      'relative z-10 shrink-0 font-mono text-[10.5px] tabular-nums',
+                                      'relative z-10 flex h-5 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 font-mono text-[10.5px] tabular-nums',
                                       item.slug === 'temuan' || item.slug === 'apar'
-                                        ? 'font-bold text-[var(--status-danger)]'
-                                        : 'text-[var(--text-muted)]'
+                                        ? 'bg-[var(--status-danger)]/12 font-bold text-[var(--status-danger)]'
+                                        : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
                                     )}
                                   >
                                     {count}
@@ -478,7 +480,7 @@ export function NavSidebar({
             </div>
           </div>
 
-          <div className="border-t border-[var(--border-subtle)] px-2.5 pt-3 text-[11px] text-[var(--text-muted)]">
+          <div className="mt-2 border-t border-[var(--border-subtle)] px-3 pt-3 text-[11px] text-[var(--text-muted)]">
             K3Tools · 18 modul HSE
           </div>
         </div>

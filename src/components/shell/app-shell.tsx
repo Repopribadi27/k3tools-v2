@@ -621,11 +621,11 @@ export function AppShell({
       <div
         className={cn(
           'flex min-w-0 flex-1 flex-col transition-[padding] duration-300 ease-out',
-          navCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[400px]'
+          navCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[404px]'
         )}
       >
       {/* Floating Velora-Style Top Header */}
-      <div className="no-print sticky top-0 z-30 pl-[max(0.625rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))] sm:px-6 lg:px-8 pt-[calc(0.65rem+env(safe-area-inset-top,0px))] pb-1 pointer-events-none">
+      <div className="no-print sticky top-0 z-30 pl-[max(0.625rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))] sm:px-6 lg:px-6 pt-[calc(0.65rem+env(safe-area-inset-top,0px))] lg:pt-4 pb-1 pointer-events-none">
         <header
           className={cn(
             'pointer-events-auto relative z-50 mx-auto flex max-w-[1400px] k3-shell-header items-center justify-between gap-2.5 rounded-full px-2.5 py-2 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-250',

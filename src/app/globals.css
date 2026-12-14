@@ -719,6 +719,9 @@ html[data-palette='studio'] .k3-studio-kpi-num {
   --nav-panel-bg: var(--bg-surface);
   --nav-pill-bg: color-mix(in srgb, var(--bg-surface) 78%, var(--text-primary) 22%);
   --nav-pill-border: var(--border-strong);
+  /* Satu bahasa bayangan untuk rel, panel, dan pill (harmoni 14 Des) */
+  --nav-shadow: 0 1px 2px rgba(0,0,0,0.18), 0 24px 48px -20px rgba(0,0,0,0.5);
+  --nav-pill-shadow: 0 1px 2px rgba(0,0,0,0.14), 0 6px 16px -8px rgba(0,0,0,0.35);
 }
 html.light {
   --nav-rail-bg: #12333c;
@@ -748,6 +751,13 @@ html.light[data-palette='studio'] {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+/* Scrollbar sidebar: tak terlihat sampai dibutuhkan */
+.k3-nav-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.k3-nav-scroll:hover { scrollbar-color: var(--border-strong) transparent; }
+.k3-nav-scroll::-webkit-scrollbar { width: 6px; }
+.k3-nav-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.k3-nav-scroll:hover::-webkit-scrollbar-thumb { background: var(--border-strong); }
+.k3-nav-scroll::-webkit-scrollbar-track { background: transparent; }
 
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
 html.k3-outdoor {
