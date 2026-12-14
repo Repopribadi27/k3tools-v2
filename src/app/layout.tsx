@@ -8,6 +8,7 @@ import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
 import { HseProvider } from '@/lib/store/hse-store';
 import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
+import { AiChatPanel } from '@/components/shell/ai-chat-panel';
 import './globals.css';
 
 const bricolage = Bricolage_Grotesque({
@@ -69,6 +70,7 @@ export default function RootLayout({
           <HseProvider>
             <SmoothScrollProvider>
               {children}
+              <AiChatPanel />
               <Toaster
                 position="bottom-right"
                 mobileOffset={{ bottom: 80, left: 12, right: 12 }}
