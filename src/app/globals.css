@@ -710,6 +710,45 @@ html[data-palette='studio'] .k3-studio-kpi-num {
   html[data-palette='studio'] .k3-studio-item:active { transform: scale(0.985); }
 }
 
+/* ========================================================================== */
+/* NAV SHELL — rel tersegmentasi + panel jendela (referensi Rizki 14 Des 2026) */
+/* Geometri sama lintas palet; warna token per palet.                          */
+/* ========================================================================== */
+:root {
+  --nav-rail-bg: #08181d;
+  --nav-panel-bg: var(--bg-surface);
+  --nav-pill-bg: color-mix(in srgb, var(--bg-surface) 78%, var(--text-primary) 22%);
+  --nav-pill-border: var(--border-strong);
+}
+html.light {
+  --nav-rail-bg: #12333c;
+  --nav-panel-bg: color-mix(in srgb, var(--bg-elevated) 45%, #ffffff);
+  --nav-pill-bg: #ffffff;
+  --nav-pill-border: var(--border-default);
+}
+html[data-palette='garnet'] { --nav-rail-bg: #1c040b; }
+html.light[data-palette='garnet'] { --nav-rail-bg: #3d0a18; }
+html[data-palette='bordeaux'] { --nav-rail-bg: #101216; }
+html.light[data-palette='bordeaux'] { --nav-rail-bg: #171a21; }
+html[data-palette='studio'] { --nav-rail-bg: #26272e; }
+html.light[data-palette='studio'] {
+  --nav-rail-bg: #26272e;
+  --nav-panel-bg: #e9eaeb;
+  --nav-pill-bg: #f6f7f7;
+  --nav-pill-border: rgba(23, 24, 28, 0.14);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .k3-nav-item {
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  .k3-nav-item:hover { transform: translateX(2px); }
+  .k3-nav-item:active { transform: scale(0.985); }
+}
+.k3-nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
 html.k3-outdoor {
   --border-subtle: rgba(236, 245, 246, 0.16);

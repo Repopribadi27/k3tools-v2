@@ -49,7 +49,7 @@ import { PaletteSwitcher } from '@/components/ui/palette-switcher';
 import { CommandPalette } from '@/components/shell/command-palette';
 import { EmergencyDrawer } from '@/components/shell/emergency-drawer';
 import { QuickCaptureDrawer } from '@/components/shell/quick-capture-drawer';
-import { StudioSidebar } from '@/components/shell/studio-sidebar';
+import { NavSidebar } from '@/components/shell/nav-sidebar';
 import type { ModuleSlug } from '@/types/hse';
 
 interface AppShellProps {
@@ -77,7 +77,6 @@ export function AppShell({
     db,
     syncState,
     theme,
-    palette,
     density,
     outdoor,
     toggleTheme,
@@ -100,8 +99,7 @@ export function AppShell({
   const [quickCaptureOpen, setQuickCaptureOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [studioCollapsed, setStudioCollapsed] = useState(false);
-  const isStudio = palette === 'studio';
+  const [navCollapsed, setNavCollapsed] = useState(false);
   const [clockText, setClockText] = useState('--:--:--');
   const [shiftLabel, setShiftLabel] = useState('Shift Aktif');
 
@@ -415,7 +413,7 @@ export function AppShell({
           const GroupIcon = GROUP_ICONS[group];
           return (
             <div key={group}>
-              <div className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              <div className="mb-1.5 flex items-center gap-2 px-2.5 text-[11px] font-medium text-[var(--text-muted)]">
                 {GroupIcon && <GroupIcon className="h-3.5 w-3.5 text-[var(--accent)]" />}
                 <span>{group}</span>
               </div>
@@ -433,9 +431,9 @@ export function AppShell({
                         setMobileMenuOpen(false);
                       }}
                       className={cn(
-                        'relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors cursor-pointer min-h-[40px]',
+                        'k3-nav-item relative flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors cursor-pointer min-h-[40px]',
                         active
-                          ? 'bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--text-primary)] font-semibold'
+                          ? 'bg-[var(--nav-pill-bg)] border border-[var(--nav-pill-border)] text-[var(--text-primary)] font-semibold shadow-[0_4px_14px_-6px_rgba(0,0,0,0.35)]'
                           : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                       )}
                     >
@@ -612,20 +610,18 @@ export function AppShell({
         />
       )}
 
-      {/* Studio: rel ikon gelap + sidebar terang (desktop saja) */}
-      {isStudio && (
-        <StudioSidebar
-          activeModule={activeModule}
-          onSelectModule={onSelectModule}
-          collapsed={studioCollapsed}
-          onToggleCollapsed={() => setStudioCollapsed((v) => !v)}
-        />
-      )}
+      {/* Nav shell desktop lintas palet: rel tersegmentasi + panel jendela */}
+      <NavSidebar
+        activeModule={activeModule}
+        onSelectModule={onSelectModule}
+        collapsed={navCollapsed}
+        onToggleCollapsed={() => setNavCollapsed((v) => !v)}
+      />
 
       <div
         className={cn(
           'flex min-w-0 flex-1 flex-col transition-[padding] duration-300 ease-out',
-          isStudio && (studioCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[396px]')
+          navCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[400px]'
         )}
       >
       {/* Floating Velora-Style Top Header */}
@@ -669,12 +665,12 @@ export function AppShell({
                 setOpenDomainMenu(null);
                 onSelectModule('dashboard');
               }}
-              className="group flex items-center gap-2.5 text-left cursor-pointer min-w-0"
+              className="group flex items-center gap-2.5 text-left cursor-pointer min-w-0 lg:hidden"
             >
               <span className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_6px_16px_-4px_rgba(7,26,31,0.35)] transition-transform duration-200 group-hover:scale-105">
                 <K3Logo className="h-6 w-6 sm:h-7 sm:w-7" />
               </span>
-              <div className="min-w-0">
+              <div className="hidden min-w-0 min-[440px]:block">
                 <div className="font-display text-[15px] sm:text-[17px] font-bold tracking-tight text-white truncate leading-none">
                   K3Tools
                 </div>
@@ -688,7 +684,7 @@ export function AppShell({
           {/* Center: 5-Domain Floating Frosted Glass Capsule Navigation (Desktop lg+) */}
           <nav
             aria-label="Navigasi Domain Utama"
-            className={cn("hidden items-center gap-1 rounded-full border border-white/18 bg-white/10 p-1 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]", !isStudio && "lg:flex")}
+            className="hidden" aria-hidden="true" data-legacy-domain-capsule="hidden"
           >
             {TOP_DOMAIN_NAV.map((domain) => {
               const Icon = domain.icon;
@@ -1082,7 +1078,7 @@ export function AppShell({
         </header>
 
         {/* Sub-Module Translucent Pill Ribbon on Non-Dashboard Pages (Desktop lg+) */}
-        {!isStudio && subModules.length > 0 && (
+        {false && subModules.length > 0 && (
           <div className="pointer-events-auto relative z-0 mx-auto mt-2 hidden max-w-[1400px] justify-center lg:flex">
             <div className="k3-touch-pan-x inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/16 bg-white/10 p-1 backdrop-blur-md">
               {subModules.map((item) => {
