@@ -809,9 +809,8 @@ html.light[data-palette='studio'] {
     padding-inline: 0;
   }
   .k3-shell-header .k3-scroll-hairline { display: none; }
-  /* Strip konteks kiri + pill utilitas kanan: satu bahasa permukaan */
-  .k3-header-utils,
-  .k3-context-strip {
+  /* Pill utilitas kanan: permukaan melayang sebahasa sidebar */
+  .k3-header-utils {
     pointer-events: auto;
     padding: 6px;
     border-radius: 999px;
@@ -821,14 +820,32 @@ html.light[data-palette='studio'] {
     backdrop-filter: blur(16px) saturate(1.2);
     -webkit-backdrop-filter: blur(16px) saturate(1.2);
   }
-  html.light[data-palette='studio'] .k3-header-utils,
-  html.light[data-palette='studio'] .k3-context-strip {
+  html.light[data-palette='studio'] .k3-header-utils {
     border-color: var(--nav-pill-border);
+  }
+  /* Strip konteks kiri: komposisi tipografi tanpa kotak (redesain
+     editorial 14 Des 2026, kritik Rizki "jangan ai slop"). Keterbacaan
+     saat konten mengalir di bawahnya dijaga selubung gradien sewarna
+     kanvas yang memudar di semua tepi + blur sangat tipis — tidak ada
+     tepi kotak yang terlihat, teks terasa langsung di kanvas. */
+  .k3-context-strip::before {
+    content: '';
+    position: absolute;
+    inset: -22px -36px -22px -28px;
+    z-index: -1;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--bg-canvas) 88%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 78%, transparent) 72%,
+      transparent 100%);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    mask-image: linear-gradient(180deg, transparent 0%, black 26%, black 74%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 26%, black 74%, transparent 100%);
+    pointer-events: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-  .k3-header-utils,
-  .k3-context-strip { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
+  .k3-header-utils { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
 }
 
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
@@ -1583,4 +1600,5 @@ html.light[data-palette='studio'] .k3-hood-actions > label:hover {
 
 /* Dashboard bento: item grid boleh menyusut (cegah overflow di 1024px) */
 .velora-bento-card, .velora-scroll-card { min-width: 0; }
+.velora-bento-card *, .velora-scroll-card * { min-width: 0; }
 .velora-bento-card svg, .velora-scroll-card svg { max-width: 100%; }

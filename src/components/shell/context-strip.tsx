@@ -1,33 +1,34 @@
 'use client';
 
 /**
- * Strip konteks melayang kiri atas (desktop) — mengisi ruang kosong di
- * samping pill utilitas setelah header jadi transparan (14 Des 2026).
- * Satu bahasa permukaan dengan pill utilitas: blur, radius penuh,
- * bayangan nav yang sama. Isi: breadcrumb modul aktif, jam/tanggal WIB
- * live, dan chip status nyata yang bisa diklik (hanya tampil bila > 0).
+ * Strip konteks kiri atas (desktop) — redesain editorial 14 Des 2026
+ * atas kritik Rizki: versi pill blur + chip pastel terasa AI slop.
  *
- * better-layout: kontrol melayang, konten mengalir di bawahnya; area
- * antara strip dan pill utilitas tetap tembus klik (pointer-events
- * hanya pada strip itu sendiri).
- * better-ui: radius konsentris (pill penuh, chip di dalamnya penuh),
- * satu bayangan; chip status memakai token --chip-* yang sudah lolos
- * AA di semua palet + tema (audit kontras Studio 14 Des).
- * better-motion: pergantian modul fade+geser 180ms ease-out, chip
- * pop halus; reduced-motion dihormati.
+ * Arah: komposisi tipografi tanpa kotak. Nama modul display Bricolage
+ * dengan grupnya sebagai baris kecil di atas, hairline vertikal, jam
+ * mono dua baris, status kritis sebagai titik warna + angka + kata.
+ * Tidak ada kapsul, tidak ada ikon generik, tidak ada badge bertumpuk;
+ * aksen warna hanya titik status. Keterbacaan saat scroll dijaga
+ * selubung gradien sewarna kanvas yang memudar di tepi (globals.css
+ * .k3-context-strip::before) — bukan permukaan kotak.
+ *
+ * taste/hallmark/impeccable: satu ide, label sentence-case tanpa
+ * tracked capitals, warna lewat token, dekorasi nol — semua angka
+ * data nyata. better-typography: hierarki lewat ukuran+berat,
+ * tabular-nums untuk jam/angka. better-layout: grup dipisah ruang
+ * lapang, hairline hanya antar grup besar. better-motion: ganti
+ * modul fade+naik 180ms, status fade; reduced-motion dihormati.
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { AlertTriangle, ChevronRight, FileKey2, Flame } from 'lucide-react';
 import { NAV_MODULES } from '@/lib/hse/navigation';
 import { daysUntil } from '@/lib/hse/calculations';
 import { useHse } from '@/lib/store/hse-store';
-import { cn } from '@/lib/utils';
 import type { ModuleSlug } from '@/types/hse';
 
 /** Jam WIB live — komponen terpisah agar interval 1 detik tidak
- *  me-render ulang seluruh shell. Detik kecil mono, tanggal tenang. */
+ *  me-render ulang seluruh shell. Dua baris sejajar blok modul. */
 function WibClock() {
   const [now, setNow] = useState<Date | null>(null);
 
@@ -50,9 +51,9 @@ function WibClock() {
   const date = now
     ? now.toLocaleDateString('id-ID', {
         timeZone: 'Asia/Jakarta',
-        weekday: 'short',
+        weekday: 'long',
         day: 'numeric',
-        month: 'short',
+        month: 'long',
       })
     : '';
 
@@ -60,36 +61,29 @@ function WibClock() {
     <span
       aria-hidden="true"
       title="Waktu Indonesia Barat (WIB)"
-      className="hidden min-[1150px]:flex shrink-0 items-baseline gap-1.5 whitespace-nowrap"
+      className="hidden shrink-0 flex-col justify-center whitespace-nowrap leading-none min-[1150px]:flex"
     >
-      <span className="hidden 2xl:inline text-[11px] font-medium text-white/70">
-        {date} ·
+      <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+        {date}
       </span>
-      <span className="font-mono text-[12px] font-semibold tabular-nums tracking-tight text-white/90">
+      <span className="mt-1 font-mono text-[13px] font-semibold tabular-nums tracking-tight text-[var(--text-primary)]">
         {time}
-      </span>
-      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-white/60">
-        WIB
+        <span className="ml-1.5 text-[10px] font-medium text-[var(--text-muted)]">
+          WIB
+        </span>
       </span>
     </span>
   );
 }
 
-interface StatusChip {
+interface StatusItem {
   id: string;
   count: number;
   label: string;
   title: string;
   target: ModuleSlug;
-  icon: typeof AlertTriangle;
-  tone: 'danger' | 'warn' | 'ok';
+  dot: string;
 }
-
-const CHIP_TONE: Record<StatusChip['tone'], string> = {
-  danger: 'bg-[var(--chip-danger-bg)] text-[var(--chip-danger-ink)]',
-  warn: 'bg-[var(--chip-warn-bg)] text-[var(--chip-warn-ink)]',
-  ok: 'bg-[var(--chip-ok-bg)] text-[var(--chip-ok-ink)]',
-};
 
 export function ContextStrip({
   activeModule,
@@ -102,9 +96,8 @@ export function ContextStrip({
   const reduceMotion = useReducedMotion();
 
   const activeNav = NAV_MODULES.find((m) => m.slug === activeModule);
-  const ActiveIcon = activeNav?.icon;
 
-  const chips = useMemo<StatusChip[]>(() => {
+  const items = useMemo<StatusItem[]>(() => {
     const kritis = db.findings.filter(
       (f) => f.status !== 'Close' && (f.cat === 'Ekstrim' || f.cat === 'Tinggi')
     ).length;
@@ -118,30 +111,28 @@ export function ContextStrip({
     }).length;
     const ptwAktif = db.permits.filter((p) => p.status === 'Aktif').length;
 
-    const list: StatusChip[] = [];
+    const list: StatusItem[] = [];
     if (kritis > 0) {
       list.push({
         id: 'kritis',
         count: kritis,
-        label: 'Kritis',
+        label: 'kritis',
         title: `${kritis} temuan risiko tinggi/ekstrim masih terbuka — buka Temuan & Tindak Lanjut`,
         target: 'temuan',
-        icon: AlertTriangle,
-        tone: 'danger',
+        dot: 'var(--status-danger)',
       });
     }
     if (aparBad > 0) {
       list.push({
         id: 'apar',
         count: aparBad,
-        label: 'APAR',
+        label: aparExpired > 0 ? 'APAR lewat' : 'APAR jatuh tempo',
         title:
           aparExpired > 0
             ? `${aparExpired} APAR kedaluwarsa, total ${aparBad} kedaluwarsa/jatuh tempo ≤ 30 hari — buka Register APAR`
             : `${aparBad} APAR jatuh tempo ≤ 30 hari — buka Register APAR`,
         target: 'apar',
-        icon: Flame,
-        tone: aparExpired > 0 ? 'danger' : 'warn',
+        dot: aparExpired > 0 ? 'var(--status-danger)' : 'var(--status-warn)',
       });
     }
     if (ptwAktif > 0) {
@@ -151,8 +142,7 @@ export function ContextStrip({
         label: 'PTW aktif',
         title: `${ptwAktif} izin kerja (PTW) sedang aktif — buka Izin Kerja`,
         target: 'izin',
-        icon: FileKey2,
-        tone: 'ok',
+        dot: 'var(--status-ok)',
       });
     }
     return list;
@@ -160,82 +150,71 @@ export function ContextStrip({
 
   return (
     <div
-      className="k3-context-strip hidden min-w-0 items-center gap-3 lg:flex"
+      className="k3-context-strip pointer-events-none relative hidden min-w-0 items-center gap-5 pl-1 lg:flex"
       aria-label="Konteks modul aktif"
     >
-      {/* Breadcrumb ringkas: grup › modul aktif */}
-      <div className="flex h-10 min-w-0 items-center gap-1.5 pl-2 pr-1">
-        {ActiveIcon && (
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/12 text-white">
-            <ActiveIcon className="h-3.5 w-3.5" strokeWidth={2} />
+      {/* Blok modul: grup kecil di atas, nama display di bawah */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={activeModule}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 5 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -5 }}
+          transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+          className="flex shrink-0 flex-col justify-center leading-none"
+        >
+          <span className="block text-[11px] font-medium text-[var(--text-secondary)]">
+            {activeNav?.group ?? 'K3Tools'}
           </span>
-        )}
-        <span className="hidden 2xl:inline shrink-0 text-[11px] font-medium text-white/65">
-          {activeNav?.group}
-        </span>
-        <ChevronRight
-          className="hidden 2xl:block h-3 w-3 shrink-0 text-white/45"
-          aria-hidden="true"
-        />
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={activeModule}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-            className="truncate text-[13px] font-semibold tracking-tight text-white"
-          >
+          <span className="mt-1 block truncate font-display text-[19px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
             {activeNav?.label ?? 'K3Tools'}
-          </motion.span>
-        </AnimatePresence>
-      </div>
+          </span>
+        </motion.span>
+      </AnimatePresence>
 
       <span
         aria-hidden="true"
-        className="hidden h-5 w-px shrink-0 bg-white/18 min-[1150px]:block"
+        className="hidden h-8 w-px shrink-0 bg-[var(--border-strong)] min-[1150px]:block"
       />
       <WibClock />
 
-      {/* Chip status nyata — hanya yang > 0, klik menuju modulnya.
-          Di lebar sempit disembunyikan bertahap agar tidak tabrakan
-          dengan pill utilitas (better-layout: hold structure until it breaks). */}
-      {chips.length > 0 && (
+      {/* Status nyata: titik warna + angka + kata, klik ke modulnya.
+          Hanya tampil bila > 0; di lebar sempit hilang bertahap. */}
+      {items.length > 0 && (
         <>
           <span
             aria-hidden="true"
-            className="hidden h-5 w-px shrink-0 bg-white/18 min-[1400px]:block"
+            className="hidden h-8 w-px shrink-0 bg-[var(--border-strong)] 2xl:block"
           />
-          <div className="hidden shrink-0 items-center gap-1.5 min-[1400px]:flex">
+          <div className="pointer-events-auto hidden shrink-0 items-center gap-4 2xl:flex">
             <AnimatePresence initial={false}>
-              {chips.map((chip) => {
-                const Icon = chip.icon;
-                return (
-                  <motion.button
-                    key={chip.id}
-                    type="button"
-                    layout={!reduceMotion}
-                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-                    onClick={() => onSelectModule(chip.target)}
-                    title={chip.title}
-                    aria-label={chip.title}
-                    className={cn(
-                      'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5',
-                      'text-[11px] font-bold tabular-nums transition-transform duration-150',
-                      'hover:scale-[1.04] active:scale-95',
-                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]',
-                      CHIP_TONE[chip.tone]
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />
-                    <span>{chip.count}</span>
-                    <span className="hidden font-semibold 2xl:inline">{chip.label}</span>
-                  </motion.button>
-                );
-              })}
+              {items.map((item) => (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  layout={!reduceMotion}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                  onClick={() => onSelectModule(item.target)}
+                  title={item.title}
+                  aria-label={item.title}
+                  className="group flex cursor-pointer items-baseline gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="relative top-[-1px] h-[7px] w-[7px] shrink-0 self-center rounded-full"
+                    style={{ backgroundColor: item.dot }}
+                  />
+                  <span className="font-display text-[15px] font-semibold tabular-nums text-[var(--text-primary)]">
+                    {item.count}
+                  </span>
+                  <span className="text-[12px] font-medium text-[var(--text-secondary)] underline-offset-4 transition-colors duration-150 group-hover:text-[var(--text-primary)] group-hover:underline">
+                    {item.label}
+                  </span>
+                </motion.button>
+              ))}
             </AnimatePresence>
           </div>
         </>
