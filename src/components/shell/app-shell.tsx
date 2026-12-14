@@ -50,6 +50,7 @@ import { CommandPalette } from '@/components/shell/command-palette';
 import { EmergencyDrawer } from '@/components/shell/emergency-drawer';
 import { QuickCaptureDrawer } from '@/components/shell/quick-capture-drawer';
 import { NavSidebar } from '@/components/shell/nav-sidebar';
+import { ContextStrip } from '@/components/shell/context-strip';
 import type { ModuleSlug } from '@/types/hse';
 
 interface AppShellProps {
@@ -808,6 +809,10 @@ export function AppShell({
               );
             })}
           </nav>
+
+          {/* Strip konteks melayang kiri (desktop): breadcrumb modul,
+              jam WIB, chip status nyata — mengisi ruang kosong header */}
+          <ContextStrip activeModule={activeModule} onSelectModule={onSelectModule} />
 
           {/* Right Cluster: Frosted Search + Alerts + Emergency + Theme + Avatar */}
           <div className="k3-header-utils flex items-center gap-1.5 shrink-0">
