@@ -1602,3 +1602,67 @@ html.light[data-palette='studio'] .k3-hood-actions > label:hover {
 .velora-bento-card, .velora-scroll-card { min-width: 0; }
 .velora-bento-card *, .velora-scroll-card * { min-width: 0; }
 .velora-bento-card svg, .velora-scroll-card svg { max-width: 100%; }
+
+/* ===== Ronde 34: aesthetic menyeluruh (14 Des 2026) =====
+   Satu bahasa visual semua modul: radius bersarang, bayangan token,
+   tabel/form/badge disiplin, gerak 150-420ms ease-out. Anti-slop:
+   tanpa dekorasi baru; hierarki lewat ukuran/berat/ruang. */
+main { text-rendering: optimizeLegibility; }
+main h1 { letter-spacing: -0.025em; }
+main h2 { letter-spacing: -0.015em; }
+main .font-display, main .font-heading { font-variant-numeric: tabular-nums; }
+/* Angka data selalu tabular agar kolom tidak bergeser */
+main td, main th { font-variant-numeric: tabular-nums; }
+/* Tabel: header tenang, hairline, sorot baris halus, angka sejajar */
+main thead th {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--text-muted); text-transform: none;
+  border-bottom: 1px solid var(--border-default);
+  padding-top: 10px; padding-bottom: 10px;
+}
+main tbody td { border-bottom: 1px solid var(--border-subtle); }
+main tbody tr:last-child td { border-bottom: none; }
+@media (hover: hover) and (pointer: fine) {
+  main tbody tr:hover { background-color: color-mix(in srgb, var(--bg-elevated) 55%, transparent); }
+}
+/* Form: permukaan tenang, fokus jelas satu ring aksen */
+main input, main select, main textarea {
+  border-radius: 12px;
+}
+main input:focus-visible, main select:focus-visible, main textarea:focus-visible {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+main label { letter-spacing: 0.005em; }
+/* Tombol & kontrol: transisi seragam, tekan 0.97 */
+main button, main a[role='button'] {
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out), transform 150ms var(--ease-out),
+    box-shadow 200ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+main button:active:not(:disabled) { transform: scale(0.97); }
+main button:disabled { cursor: not-allowed; }
+/* Kartu bersarang: radius anak lebih kecil dari induk */
+main section section { border-radius: 16px; }
+/* Grafik: garis & batang bertransisi halus saat data berubah */
+@media (prefers-reduced-motion: no-preference) {
+  main svg path, main svg rect, main svg circle {
+    transition: opacity 300ms var(--ease-out);
+  }
+  /* Item daftar non-tabel masuk bertahap sangat halus */
+  main ul > li { animation: k3-pop-in 320ms var(--ease-out) both; }
+  main ul > li:nth-child(2) { animation-delay: 30ms; }
+  main ul > li:nth-child(3) { animation-delay: 60ms; }
+  main ul > li:nth-child(4) { animation-delay: 90ms; }
+  main ul > li:nth-child(5) { animation-delay: 120ms; }
+  main ul > li:nth-child(6) { animation-delay: 150ms; }
+  /* Dialog/modal masuk naik halus */
+  main [role='dialog'], body [role='dialog'] {
+    animation: k3-panel-rise 320ms var(--ease-snappy) both;
+  }
+}
+/* Bayangan generik Tailwind diganti bahasa bayangan token */
+main .shadow-sm, main .shadow-md { box-shadow: var(--shadow-card); }
+main .shadow-lg, main .shadow-xl, main .shadow-2xl { box-shadow: var(--shadow-elevated); }
+/* Tautan teks: underline offset rapi */
+main a:not([class*='rounded']) { text-underline-offset: 3px; }

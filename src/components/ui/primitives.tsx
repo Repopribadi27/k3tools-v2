@@ -62,12 +62,12 @@ export function PageHeader({
     <div className="k3-enter k3-hero flex flex-col gap-3.5 pb-4 mb-4 sm:gap-4 sm:pb-5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-start gap-3.5 min-w-0">
         {Icon && (
-          <span className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/22 bg-white/12 text-white backdrop-blur-md shadow-sm mt-0.5">
-            <Icon className="h-5 w-5" />
+          <span className="hidden sm:flex shrink-0 items-center text-white/70 mt-2">
+            <Icon className="h-6 w-6" />
           </span>
         )}
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-sm">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-white/65">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-ok)]" />
             <span>{eyebrow}</span>
           </div>
@@ -123,8 +123,8 @@ export function PanelHeader({
     <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div className="flex items-center gap-2.5 min-w-0">
         {Icon ? (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-ink)]">
-            <Icon className="h-4 w-4" />
+          <span className="flex shrink-0 items-center text-[var(--accent-ink)]">
+            <Icon className="h-[18px] w-[18px]" />
           </span>
         ) : (
           <span
@@ -214,7 +214,6 @@ export function RiskBadge({ category }: { category: RiskCategory | string }) {
         aria-hidden="true"
         className="h-1.5 w-1.5 shrink-0 rounded-full bg-current"
       />
-      <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>{category}</span>
     </span>
   );
