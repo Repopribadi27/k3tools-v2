@@ -1226,6 +1226,7 @@ export function DashboardView({
                     <button
                       key={tab.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setRangeTab(tab.id)}
                       className={`relative rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors cursor-pointer ${
                         active

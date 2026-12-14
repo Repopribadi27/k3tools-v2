@@ -33,6 +33,13 @@ const PALETTE_OPTIONS: Array<{
     swatch: '#B8283F',
   },
   {
+    id: 'studio',
+    label: 'Studio',
+    desc: '#D9DADC · #26272E · rel + sidebar',
+    gradient: 'linear-gradient(180deg, #E9EAEB 0%, #B9BABE 45%, #26272E 100%)',
+    swatch: '#26272E',
+  },
+  {
     id: 'bordeaux',
     label: 'Carbon Graphite',
     desc: '#E6E7E9 · #858A92 · #060709',
@@ -45,12 +52,14 @@ const PALETTE_SHORT: Record<ColorPalette, string> = {
   petrol: 'Petrol',
   garnet: 'Garnet',
   bordeaux: 'Carbon',
+  studio: 'Studio',
 };
 
 const NEXT_PALETTE: Record<ColorPalette, ColorPalette> = {
   petrol: 'garnet',
   garnet: 'bordeaux',
-  bordeaux: 'petrol',
+  bordeaux: 'studio',
+  studio: 'petrol',
 };
 
 export function PaletteSwitcher({
@@ -126,7 +135,7 @@ export function PaletteSwitcher({
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
           {PALETTE_OPTIONS.map((opt) => {
             const active = palette === opt.id;
             return (

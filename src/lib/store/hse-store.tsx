@@ -31,7 +31,7 @@ const THEME_KEY = 'k3_theme';
 const PALETTE_KEY = 'k3_palette';
 const DENSITY_KEY = 'k3_density';
 const OUTDOOR_KEY = 'k3_outdoor';
-export type ColorPalette = 'petrol' | 'garnet' | 'bordeaux';
+export type ColorPalette = 'petrol' | 'garnet' | 'bordeaux' | 'studio';
 const dataStorageKey = (email: string) => `k3tools_data_${email.toLowerCase()}`;
 const legacyDataKey = (email: string) => `hse_data_${email.toLowerCase()}`;
 
@@ -122,7 +122,7 @@ const getThemeSnapshot = (): 'dark' | 'light' => {
 const getPaletteSnapshot = (): ColorPalette => {
   try {
     const stored = localStorage.getItem(PALETTE_KEY);
-    return stored === 'garnet' || stored === 'bordeaux' ? stored : 'petrol';
+    return stored === 'garnet' || stored === 'bordeaux' || stored === 'studio' ? stored : 'petrol';
   } catch {
     return 'petrol';
   }
@@ -217,6 +217,10 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
             ? mode === 'light'
               ? '#171a21'
               : '#060709'
+            : activePal === 'studio'
+              ? mode === 'light'
+                ? '#d9dadc'
+                : '#17181c'
             : mode === 'light'
               ? '#15434c'
               : '#071316';
@@ -273,6 +277,8 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
           ? 'Mode Palet Garnet (#B8283F → #330511) aktif'
           : next === 'bordeaux'
             ? 'Mode Palet Carbon Graphite (#858A92 → #060709) aktif'
+            : next === 'studio'
+              ? 'Mode Studio aktif — rel ikon + sidebar abu lembut'
             : 'Mode Palet Coastal Petrol (#126E7D → #15434C) aktif'
       );
     },
@@ -282,7 +288,7 @@ export function HseProvider({ children }: { children: React.ReactNode }) {
   const togglePalette = useCallback(() => {
     const current = getPaletteSnapshot();
     const next: ColorPalette =
-      current === 'petrol' ? 'garnet' : current === 'garnet' ? 'bordeaux' : 'petrol';
+      current === 'petrol' ? 'garnet' : current === 'garnet' ? 'bordeaux' : current === 'bordeaux' ? 'studio' : 'petrol';
     setPalette(next);
   }, [setPalette]);
 

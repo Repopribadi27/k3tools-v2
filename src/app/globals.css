@@ -586,6 +586,130 @@ html.light.k3-outdoor[data-palette='bordeaux'] {
   --text-muted: #454b55;
 }
 
+
+/* ========================================================================== */
+/* STUDIO PALETTE MODE — abu terang lembut ala referensi Rizki (14 Des 2026)  */
+/* Rel ikon gelap melayang + sidebar terang membulat + KPI angka raksasa.     */
+/* Lambang K3 paten #2FBF71 & status danger tidak berubah.                    */
+/* ========================================================================== */
+html[data-palette='studio'] {
+  --bg-canvas: #17181c;
+  --bg-surface: #212228;
+  --surface-grad: linear-gradient(180deg, #24252d 0%, #212228 100%);
+  --btn-grad: linear-gradient(180deg, #3a3b44 0%, #26272f 100%);
+  --bg-elevated: #2a2b33;
+  --bg-subtle: #34353f;
+  --border-subtle: rgba(230, 231, 233, 0.07);
+  --border-default: rgba(230, 231, 233, 0.12);
+  --border-strong: rgba(230, 231, 233, 0.22);
+  --text-primary: #eceef1;
+  --text-secondary: #b4b8c0;
+  --text-muted: #878d99;
+  --accent: #e6e7e9;
+  --accent-hover: #ffffff;
+  --accent-fg: #17181c;
+  --accent-soft: rgba(230, 231, 233, 0.1);
+  --accent-border: rgba(230, 231, 233, 0.28);
+  --accent-ink: #e6e7e9;
+  --accent-strong: #ffffff;
+  --hero-bg: #212228;
+  --hero-grad: linear-gradient(160deg, #26272f 0%, #1c1d23 100%);
+  --hood-grad: linear-gradient(180deg, #1d1e24 0%, #17181c 100%);
+  --showcase-grad: linear-gradient(145deg, #26272f 0%, #17181c 100%);
+  --hero-fg: #eceef1;
+  --hero-dim: rgba(236, 238, 241, 0.72);
+  --header-scrolled-bg: rgba(33, 34, 40, 0.92);
+  --hood-highlight: #e6e7e9;
+  --hood-highlight-strong: #ffffff;
+  --pill-active-ink: #17181c;
+  --glass-kpi-bg: rgba(255, 255, 255, 0.05);
+  --glass-kpi-border: rgba(230, 231, 233, 0.12);
+  --glass-kpi-hover: rgba(255, 255, 255, 0.09);
+  --glass-kpi-hover-border: rgba(230, 231, 233, 0.22);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 18px 40px -22px rgba(0,0,0,0.6);
+  --shadow-elevated: 0 28px 56px -20px rgba(0,0,0,0.7);
+  --glow-accent: 0 8px 22px -8px rgba(230,231,233,0.25);
+  --ring-soft: 0 0 0 3px rgba(230,231,233,0.22);
+  --chart-primary: #c9cdd4;
+  --chart-primary-soft: rgba(201,205,212,0.25);
+  --chart-secondary: #858a92;
+  --chart-secondary-soft: rgba(133,138,146,0.25);
+  --chart-tertiary: #a8adb6;
+  --gauge-tick-1: #454b55;
+  --gauge-tick-2: #858a92;
+  --gauge-tick-3: #c9cdd4;
+  --status-ok: #2fbf71;
+  --status-danger: #fb4d6d;
+}
+html.light[data-palette='studio'] {
+  --bg-canvas: #d9dadc;
+  --bg-surface: #e9eaeb;
+  --surface-grad: linear-gradient(180deg, #f0f0f1 0%, #e9eaeb 100%);
+  --btn-grad: linear-gradient(180deg, #34353b 0%, #222329 100%);
+  --bg-elevated: #e2e3e5;
+  --bg-subtle: #d4d5d8;
+  --border-subtle: rgba(23, 24, 28, 0.06);
+  --border-default: rgba(23, 24, 28, 0.1);
+  --border-strong: rgba(23, 24, 28, 0.2);
+  --text-primary: #232429;
+  --text-secondary: #55575f;
+  --text-muted: #7c7f88;
+  --accent: #26272e;
+  --accent-hover: #17181c;
+  --accent-fg: #f4f4f5;
+  --accent-soft: rgba(38, 39, 46, 0.08);
+  --accent-border: rgba(38, 39, 46, 0.24);
+  --accent-ink: #26272e;
+  --accent-strong: #17181c;
+  --hero-bg: #e9eaeb;
+  --hero-grad: linear-gradient(160deg, #f2f2f3 0%, #e4e5e7 100%);
+  --hood-grad: linear-gradient(180deg, #dedfe1 0%, #d9dadc 100%);
+  --showcase-grad: linear-gradient(145deg, #34353b 0%, #222329 100%);
+  --hero-fg: #232429;
+  --hero-dim: rgba(35, 36, 41, 0.68);
+  --header-scrolled-bg: rgba(233, 234, 235, 0.92);
+  --hood-highlight: #26272e;
+  --hood-highlight-strong: #17181c;
+  --pill-active-ink: #232429;
+  --glass-kpi-bg: rgba(255, 255, 255, 0.55);
+  --glass-kpi-border: rgba(23, 24, 28, 0.08);
+  --glass-kpi-hover: rgba(255, 255, 255, 0.8);
+  --glass-kpi-hover-border: rgba(23, 24, 28, 0.16);
+  --shadow-card: 0 1px 2px rgba(23,24,28,0.05), 0 20px 44px -24px rgba(23,24,28,0.28);
+  --shadow-elevated: 0 28px 56px -22px rgba(23,24,28,0.35);
+  --glow-accent: 0 8px 22px -8px rgba(23,24,28,0.3);
+  --ring-soft: 0 0 0 3px rgba(38,39,46,0.18);
+  --chart-primary: #34353b;
+  --chart-primary-soft: #c9cacd;
+  --chart-secondary: #858a92;
+  --chart-secondary-soft: #d8d9db;
+  --chart-tertiary: #a8adb6;
+  --gauge-tick-1: #a8adb6;
+  --gauge-tick-2: #6d7078;
+  --gauge-tick-3: #26272e;
+  --status-ok: #128c68;
+  --status-danger: #d1384d;
+}
+/* Geometri Studio: radius besar, bayangan sangat halus, KPI angka tipis */
+html[data-palette='studio'] .rounded-2xl { border-radius: 24px; }
+html[data-palette='studio'] .rounded-xl { border-radius: 16px; }
+html[data-palette='studio'] .k3-glass-kpi {
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -24px rgba(23,24,28,0.35);
+}
+html[data-palette='studio'] .k3-studio-kpi-num {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-palette='studio'] .k3-studio-item {
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  html[data-palette='studio'] .k3-studio-item:hover { transform: translateX(2px); }
+  html[data-palette='studio'] .k3-studio-item:active { transform: scale(0.985); }
+}
+
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
 html.k3-outdoor {
   --border-subtle: rgba(236, 245, 246, 0.16);
@@ -1207,3 +1331,43 @@ html.light .k3-hero {
     animation: k3-rise 480ms var(--ease-snappy) backwards;
   }
 }
+
+/* Studio: header utilitas terbaca di atas kanvas abu terang */
+html.light[data-palette='studio'] .k3-shell-header .text-white { color: var(--text-primary); }
+html.light[data-palette='studio'] .k3-shell-header [class*='text-white/'] { color: var(--text-secondary); }
+html.light[data-palette='studio'] .k3-shell-header [class*='bg-white/'] { background-color: rgba(23,24,28,0.06); }
+html.light[data-palette='studio'] .k3-shell-header [class*='border-white/'] { border-color: var(--border-default); }
+
+/* Studio KPI ala referensi: angka raksasa tipis + chip tren, terbaca di abu terang */
+html[data-palette='studio'] .k3-glass-kpi .font-heading {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1;
+}
+html.light[data-palette='studio'] .k3-glass-kpi { color: var(--text-primary); }
+html.light[data-palette='studio'] .k3-glass-kpi .text-white,
+html.light[data-palette='studio'] .k3-glass-kpi [class*='text-white/'] { color: var(--text-primary); }
+html.light[data-palette='studio'] .k3-glass-kpi [class*='bg-white/'] { background-color: rgba(23,24,28,0.07); }
+html.light[data-palette='studio'] .velora-sparkbar { background-color: rgba(23,24,28,0.35); }
+/* Judul modul besar ala referensi di Studio */
+html[data-palette='studio'] main h1 { letter-spacing: -0.025em; }
+
+/* Studio terang: teks hero/chip di atas kanvas abu harus tinta gelap.
+   Kartu showcase gelap dikecualikan agar teks putihnya tetap. */
+html.light[data-palette='studio'] main .text-white:not(.k3-showcase-card .text-white),
+html.light[data-palette='studio'] main [class*='text-white/']:not(.k3-showcase-card [class*='text-white/']) {
+  color: var(--text-primary);
+}
+html.light[data-palette='studio'] main [class*='bg-white/']:not(.k3-showcase-card [class*='bg-white/']) {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+html.light[data-palette='studio'] main [class*='border-white/']:not(.k3-showcase-card [class*='border-white/']) {
+  border-color: var(--border-default);
+}
+html.light[data-palette='studio'] main button[aria-pressed='true'] .text-white,
+html.light[data-palette='studio'] main button[aria-selected='true'] .text-white,
+html.light[data-palette='studio'] main button[aria-pressed='true'][class*='text-white'],
+html.light[data-palette='studio'] main button[aria-selected='true'][class*='text-white'] { color: #ffffff; }
+html.light[data-palette='studio'] main button[aria-pressed='true'] > span.relative { color: #ffffff; }
