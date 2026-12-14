@@ -116,6 +116,17 @@ export interface IbprRecord {
   frekuensi: FrequencyLevel;
   keparahan: SeverityLevel;
   pengendalian?: string;
+  // Fine-Kinney (template Form IBPR resmi) — opsional, data lama tetap terbaca
+  aktivitas?: string;
+  rutin?: 'Rutin' | 'Non-rutin';
+  pengendalianAda?: string;
+  pengendalianTambahan?: string;
+  pAwal?: number;
+  fAwal?: number;
+  sAwal?: number;
+  pSisa?: number;
+  fSisa?: number;
+  sSisa?: number;
 }
 
 export interface ApdItem {

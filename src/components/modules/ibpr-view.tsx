@@ -14,11 +14,15 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { FREQ_LEVELS, SEV_LEVELS, createUid } from '@/lib/hse/constants';
+import { calcRiskCategory } from '@/lib/hse/calculations';
 import {
-  calcRiskCategory,
-  exportCsv,
-  todayIso,
-} from '@/lib/hse/calculations';
+  F_SCALE,
+  P_SCALE,
+  S_SCALE,
+  exportIbprExcel,
+  fineKinneyLevel,
+  ibprFineKinney,
+} from '@/lib/hse/ibpr-excel';
 import { useHse } from '@/lib/store/hse-store';
 import { cn } from '@/lib/utils';
 import { RiskMatrixGrid } from '@/components/hse/risk-matrix-grid';
@@ -41,7 +45,7 @@ import type {
 } from '@/types/hse';
 
 export function IbprView() {
-  const { db, updateDb } = useHse();
+  const { db, updateDb, user } = useHse();
   const [catFilter, setCatFilter] = useState<'Semua' | RiskCategory>('Semua');
   const [areaFilter, setAreaFilter] = useState<string>('Semua Area');
   const [selectedCell, setSelectedCell] = useState<{
@@ -59,6 +63,15 @@ export function IbprView() {
   const [frekuensi, setFrekuensi] = useState<FrequencyLevel>('Sedang');
   const [keparahan, setKeparahan] = useState<SeverityLevel>('Sedang');
   const [pengendalian, setPengendalian] = useState('');
+  const [aktivitas, setAktivitas] = useState('');
+  const [rutin, setRutin] = useState<'Rutin' | 'Non-rutin'>('Rutin');
+  const [pengendalianTambahan, setPengendalianTambahan] = useState('');
+  const [pAwal, setPAwal] = useState(0.3);
+  const [fAwal, setFAwal] = useState(3);
+  const [sAwal, setSAwal] = useState(5);
+  const [pSisa, setPSisa] = useState<number | ''>('');
+  const [fSisa, setFSisa] = useState<number | ''>('');
+  const [sSisa, setSSisa] = useState<number | ''>('');
 
   const computedCat = calcRiskCategory(frekuensi, keparahan);
   const sampleCount = useMemo(
@@ -126,6 +139,11 @@ export function IbprView() {
     setFrekuensi('Sedang');
     setKeparahan('Sedang');
     setPengendalian('');
+    setAktivitas('');
+    setRutin('Rutin');
+    setPengendalianTambahan('');
+    setPAwal(0.3); setFAwal(3); setSAwal(5);
+    setPSisa(''); setFSisa(''); setSSisa('');
     setDrawerOpen(true);
   };
 
@@ -136,7 +154,13 @@ export function IbprView() {
     setRisiko(r.risiko || '');
     setFrekuensi(r.frekuensi);
     setKeparahan(r.keparahan);
-    setPengendalian(r.pengendalian || '');
+    const fk = ibprFineKinney(r);
+    setPengendalian(fk.pengendalianAda);
+    setAktivitas(r.aktivitas || '');
+    setRutin(fk.rutin as 'Rutin' | 'Non-rutin');
+    setPengendalianTambahan(fk.pengendalianTambahan);
+    setPAwal(fk.pAwal); setFAwal(fk.fAwal); setSAwal(fk.sAwal);
+    setPSisa(fk.pSisa ?? ''); setFSisa(fk.fSisa ?? ''); setSSisa(fk.sSisa ?? '');
     setDrawerOpen(true);
   };
 
@@ -156,6 +180,14 @@ export function IbprView() {
       frekuensi,
       keparahan,
       pengendalian: pengendalian.trim(),
+      aktivitas: aktivitas.trim() || undefined,
+      rutin,
+      pengendalianAda: pengendalian.trim(),
+      pengendalianTambahan: pengendalianTambahan.trim(),
+      pAwal, fAwal, sAwal,
+      pSisa: pSisa === '' ? undefined : pSisa,
+      fSisa: fSisa === '' ? undefined : fSisa,
+      sSisa: sSisa === '' ? undefined : sSisa,
     };
 
     updateDb((prev) => ({
@@ -177,29 +209,16 @@ export function IbprView() {
     setDrawerOpen(false);
   };
 
-  const handleExport = () => {
-    exportCsv(
-      `register-ibpr-${todayIso()}`,
-      [
-        'Area / Aktivitas',
-        'Potensi Bahaya',
-        'Risiko',
-        'Frekuensi',
-        'Keparahan',
-        'Kategori',
-        'Pengendalian',
-      ],
-      filtered.map((r) => [
-        r.area,
-        r.bahaya,
-        r.risiko,
-        r.frekuensi,
-        r.keparahan,
-        r.cat,
-        r.pengendalian || '',
-      ])
-    );
-    toast.success('File Excel Register IBPR diunduh');
+  const handleExport = async () => {
+    try {
+      await exportIbprExcel(filtered, {
+        departemen: activeAreaFilter !== 'Semua Area' ? activeAreaFilter : '',
+        disusun: user?.name || '',
+      });
+      toast.success('Form IBPR (template Fine-Kinney) diunduh');
+    } catch {
+      toast.error('Gagal membuat file Excel IBPR');
+    }
   };
 
   return (
@@ -538,6 +557,35 @@ export function IbprView() {
               </div>
             )}
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="ib-aktivitas" className={fieldLabelClass}>
+                Aktivitas / Pekerjaan
+              </label>
+              <input
+                id="ib-aktivitas"
+                type="text"
+                value={aktivitas}
+                onChange={(e) => setAktivitas(e.target.value)}
+                placeholder="Pekerjaan yang dinilai"
+                className={fieldInputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="ib-rutin" className={fieldLabelClass}>
+                Rutin / Non-rutin
+              </label>
+              <select
+                id="ib-rutin"
+                value={rutin}
+                onChange={(e) => setRutin(e.target.value as 'Rutin' | 'Non-rutin')}
+                className={fieldInputClass}
+              >
+                <option value="Rutin">Rutin</option>
+                <option value="Non-rutin">Non-rutin</option>
+              </select>
+            </div>
+          </div>
           <div>
             <label htmlFor="ib-bahaya" className={fieldLabelClass}>
               Potensi Bahaya *
@@ -614,7 +662,7 @@ export function IbprView() {
 
           <div>
             <label htmlFor="ib-ctrl" className={fieldLabelClass}>
-              Pengendalian Risiko
+              Pengendalian yang Sudah Ada
             </label>
             <textarea
               id="ib-ctrl"
@@ -625,6 +673,77 @@ export function IbprView() {
               className={fieldInputClass}
             />
           </div>
+
+          <div>
+            <label htmlFor="ib-ctrl-add" className={fieldLabelClass}>
+              Pengendalian Tambahan
+            </label>
+            <textarea
+              id="ib-ctrl-add"
+              rows={3}
+              value={pengendalianTambahan}
+              onChange={(e) => setPengendalianTambahan(e.target.value)}
+              placeholder="Pengendalian lanjutan yang direncanakan"
+              className={fieldInputClass}
+            />
+          </div>
+
+          <fieldset className="space-y-3 rounded-xl border border-[var(--border-default)] p-3.5">
+            <legend className="px-1 text-xs font-semibold text-[var(--text-primary)]">
+              Penilaian Fine-Kinney (P × F × S)
+            </legend>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                ['P Awal', pAwal, setPAwal, P_SCALE],
+                ['F Awal', fAwal, setFAwal, F_SCALE],
+                ['S Awal', sAwal, setSAwal, S_SCALE],
+              ] as const).map(([label, val, setter, scale]) => (
+                <div key={label} className="min-w-0">
+                  <label className={fieldLabelClass}>{label}</label>
+                  <select
+                    aria-label={label}
+                    value={val}
+                    onChange={(e) => setter(Number(e.target.value))}
+                    className={fieldInputClass}
+                  >
+                    {scale.map((o) => (
+                      <option key={o.v} value={o.v}>{o.label}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+            <p className="font-mono text-[11px] text-[var(--text-muted)]">
+              Risiko Awal R = {(pAwal * fAwal * sAwal).toFixed(2).replace('.', ',')} — {fineKinneyLevel(pAwal * fAwal * sAwal)}
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                ['P Sisa', pSisa, setPSisa, P_SCALE],
+                ['F Sisa', fSisa, setFSisa, F_SCALE],
+                ['S Sisa', sSisa, setSSisa, S_SCALE],
+              ] as const).map(([label, val, setter, scale]) => (
+                <div key={label} className="min-w-0">
+                  <label className={fieldLabelClass}>{label}</label>
+                  <select
+                    aria-label={label}
+                    value={val}
+                    onChange={(e) => setter(e.target.value === '' ? '' : Number(e.target.value))}
+                    className={fieldInputClass}
+                  >
+                    <option value="">— belum dinilai —</option>
+                    {scale.map((o) => (
+                      <option key={o.v} value={o.v}>{o.label}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+            {pSisa !== '' && fSisa !== '' && sSisa !== '' && (
+              <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                Risiko Sisa R = {(pSisa * fSisa * sSisa).toFixed(2).replace('.', ',')} — {fineKinneyLevel(pSisa * fSisa * sSisa)}
+              </p>
+            )}
+          </fieldset>
 
           <div className="pt-2 flex justify-end gap-2">
             <Button

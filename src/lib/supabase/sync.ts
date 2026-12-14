@@ -176,18 +176,29 @@ export async function loadFromSupabase(
         })
       ),
       yearHours,
-      ibpr: (ibprRes.data || []).map(
-        (r): IbprRecord => ({
+      ibpr: (ibprRes.data || []).map((r): IbprRecord => {
+        // Field Fine-Kinney dikemas di akhir kolom pengendalian (tabel lama tanpa kolom baru)
+        const raw = r.pengendalian || '';
+        const marker = '\n[IBPR-FK]';
+        const idx = raw.lastIndexOf(marker);
+        let extra: Partial<IbprRecord> = {};
+        let pengendalian = raw;
+        if (idx >= 0) {
+          try { extra = JSON.parse(raw.slice(idx + marker.length)); } catch { extra = {}; }
+          pengendalian = raw.slice(0, idx);
+        }
+        return {
           id: r.id,
           area: r.area,
           bahaya: r.bahaya,
           risiko: r.risiko,
           frekuensi: r.frekuensi,
           keparahan: r.keparahan,
-          pengendalian: r.pengendalian || '',
+          pengendalian,
           contoh: Boolean(r.is_sample),
-        })
-      ),
+          ...extra,
+        };
+      }),
       apd: (apdRes.data || []).map(
         (r): ApdItem => ({
           id: r.id,
@@ -424,7 +435,16 @@ export async function syncNormalizedToSupabase(
         risiko: r.risiko,
         frekuensi: r.frekuensi,
         keparahan: r.keparahan,
-        pengendalian: r.pengendalian || '',
+        pengendalian:
+          (r.pengendalianAda ?? r.pengendalian ?? '') +
+          '\n[IBPR-FK]' +
+          JSON.stringify({
+            aktivitas: r.aktivitas, rutin: r.rutin,
+            pengendalianAda: r.pengendalianAda,
+            pengendalianTambahan: r.pengendalianTambahan,
+            pAwal: r.pAwal, fAwal: r.fAwal, sAwal: r.sAwal,
+            pSisa: r.pSisa, fSisa: r.fSisa, sSisa: r.sSisa,
+          }),
         is_sample: Boolean(r.contoh),
       }))
     ),
