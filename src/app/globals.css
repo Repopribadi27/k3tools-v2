@@ -759,6 +759,40 @@ html.light[data-palette='studio'] {
 .k3-nav-scroll:hover::-webkit-scrollbar-thumb { background: var(--border-strong); }
 .k3-nav-scroll::-webkit-scrollbar-track { background: transparent; }
 
+/* Header desktop: bukan pita kosong — wadah transparan tembus klik,
+   utilitas kanan jadi satu pill melayang sebahasa sidebar (14 Des 2026).
+   better-layout: konten mengalir di bawah chrome; better-ui: radius
+   konsentris + satu bayangan nav; anti-slop: tanpa dekorasi baru. */
+@media (min-width: 1024px) {
+  .k3-shell-header {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    pointer-events: none;
+    justify-content: flex-end;
+    padding-inline: 0;
+  }
+  .k3-shell-header .k3-scroll-hairline { display: none; }
+  .k3-header-utils {
+    pointer-events: auto;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: var(--header-scrolled-bg);
+    box-shadow: var(--nav-pill-shadow);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+  html.light[data-palette='studio'] .k3-header-utils {
+    border-color: var(--nav-pill-border);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .k3-header-utils { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
+}
+
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
 html.k3-outdoor {
   --border-subtle: rgba(236, 245, 246, 0.16);

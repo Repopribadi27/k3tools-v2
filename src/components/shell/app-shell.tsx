@@ -639,12 +639,12 @@ export function AppShell({
             <motion.div
               style={{ scaleX }}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-8 bottom-0 h-[1.5px] origin-left rounded-full bg-gradient-to-r from-[var(--hood-highlight)]/75 via-white/85 to-[var(--hood-highlight-strong)]/75 opacity-85"
+              className="k3-scroll-hairline pointer-events-none absolute inset-x-8 bottom-0 h-[1.5px] origin-left rounded-full bg-gradient-to-r from-[var(--hood-highlight)]/75 via-white/85 to-[var(--hood-highlight-strong)]/75 opacity-85"
             />
           )}
 
           {/* Left: Hamburger (mobile) + White Circular Emblem Lockup */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 lg:hidden">
             <button
               type="button"
               onClick={() => {
@@ -810,7 +810,7 @@ export function AppShell({
           </nav>
 
           {/* Right Cluster: Frosted Search + Alerts + Emergency + Theme + Avatar */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="k3-header-utils flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
