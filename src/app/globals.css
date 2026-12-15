@@ -832,6 +832,25 @@ html.light[data-palette='studio'] {
      lewat mask di keempat sisi sehingga tidak ada tepi yang terlihat.
      Tinggi strip 54px = tinggi pill utilitas; keduanya sejajar garis
      atas rel (header lg tanpa padding vertikal). */
+  /* Warna strip mengikuti permukaan di bawahnya: di posisi atas strip
+     berada di atas hood hero yang GELAP di tema terang Carbon/Petrol/
+     Garnet, jadi token teks biasa (gelap) tenggelam — pakai token
+     hero-fg/hero-dim yang memang dirancang kontras di atas hood
+     (Studio terang hood-nya terang dan hero-fg-nya gelap, tetap pas).
+     Saat scroll, selubung sewarna kanvas lahir di belakang teks,
+     jadi warna kembali ke token teks biasa. */
+  .k3-context-strip {
+    --strip-primary: var(--hero-fg);
+    --strip-secondary: var(--hero-dim);
+    --strip-muted: var(--hero-dim);
+    --strip-border: color-mix(in srgb, var(--hero-fg) 28%, transparent);
+  }
+  .k3-context-strip[data-scrolled] {
+    --strip-primary: var(--text-primary);
+    --strip-secondary: var(--text-secondary);
+    --strip-muted: var(--text-muted);
+    --strip-border: var(--border-strong);
+  }
   .k3-context-strip::before {
     content: '';
     position: absolute;
@@ -853,6 +872,7 @@ html.light[data-palette='studio'] {
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   .k3-header-utils { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
   .k3-context-strip::before { transition: opacity 300ms var(--ease-out); }
+  .k3-context-strip, .k3-context-strip * { transition: color 300ms var(--ease-out), background-color 300ms var(--ease-out); }
 }
 
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */

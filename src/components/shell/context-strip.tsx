@@ -65,12 +65,12 @@ function WibClock() {
       title="Waktu Indonesia Barat (WIB)"
       className="hidden shrink-0 flex-col justify-center whitespace-nowrap leading-none min-[1150px]:flex"
     >
-      <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+      <span className="text-[11px] font-medium text-[var(--strip-secondary)]">
         {date}
       </span>
-      <span className="mt-1 font-mono text-[13px] font-semibold tabular-nums tracking-tight text-[var(--text-primary)]">
+      <span className="mt-1 font-mono text-[13px] font-semibold tabular-nums tracking-tight text-[var(--strip-primary)]">
         {time}
-        <span className="ml-1.5 text-[10px] font-medium text-[var(--text-muted)]">
+        <span className="ml-1.5 text-[10px] font-medium text-[var(--strip-muted)]">
           WIB
         </span>
       </span>
@@ -168,10 +168,10 @@ export function ContextStrip({
           transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
           className="flex min-w-0 flex-col justify-center leading-none"
         >
-          <span className="block text-[11px] font-medium text-[var(--text-secondary)]">
+          <span className="block text-[11px] font-medium text-[var(--strip-secondary)]">
             {activeNav?.group ?? 'K3Tools'}
           </span>
-          <span className="mt-1 block truncate font-display text-[19px] font-semibold leading-[1.05] tracking-[-0.01em] text-[var(--text-primary)]">
+          <span className="mt-1 block truncate font-display text-[19px] font-semibold leading-[1.05] tracking-[-0.01em] text-[var(--strip-primary)]">
             {activeNav?.label ?? 'K3Tools'}
           </span>
         </motion.span>
@@ -179,7 +179,7 @@ export function ContextStrip({
 
       <span
         aria-hidden="true"
-        className="hidden h-8 w-px shrink-0 bg-[var(--border-strong)] min-[1150px]:block"
+        className="hidden h-8 w-px shrink-0 bg-[var(--strip-border)] min-[1150px]:block"
       />
       <WibClock />
 
@@ -189,7 +189,7 @@ export function ContextStrip({
         <>
           <span
             aria-hidden="true"
-            className="hidden h-8 w-px shrink-0 bg-[var(--border-strong)] 2xl:block"
+            className="hidden h-8 w-px shrink-0 bg-[var(--strip-border)] 2xl:block"
           />
           <div className="pointer-events-auto hidden shrink-0 items-center gap-4 2xl:flex">
             <AnimatePresence initial={false}>
@@ -212,10 +212,10 @@ export function ContextStrip({
                     className="relative top-[-1px] h-[7px] w-[7px] shrink-0 self-center rounded-full"
                     style={{ backgroundColor: item.dot }}
                   />
-                  <span className="font-display text-[15px] font-semibold tabular-nums text-[var(--text-primary)]">
+                  <span className="font-display text-[15px] font-semibold tabular-nums text-[var(--strip-primary)]">
                     {item.count}
                   </span>
-                  <span className="text-[12px] font-medium text-[var(--text-secondary)] underline-offset-4 transition-colors duration-150 group-hover:text-[var(--text-primary)] group-hover:underline">
+                  <span className="text-[12px] font-medium text-[var(--strip-secondary)] underline-offset-4 transition-colors duration-150 group-hover:text-[var(--strip-primary)] group-hover:underline">
                     {item.label}
                   </span>
                 </motion.button>
