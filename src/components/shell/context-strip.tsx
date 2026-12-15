@@ -1,25 +1,21 @@
-'use client';
-
 /**
- * Strip konteks kiri atas (desktop) — redesain editorial 14 Des 2026
- * atas kritik Rizki: versi pill blur + chip pastel terasa AI slop.
+ * Strip konteks kiri atas (desktop) — redesain final 15 Des 2026.
  *
- * Arah: komposisi tipografi tanpa kotak. Nama modul display Bricolage
- * dengan grupnya sebagai baris kecil di atas, hairline vertikal, jam
- * mono dua baris, status kritis sebagai titik warna + angka + kata.
- * Tidak ada kapsul, tidak ada ikon generik, tidak ada badge bertumpuk;
- * aksen warna hanya titik status. Di atas, strip murni teks di kanvas
- * tanpa permukaan apa pun; keterbacaan saat scroll dijaga selubung
- * sewarna kanvas yang hanya muncul ketika halaman bergeser, terkurung
- * di belakang teks (globals.css .k3-context-strip::before) dan memudar
- * di semua tepi — tanpa blur, tanpa pita, tidak menyeberang ke rel.
+ * Riwayat: versi pill blur + chip pastel ditolak AI slop; versi teks
+ * editorial tanpa kotak + selubung scroll terbaca patch terang kasar
+ * menimpa hood gelap ("apaan bentuknya malah kaya gini"). Final:
+ * permukaan melayang yang sama persis bahasanya dengan pill utilitas
+ * kanan (globals.css .k3-context-strip) — pasangan simetris kiri
+ * konteks, kanan utilitas, tinggi sama 54px, tanpa perubahan
+ * permukaan/warna saat scroll.
  *
- * taste/hallmark/impeccable: satu ide, label sentence-case tanpa
- * tracked capitals, warna lewat token, dekorasi nol — semua angka
- * data nyata. better-typography: hierarki lewat ukuran+berat,
- * tabular-nums untuk jam/angka. better-layout: grup dipisah ruang
- * lapang, hairline hanya antar grup besar. better-motion: ganti
- * modul fade+naik 180ms, status fade; reduced-motion dihormati.
+ * Isi tetap editorial ringkas: grup kecil + nama modul display,
+ * hairline vertikal, jam mono dua baris, status kritis titik warna +
+ * angka + kata. Tanpa chip pastel, tanpa ikon generik; aksen warna
+ * hanya titik status. better-layout: grup dipisah ruang + hairline,
+ * kontrol melayang konten mengalir. better-ui: satu bahasa permukaan
+ * dan bayangan dengan pill utilitas. better-motion: ganti modul
+ * fade+naik 180ms, status fade; reduced-motion dihormati.
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -63,7 +59,7 @@ function WibClock() {
     <span
       aria-hidden="true"
       title="Waktu Indonesia Barat (WIB)"
-      className="hidden shrink-0 flex-col justify-center whitespace-nowrap leading-none min-[1150px]:flex"
+      className="hidden shrink-0 flex-col justify-center whitespace-nowrap leading-none min-[1400px]:flex"
     >
       <span className="text-[11px] font-medium text-[var(--strip-secondary)]">
         {date}
@@ -90,11 +86,9 @@ interface StatusItem {
 export function ContextStrip({
   activeModule,
   onSelectModule,
-  scrolled = false,
 }: {
   activeModule: ModuleSlug;
   onSelectModule: (slug: ModuleSlug) => void;
-  scrolled?: boolean;
 }) {
   const { db } = useHse();
   const reduceMotion = useReducedMotion();
@@ -154,7 +148,6 @@ export function ContextStrip({
 
   return (
     <div
-      data-scrolled={scrolled || undefined}
       className="k3-context-strip pointer-events-none relative hidden h-[54px] min-w-0 shrink items-center gap-5 lg:flex"
       aria-label="Konteks modul aktif"
     >
@@ -179,7 +172,7 @@ export function ContextStrip({
 
       <span
         aria-hidden="true"
-        className="hidden h-8 w-px shrink-0 bg-[var(--strip-border)] min-[1150px]:block"
+        className="hidden h-8 w-px shrink-0 bg-[var(--strip-border)] min-[1400px]:block"
       />
       <WibClock />
 

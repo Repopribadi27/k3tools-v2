@@ -812,7 +812,7 @@ export function AppShell({
 
           {/* Strip konteks melayang kiri (desktop): breadcrumb modul,
               jam WIB, chip status nyata — mengisi ruang kosong header */}
-          <ContextStrip activeModule={activeModule} onSelectModule={onSelectModule} scrolled={scrolled} />
+          <ContextStrip activeModule={activeModule} onSelectModule={onSelectModule} />
 
           {/* Right Cluster: Frosted Search + Alerts + Emergency + Theme + Avatar */}
           <div className="k3-header-utils flex items-center gap-1.5 shrink-0">

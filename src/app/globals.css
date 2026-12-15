@@ -822,57 +822,36 @@ html.light[data-palette='studio'] {
     backdrop-filter: blur(16px) saturate(1.2);
     -webkit-backdrop-filter: blur(16px) saturate(1.2);
   }
-  /* Strip konteks kiri: komposisi tipografi tanpa kotak (redesain
-     editorial 14 Des 2026; harmoni 15 Des 2026 atas kritik Rizki
-     "ga nyambung dan nyatu kurang smooth"). Di posisi atas strip
-     murni teks di kanvas — tanpa permukaan, tanpa pita. Selubung
-     keterbacaan hanya lahir saat halaman bergeser: sewarna kanvas,
-     terkurung di belakang teks (tidak menyeberang gutter 24px ke
-     rel/panel), tanpa backdrop-blur yang mengotori tepi, dan memudar
-     lewat mask di keempat sisi sehingga tidak ada tepi yang terlihat.
-     Tinggi strip 54px = tinggi pill utilitas; keduanya sejajar garis
-     atas rel (header lg tanpa padding vertikal). */
-  /* Warna strip mengikuti permukaan di bawahnya: di posisi atas strip
-     berada di atas hood hero yang GELAP di tema terang Carbon/Petrol/
-     Garnet, jadi token teks biasa (gelap) tenggelam — pakai token
-     hero-fg/hero-dim yang memang dirancang kontras di atas hood
-     (Studio terang hood-nya terang dan hero-fg-nya gelap, tetap pas).
-     Saat scroll, selubung sewarna kanvas lahir di belakang teks,
-     jadi warna kembali ke token teks biasa. */
+  /* Strip konteks kiri: permukaan melayang yang sama persis bahasanya
+     dengan pill utilitas kanan (redesain final 15 Des 2026 atas kritik
+     Rizki "apaan bentuknya malah kaya gini" — selubung/scrim scroll
+     terbaca sebagai patch terang kasar di atas hood gelap). Sekarang
+     pasangan simetris: kiri pill konteks, kanan pill utilitas — kaca
+     blur token yang sama, border sama, bayangan sama, radius penuh,
+     tinggi sama 54px, sejajar garis atas rel. Tidak ada perubahan
+     permukaan/warna saat scroll, jadi tidak ada patch dan tidak ada
+     lompatan. Isi tetap editorial ringkas tanpa chip pastel/ikon
+     generik. Warna teks token hero-fg/hero-dim: dirancang kontras di
+     atas permukaan gelap pill (Carbon/Petrol/Garnet terang maupun
+     semua tema gelap) dan gelap di Studio terang yang pill-nya
+     terang — terbaca di kedelapan palet x tema, atas dan scroll. */
   .k3-context-strip {
     --strip-primary: var(--hero-fg);
     --strip-secondary: var(--hero-dim);
     --strip-muted: var(--hero-dim);
-    --strip-border: color-mix(in srgb, var(--hero-fg) 28%, transparent);
+    --strip-border: color-mix(in srgb, var(--hero-fg) 24%, transparent);
+    padding-inline: 20px;
+    border-radius: 999px;
+    border: 1px solid var(--nav-pill-border);
+    background: var(--header-scrolled-bg);
+    box-shadow: var(--nav-pill-shadow);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
   }
-  .k3-context-strip[data-scrolled] {
-    --strip-primary: var(--text-primary);
-    --strip-secondary: var(--text-secondary);
-    --strip-muted: var(--text-muted);
-    --strip-border: var(--border-strong);
-  }
-  .k3-context-strip::before {
-    content: '';
-    position: absolute;
-    inset: -16px -46px -26px -18px;
-    z-index: -1;
-    background: linear-gradient(180deg,
-      color-mix(in srgb, var(--bg-canvas) 94%, transparent) 0%,
-      color-mix(in srgb, var(--bg-canvas) 86%, transparent) 58%,
-      transparent 100%);
-    /* Mask elips: memudar organik ke semua sisi, bukan persegi pudar
-       yang tepinya masih terbaca sebagai patch. */
-    mask-image: radial-gradient(115% 135% at 50% 38%, black 52%, transparent 98%);
-    -webkit-mask-image: radial-gradient(115% 135% at 50% 38%, black 52%, transparent 98%);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .k3-context-strip[data-scrolled]::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   .k3-header-utils { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
-  .k3-context-strip::before { transition: opacity 300ms var(--ease-out); }
-  .k3-context-strip, .k3-context-strip * { transition: color 300ms var(--ease-out), background-color 300ms var(--ease-out); }
+  .k3-context-strip { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
 }
 
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */
