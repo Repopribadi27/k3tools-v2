@@ -8,8 +8,10 @@ import {
   CheckCircle2,
   Cloud,
   HardDrive,
+  KeyRound,
   Lock,
   Mail,
+  MessageCircle,
   ShieldCheck,
   User,
 } from 'lucide-react';
@@ -24,8 +26,15 @@ import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import { PaletteSwitcher } from '@/components/ui/palette-switcher';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { cn } from '@/lib/utils';
+import { WA_ACCESS_URL, verifyActivationKey } from '@/lib/access';
 
-export function LoginScreen() {
+export function LoginScreen({
+  initialMode = 'login',
+  onBackToLanding,
+}: {
+  initialMode?: 'login' | 'signup';
+  onBackToLanding?: () => void;
+} = {}) {
   const {
     theme,
     toggleTheme,
@@ -35,10 +44,13 @@ export function LoginScreen() {
     enterLocalDemo,
   } = useHse();
 
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [secretKey, setSecretKey] = useState('');
+  const [demoOpen, setDemoOpen] = useState(false);
+  const [demoKey, setDemoKey] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [okMsg, setOkMsg] = useState('');
@@ -55,6 +67,11 @@ export function LoginScreen() {
           setErrorMsg(res.message || 'Gagal masuk ke akun Supabase.');
         }
       } else {
+        const gate = await verifyActivationKey(secretKey);
+        if (!gate.ok) {
+          setErrorMsg(gate.message || 'Secret key aktivasi tidak valid.');
+          return;
+        }
         const res = await signUpWithSupabase(name, email, password);
         if (!res.ok) {
           setErrorMsg(res.message || 'Gagal membuat akun baru.');
@@ -63,6 +80,22 @@ export function LoginScreen() {
           setMode('login');
         }
       }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDemo() {
+    setErrorMsg('');
+    setOkMsg('');
+    setLoading(true);
+    try {
+      const gate = await verifyActivationKey(demoKey);
+      if (!gate.ok) {
+        setErrorMsg(gate.message || 'Secret key aktivasi tidak valid.');
+        return;
+      }
+      enterLocalDemo();
     } finally {
       setLoading(false);
     }
@@ -358,6 +391,50 @@ export function LoginScreen() {
                 </div>
               </div>
 
+
+              <AnimatePresence initial={false}>
+                {mode === 'signup' && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <label htmlFor="auth-secret" className={fieldLabelClass}>
+                      Secret Key Aktivasi
+                    </label>
+                    <div className="relative">
+                      <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                      <input
+                        id="auth-secret"
+                        type="text"
+                        required
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={secretKey}
+                        onChange={(e) => setSecretKey(e.target.value.toUpperCase())}
+                        placeholder="K3T-XXXX-XXXX-XXXX-XXXX"
+                        className={cn(fieldInputClass, 'pl-9 font-mono uppercase tracking-wide')}
+                      />
+                    </div>
+                    <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+                      K3Tools adalah workspace pribadi. Pendaftaran memerlukan
+                      secret key dari pemiliknya.{' '}
+                      <a
+                        href={WA_ACCESS_URL}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Minta akses via WhatsApp
+                      </a>
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <Button
                 type="submit"
                 size="lg"
@@ -386,23 +463,68 @@ export function LoginScreen() {
               </div>
             </div>
 
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              onClick={() => enterLocalDemo()}
-              className="w-full"
-            >
-              <HardDrive className="h-4 w-4 text-[var(--accent)]" />
-              <span>Masuk Mode Offline / Demo Instan</span>
-            </Button>
+            {!demoOpen ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                onClick={() => setDemoOpen(true)}
+                className="w-full"
+              >
+                <HardDrive className="h-4 w-4 text-[var(--accent)]" />
+                <span>Mode Offline (perlu secret key)</span>
+              </Button>
+            ) : (
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="demo-secret" className={fieldLabelClass}>
+                    Secret Key Aktivasi untuk Mode Offline
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                    <input
+                      id="demo-secret"
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={demoKey}
+                      onChange={(e) => setDemoKey(e.target.value.toUpperCase())}
+                      placeholder="K3T-XXXX-XXXX-XXXX-XXXX"
+                      className={cn(fieldInputClass, 'pl-9 font-mono uppercase tracking-wide')}
+                    />
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="lg"
+                  disabled={loading || !demoKey.trim()}
+                  onClick={handleDemo}
+                  className="w-full"
+                >
+                  <HardDrive className="h-4 w-4 text-[var(--accent)]" />
+                  <span>{loading ? 'Memverifikasi...' : 'Aktifkan & Masuk Mode Offline'}</span>
+                </Button>
+              </div>
+            )}
 
             <p className="mt-4 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
               Mode Offline menyimpan data lokal di browser Anda (cocok untuk area
-              pabrik tanpa sinyal). Anda tetap dapat mengekspor backup JSON kapan
-              saja.
+              pabrik tanpa sinyal) dan tetap memerlukan secret key aktivasi.
+              Anda dapat mengekspor backup JSON kapan saja.
             </p>
           </div>
+          {onBackToLanding && (
+            <p className="mt-5 text-center text-xs text-[var(--text-muted)]">
+              <button
+                type="button"
+                onClick={onBackToLanding}
+                className="font-semibold text-[var(--accent)] underline-offset-2 hover:underline cursor-pointer"
+              >
+                ← Kembali ke halaman utama
+              </button>
+            </p>
+          )}
         </BlurFade>
       </div>
     </div>

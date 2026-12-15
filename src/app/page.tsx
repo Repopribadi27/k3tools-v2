@@ -6,6 +6,7 @@ import { useHse } from '@/lib/store/hse-store';
 import { NAV_MODULES } from '@/lib/hse/navigation';
 import { useSmoothScroll } from '@/components/providers/smooth-scroll-provider';
 import { LoginScreen } from '@/components/auth/login-screen';
+import { LandingPage } from '@/components/landing/landing-page';
 import { AppShell } from '@/components/shell/app-shell';
 import { ShiftHandoverDrawer } from '@/components/shell/shift-handover-drawer';
 import { K3Logo } from '@/components/ui/primitives';
@@ -50,6 +51,13 @@ export default function HomePage() {
     return new URLSearchParams(window.location.search).get('shift') || '';
   });
   const [handoverOpen, setHandoverOpen] = useState(false);
+  const [publicView, setPublicView] = useState<'landing' | 'login' | 'signup'>(() => {
+    if (typeof window === 'undefined') return 'landing';
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('daftar')) return 'signup';
+    if (params.has('masuk')) return 'login';
+    return 'landing';
+  });
 
   if (!authReady) {
     return (
@@ -63,7 +71,21 @@ export default function HomePage() {
   }
 
   if (!user) {
-    return <LoginScreen />;
+    if (publicView === 'landing') {
+      return (
+        <LandingPage
+          onLogin={() => setPublicView('login')}
+          onSignup={() => setPublicView('signup')}
+        />
+      );
+    }
+    return (
+      <LoginScreen
+        key={publicView}
+        initialMode={publicView}
+        onBackToLanding={() => setPublicView('landing')}
+      />
+    );
   }
 
   const clearDeepLinkUrl = () => {
