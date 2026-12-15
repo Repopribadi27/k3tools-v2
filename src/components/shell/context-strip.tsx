@@ -28,32 +28,27 @@ import type { ModuleSlug } from '@/types/hse';
 /** Jam WIB live — komponen terpisah agar interval 1 detik tidak
  *  me-render ulang seluruh shell. Dua baris sejajar blok modul. */
 function WibClock() {
-  const [now, setNow] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
-    setNow(new Date());
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
   const time = now
-    ? now
-        .toLocaleTimeString('id-ID', {
-          timeZone: 'Asia/Jakarta',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
-        .replace(/\./g, ':')
-    : '--:--:--';
-  const date = now
-    ? now.toLocaleDateString('id-ID', {
-        timeZone: 'Asia/Jakarta',
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      })
-    : '';
+    .toLocaleTimeString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+    .replace(/\./g, ':');
+  const date = now.toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
 
   return (
     <span

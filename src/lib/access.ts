@@ -1,7 +1,10 @@
 // Akses K3Tools bersifat terbatas (aktivasi). Nomor WhatsApp pemilik
-// diisi lewat env NEXT_PUBLIC_WA_NUMBER (format 628xxxxxxxxxx) di Vercel;
-// selama kosong, tautan memakai placeholder wa.me tanpa nomor.
-const waNumber = (process.env.NEXT_PUBLIC_WA_NUMBER || '').replace(/[^0-9]/g, '');
+// default nomor publik Rizki (sama dengan porto rizkisyah.my.id);
+// dapat ditimpa lewat env NEXT_PUBLIC_WA_NUMBER (format 628xxxxxxxxxx).
+const waNumber = (process.env.NEXT_PUBLIC_WA_NUMBER || '6289523651632').replace(
+  /[^0-9]/g,
+  ''
+);
 
 const waText = encodeURIComponent(
   'Halo, saya ingin meminta akses aktivasi K3Tools. Nama: ... Keperluan: ...'

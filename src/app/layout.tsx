@@ -30,9 +30,25 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://k3tools.my.id'),
   title: 'K3Tools — Sistem Manajemen & Telemetry HSE Indonesia',
   description:
     'Platform manajemen K3 & HSE modern: inspeksi lapangan, pelaporan temuan, statistik FR/SR/Safe-T PER.03/MEN/1998, matriks IBPR, stok APD, permit to work, APAR, dan kepatuhan regulasi dengan sinkronisasi Supabase.',
+  openGraph: {
+    type: 'website',
+    locale: 'id_ID',
+    url: 'https://k3tools.my.id',
+    siteName: 'K3Tools',
+    title: 'K3Tools — Sistem Manajemen K3 & HSE Indonesia',
+    description:
+      '18 modul K3 dalam satu workspace: IBPR Fine-Kinney, temuan/CAPA, APAR, permit to work, inspeksi, dan analitik. Akses aktivasi lewat pemilik.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'K3Tools — Sistem Manajemen K3 & HSE Indonesia',
+    description:
+      '18 modul K3 dalam satu workspace. Akses aktivasi lewat pemilik.',
+  },
 };
 
 export const viewport: Viewport = {

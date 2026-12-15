@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { NAV_MODULES, TOP_DOMAIN_NAV } from '@/lib/hse/navigation';
-import { daysUntil, todayIso } from '@/lib/hse/calculations';
+import { daysUntil } from '@/lib/hse/calculations';
 import { useHse } from '@/lib/store/hse-store';
 import { cn } from '@/lib/utils';
 import { K3Logo } from '@/components/ui/primitives';
@@ -71,25 +71,36 @@ export function NavSidebar({
   const reduceMotion = useReducedMotion();
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
-  const today = todayIso();
 
   const activeDomain =
     TOP_DOMAIN_NAV.find((d) => d.slugs.includes(activeModule)) || TOP_DOMAIN_NAV[0];
 
   /* Riwayat modul terakhir dibuka (nyata, tersimpan lokal) */
-  const [recent, setRecent] = useState<ModuleSlug[]>([]);
+  const [recentAll, setRecentAll] = useState<ModuleSlug[]>(() => {
+    try {
+      const raw = JSON.parse(
+        localStorage.getItem(RECENT_KEY) || '[]'
+      ) as ModuleSlug[];
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  });
+  const [prevModule, setPrevModule] = useState(activeModule);
+  if (prevModule !== activeModule) {
+    setPrevModule(activeModule);
+    setRecentAll((prev) =>
+      [activeModule, ...prev.filter((s) => s !== activeModule)].slice(0, 6)
+    );
+  }
   useEffect(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]') as ModuleSlug[];
-      setRecent(Array.isArray(raw) ? raw.filter((s) => s !== activeModule) : []);
-      const next = [activeModule, ...(Array.isArray(raw) ? raw : []).filter((s) => s !== activeModule)].slice(0, 6);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      localStorage.setItem(RECENT_KEY, JSON.stringify(recentAll));
     } catch {
       /* abaikan */
     }
-    // hanya saat modul berganti
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeModule]);
+  }, [recentAll]);
+  const recent = recentAll.filter((s) => s !== activeModule);
 
   const counts = useMemo(() => {
     const open = db.findings.filter((f) => f.status === 'Open').length;
@@ -117,7 +128,7 @@ export function NavSidebar({
       kecelakaan: db.incidents.length,
     };
     return { open, proses, closed, auditTerjadwal, perModule };
-  }, [db, today]);
+  }, [db]);
 
   const recentSlug = recent[0];
   const recentLabel = recentSlug

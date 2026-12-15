@@ -1130,8 +1130,8 @@ export function AppShell({
         className={cn(
           'mx-auto w-full min-w-0 max-w-[1400px] flex-1',
           density === 'compact'
-            ? 'px-3.5 pt-2 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-16 lg:px-8'
-            : 'px-3.5 pt-3 pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-20 lg:px-8 lg:pt-4'
+            ? 'px-3.5 pt-2 pb-[calc(9.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-16 lg:px-8'
+            : 'px-3.5 pt-3 pb-[calc(9.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-20 lg:px-8 lg:pt-4'
         )}
       >
         {/* Mobile Active Module Chip Strip when outside Dashboard */}

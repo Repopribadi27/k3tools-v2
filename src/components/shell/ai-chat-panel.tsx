@@ -133,9 +133,17 @@ async function askGemini(
 }
 
 export function AiChatPanel() {
-  const { db, user } = useHse();
+  const { db, user, authReady } = useHse();
   const [open, setOpen] = useState(false);
-  const [apiKey, setApiKey] = useState('');
+  const [apiKey, setApiKey] = useState(() => {
+    try {
+      return typeof window === 'undefined'
+        ? ''
+        : (localStorage.getItem(KEY_STORAGE) ?? '');
+    } catch {
+      return '';
+    }
+  });
   const [keyDraft, setKeyDraft] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -144,13 +152,6 @@ export function AiChatPanel() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    try {
-      setApiKey(localStorage.getItem(KEY_STORAGE) ?? '');
-    } catch {
-      /* abaikan */
-    }
-  }, []);
 
   const summary = useMemo(() => {
     try {
@@ -223,7 +224,7 @@ export function AiChatPanel() {
     [apiKey, busy, messages, summary]
   );
 
-  if (!user) return null;
+  if (!authReady || !user) return null;
 
   return (
     <>

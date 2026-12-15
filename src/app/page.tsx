@@ -5,31 +5,98 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useHse } from '@/lib/store/hse-store';
 import { NAV_MODULES } from '@/lib/hse/navigation';
 import { useSmoothScroll } from '@/components/providers/smooth-scroll-provider';
-import { LoginScreen } from '@/components/auth/login-screen';
-import { LandingPage } from '@/components/landing/landing-page';
+import dynamic from 'next/dynamic';
 import { AppShell } from '@/components/shell/app-shell';
 import { ShiftHandoverDrawer } from '@/components/shell/shift-handover-drawer';
 import { K3Logo } from '@/components/ui/primitives';
-import { DashboardView } from '@/components/modules/dashboard-view';
-import { InspeksiView } from '@/components/modules/inspeksi-view';
-import { HarianView } from '@/components/modules/harian-view';
-import { TemuanView } from '@/components/modules/temuan-view';
-import { KecelakaanView } from '@/components/modules/kecelakaan-view';
-import { IbprView } from '@/components/modules/ibpr-view';
-import { TbmView } from '@/components/modules/tbm-view';
-import { ApdView, AparView, IzinView } from '@/components/modules/sarana-views';
-import {
-  AuditView,
-  KepatuhanView,
-  ManpowerView,
-  ProgramView,
-} from '@/components/modules/kepatuhan-audit-views';
-import {
-  LaporanView,
-  PengaturanView,
-  RegulasiView,
-} from '@/components/modules/regulasi-laporan-pengaturan-views';
-import { AnalitikView } from '@/components/modules/analitik-view';
+
+// Lazy-load: landing/login/modul berat (recharts, exceljs) tidak ikut
+// bundle awal — hanya dimuat saat benar-benar dibuka.
+const moduleLoading = () => (
+  <div className="flex min-h-[40dvh] items-center justify-center text-sm text-[var(--text-secondary)]">
+    Memuat modul…
+  </div>
+);
+const LoginScreen = dynamic(
+  () => import('@/components/auth/login-screen').then((m) => m.LoginScreen),
+  { loading: moduleLoading }
+);
+const LandingPage = dynamic(
+  () => import('@/components/landing/landing-page').then((m) => m.LandingPage),
+  { loading: moduleLoading }
+);
+const DashboardView = dynamic(
+  () => import('@/components/modules/dashboard-view').then((m) => m.DashboardView),
+  { loading: moduleLoading }
+);
+const InspeksiView = dynamic(
+  () => import('@/components/modules/inspeksi-view').then((m) => m.InspeksiView),
+  { loading: moduleLoading }
+);
+const HarianView = dynamic(
+  () => import('@/components/modules/harian-view').then((m) => m.HarianView),
+  { loading: moduleLoading }
+);
+const TemuanView = dynamic(
+  () => import('@/components/modules/temuan-view').then((m) => m.TemuanView),
+  { loading: moduleLoading }
+);
+const KecelakaanView = dynamic(
+  () => import('@/components/modules/kecelakaan-view').then((m) => m.KecelakaanView),
+  { loading: moduleLoading }
+);
+const IbprView = dynamic(
+  () => import('@/components/modules/ibpr-view').then((m) => m.IbprView),
+  { loading: moduleLoading }
+);
+const TbmView = dynamic(
+  () => import('@/components/modules/tbm-view').then((m) => m.TbmView),
+  { loading: moduleLoading }
+);
+const ApdView = dynamic(
+  () => import('@/components/modules/sarana-views').then((m) => m.ApdView),
+  { loading: moduleLoading }
+);
+const AparView = dynamic(
+  () => import('@/components/modules/sarana-views').then((m) => m.AparView),
+  { loading: moduleLoading }
+);
+const IzinView = dynamic(
+  () => import('@/components/modules/sarana-views').then((m) => m.IzinView),
+  { loading: moduleLoading }
+);
+const AuditView = dynamic(
+  () => import('@/components/modules/kepatuhan-audit-views').then((m) => m.AuditView),
+  { loading: moduleLoading }
+);
+const KepatuhanView = dynamic(
+  () => import('@/components/modules/kepatuhan-audit-views').then((m) => m.KepatuhanView),
+  { loading: moduleLoading }
+);
+const ManpowerView = dynamic(
+  () => import('@/components/modules/kepatuhan-audit-views').then((m) => m.ManpowerView),
+  { loading: moduleLoading }
+);
+const ProgramView = dynamic(
+  () => import('@/components/modules/kepatuhan-audit-views').then((m) => m.ProgramView),
+  { loading: moduleLoading }
+);
+const LaporanView = dynamic(
+  () => import('@/components/modules/regulasi-laporan-pengaturan-views').then((m) => m.LaporanView),
+  { loading: moduleLoading }
+);
+const PengaturanView = dynamic(
+  () => import('@/components/modules/regulasi-laporan-pengaturan-views').then((m) => m.PengaturanView),
+  { loading: moduleLoading }
+);
+const RegulasiView = dynamic(
+  () => import('@/components/modules/regulasi-laporan-pengaturan-views').then((m) => m.RegulasiView),
+  { loading: moduleLoading }
+);
+const AnalitikView = dynamic(
+  () => import('@/components/modules/analitik-view').then((m) => m.AnalitikView),
+  { loading: moduleLoading }
+);
 import type { ModuleSlug } from '@/types/hse';
 
 export default function HomePage() {

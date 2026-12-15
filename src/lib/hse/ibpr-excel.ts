@@ -1,6 +1,6 @@
 // Ekspor IBPR persis template resmi Form_IBPR__HIRA.xlsx (Fine-Kinney P×F×S).
 // 3 sheet: 'Form IBPR', 'Risiko', 'Contoh Pengisian'.
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
 import type { IbprRecord } from '@/types/hse';
 
 export const P_SCALE = [
@@ -357,6 +357,7 @@ export async function exportIbprExcel(
   records: IbprRecord[],
   kop: { departemen?: string; lokasi?: string; disusun?: string },
 ) {
+  const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   const tanggal = new Date().toLocaleDateString('id-ID', {
     day: 'numeric', month: 'long', year: 'numeric',

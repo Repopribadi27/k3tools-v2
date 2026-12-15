@@ -202,7 +202,6 @@ export function RiskBadge({ category }: { category: RiskCategory | string }) {
     },
   };
   const cfg = styles[category] || styles.Sedang;
-  const Icon = cfg.Icon;
   return (
     <span
       className={cn(
