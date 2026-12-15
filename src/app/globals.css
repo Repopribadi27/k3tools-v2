@@ -814,38 +814,45 @@ html.light[data-palette='studio'] {
     pointer-events: auto;
     padding: 6px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.18);
+    /* Satu bahasa permukaan dengan sidebar: border token nav, bukan
+       putih literal yang hilang di tema terang. */
+    border: 1px solid var(--nav-pill-border);
     background: var(--header-scrolled-bg);
     box-shadow: var(--nav-pill-shadow);
     backdrop-filter: blur(16px) saturate(1.2);
     -webkit-backdrop-filter: blur(16px) saturate(1.2);
   }
-  html.light[data-palette='studio'] .k3-header-utils {
-    border-color: var(--nav-pill-border);
-  }
   /* Strip konteks kiri: komposisi tipografi tanpa kotak (redesain
-     editorial 14 Des 2026, kritik Rizki "jangan ai slop"). Keterbacaan
-     saat konten mengalir di bawahnya dijaga selubung gradien sewarna
-     kanvas yang memudar di semua tepi + blur sangat tipis — tidak ada
-     tepi kotak yang terlihat, teks terasa langsung di kanvas. */
+     editorial 14 Des 2026; harmoni 15 Des 2026 atas kritik Rizki
+     "ga nyambung dan nyatu kurang smooth"). Di posisi atas strip
+     murni teks di kanvas — tanpa permukaan, tanpa pita. Selubung
+     keterbacaan hanya lahir saat halaman bergeser: sewarna kanvas,
+     terkurung di belakang teks (tidak menyeberang gutter 24px ke
+     rel/panel), tanpa backdrop-blur yang mengotori tepi, dan memudar
+     lewat mask di keempat sisi sehingga tidak ada tepi yang terlihat.
+     Tinggi strip 54px = tinggi pill utilitas; keduanya sejajar garis
+     atas rel (header lg tanpa padding vertikal). */
   .k3-context-strip::before {
     content: '';
     position: absolute;
-    inset: -22px -36px -22px -28px;
+    inset: -16px -46px -26px -18px;
     z-index: -1;
-    background: linear-gradient(90deg,
-      color-mix(in srgb, var(--bg-canvas) 88%, transparent) 0%,
-      color-mix(in srgb, var(--bg-canvas) 78%, transparent) 72%,
+    background: linear-gradient(180deg,
+      color-mix(in srgb, var(--bg-canvas) 94%, transparent) 0%,
+      color-mix(in srgb, var(--bg-canvas) 86%, transparent) 58%,
       transparent 100%);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    mask-image: linear-gradient(180deg, transparent 0%, black 26%, black 74%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 26%, black 74%, transparent 100%);
+    /* Mask elips: memudar organik ke semua sisi, bukan persegi pudar
+       yang tepinya masih terbaca sebagai patch. */
+    mask-image: radial-gradient(115% 135% at 50% 38%, black 52%, transparent 98%);
+    -webkit-mask-image: radial-gradient(115% 135% at 50% 38%, black 52%, transparent 98%);
+    opacity: 0;
     pointer-events: none;
   }
+  .k3-context-strip[data-scrolled]::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
   .k3-header-utils { transition: box-shadow 250ms var(--ease-out), background-color 250ms var(--ease-out); }
+  .k3-context-strip::before { transition: opacity 300ms var(--ease-out); }
 }
 
 /* Mode Kontras Luar Ruang (Outdoor Field Contrast Boost) */

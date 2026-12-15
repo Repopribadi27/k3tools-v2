@@ -629,7 +629,7 @@ export function AppShell({
       <div className="no-print sticky top-0 z-30 pl-[max(0.625rem,env(safe-area-inset-left,0px))] pr-[max(0.625rem,env(safe-area-inset-right,0px))] sm:px-6 lg:px-6 pt-[calc(0.65rem+env(safe-area-inset-top,0px))] lg:pt-4 pb-1 pointer-events-none">
         <header
           className={cn(
-            'pointer-events-auto relative z-50 mx-auto flex max-w-[1400px] k3-shell-header items-center justify-between gap-2.5 rounded-full px-2.5 py-2 sm:px-3.5 transition-[background-color,border-color,box-shadow] duration-250',
+            'pointer-events-auto relative z-50 mx-auto flex max-w-[1400px] k3-shell-header items-center justify-between gap-2.5 rounded-full px-2.5 py-2 sm:px-3.5 lg:px-0 lg:py-0 transition-[background-color,border-color,box-shadow] duration-250',
             scrolled
               ? 'border border-white/18 bg-[var(--header-scrolled-bg)] shadow-[0_14px_34px_-12px_rgba(6,24,29,0.5)] backdrop-blur-xl'
               : 'border border-transparent bg-transparent'
@@ -812,7 +812,7 @@ export function AppShell({
 
           {/* Strip konteks melayang kiri (desktop): breadcrumb modul,
               jam WIB, chip status nyata — mengisi ruang kosong header */}
-          <ContextStrip activeModule={activeModule} onSelectModule={onSelectModule} />
+          <ContextStrip activeModule={activeModule} onSelectModule={onSelectModule} scrolled={scrolled} />
 
           {/* Right Cluster: Frosted Search + Alerts + Emergency + Theme + Avatar */}
           <div className="k3-header-utils flex items-center gap-1.5 shrink-0">

@@ -8,9 +8,11 @@
  * dengan grupnya sebagai baris kecil di atas, hairline vertikal, jam
  * mono dua baris, status kritis sebagai titik warna + angka + kata.
  * Tidak ada kapsul, tidak ada ikon generik, tidak ada badge bertumpuk;
- * aksen warna hanya titik status. Keterbacaan saat scroll dijaga
- * selubung gradien sewarna kanvas yang memudar di tepi (globals.css
- * .k3-context-strip::before) — bukan permukaan kotak.
+ * aksen warna hanya titik status. Di atas, strip murni teks di kanvas
+ * tanpa permukaan apa pun; keterbacaan saat scroll dijaga selubung
+ * sewarna kanvas yang hanya muncul ketika halaman bergeser, terkurung
+ * di belakang teks (globals.css .k3-context-strip::before) dan memudar
+ * di semua tepi — tanpa blur, tanpa pita, tidak menyeberang ke rel.
  *
  * taste/hallmark/impeccable: satu ide, label sentence-case tanpa
  * tracked capitals, warna lewat token, dekorasi nol — semua angka
@@ -88,9 +90,11 @@ interface StatusItem {
 export function ContextStrip({
   activeModule,
   onSelectModule,
+  scrolled = false,
 }: {
   activeModule: ModuleSlug;
   onSelectModule: (slug: ModuleSlug) => void;
+  scrolled?: boolean;
 }) {
   const { db } = useHse();
   const reduceMotion = useReducedMotion();
@@ -150,7 +154,8 @@ export function ContextStrip({
 
   return (
     <div
-      className="k3-context-strip pointer-events-none relative hidden min-w-0 items-center gap-5 pl-1 lg:flex"
+      data-scrolled={scrolled || undefined}
+      className="k3-context-strip pointer-events-none relative hidden h-[54px] min-w-0 shrink items-center gap-5 lg:flex"
       aria-label="Konteks modul aktif"
     >
       {/* Blok modul: grup kecil di atas, nama display di bawah */}
@@ -161,12 +166,12 @@ export function ContextStrip({
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -5 }}
           transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-          className="flex shrink-0 flex-col justify-center leading-none"
+          className="flex min-w-0 flex-col justify-center leading-none"
         >
           <span className="block text-[11px] font-medium text-[var(--text-secondary)]">
             {activeNav?.group ?? 'K3Tools'}
           </span>
-          <span className="mt-1 block truncate font-display text-[19px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+          <span className="mt-1 block truncate font-display text-[19px] font-semibold leading-[1.05] tracking-[-0.01em] text-[var(--text-primary)]">
             {activeNav?.label ?? 'K3Tools'}
           </span>
         </motion.span>
