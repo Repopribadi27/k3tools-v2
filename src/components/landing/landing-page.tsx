@@ -126,10 +126,12 @@ const LANDING_CSS = `/* ============ TOKENS ============ */
     linear-gradient(135deg,#0d151d 0%,var(--graphite) 48%,var(--graphite-2) 100%);
   padding:56px 52px;box-shadow:0 34px 64px -34px rgba(9,16,13,.55);
 }.k3l .closing-row{display:flex;justify-content:space-between;align-items:flex-end;gap:44px;flex-wrap:wrap}.k3l .closing h2{font-size:clamp(32px,4vw,50px);max-width:620px}.k3l .closing .c-sub{color:#b7c7be;font-size:16px;max-width:540px;margin-top:18px}.k3l .closing-cta{display:flex;flex-direction:column;align-items:flex-end;gap:14px}.k3l .closing-cta .cta-note{font-size:13px;color:#8fa39a}.k3l footer{margin-top:64px;border-top:1px solid var(--hairline-2);padding:38px 4px 112px}.k3l .cc-grid>*,.k3l .matrix-layout>*,.k3l .radar-layout>*,.k3l .reg-layout>*,.k3l .field-layout>*,.k3l .chat-layout>*,.k3l .trend-card>*{min-width:0}.k3l .foot-row{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}.k3l .foot-brand{display:flex;align-items:center;gap:14px}.k3l .foot-brand .fb-lambang{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--hairline);display:grid;place-items:center}.k3l .foot-brand .fb-lambang svg{width:34px;height:34px}.k3l .foot-brand .fb-name{font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.1}.k3l .foot-brand .fb-tag{font-size:12.5px;color:var(--muted)}.k3l .foot-links{display:flex;gap:6px;flex-wrap:wrap}.k3l .foot-links a{padding:10px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);transition:color .2s,background .2s}.k3l .foot-links a:hover{color:var(--ink);background:#e9f0eb}.k3l .foot-base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:30px;padding-top:22px;border-top:1px solid var(--hairline);font-size:13px;color:var(--faint)}/* ============ FAB + BOTTOM NAV ============ */
+.k3l .fab-wa{
   position:fixed;right:26px;bottom:26px;z-index:65;display:inline-flex;align-items:center;gap:11px;
-  height:54px;padding:0 22px 0 12px;background:#fff;color:var(--ink);border:1px solid var(--hairline);
+  height:54px;padding:0 22px 0 10px;background:#fff;color:var(--ink);border:1px solid var(--hairline);
   border-radius:999px;font-weight:800;font-size:14.5px;box-shadow:0 22px 42px -16px rgba(9,16,13,.4);
   transition:transform .2s var(--ease),box-shadow .2s;
+}.k3l .fab-wa:hover{transform:translateY(-3px);box-shadow:0 28px 48px -16px rgba(9,16,13,.45)}.k3l .fab-wa:active{transform:scale(.97)}.k3l .fab-wa .fw-ic{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}.k3l .fab-wa .fw-ic svg{width:19px;height:19px}.k3l .bottom-nav{
   position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:66;display:none;
   background:var(--black);border-radius:999px;padding:8px;gap:2px;box-shadow:0 24px 44px -16px rgba(9,14,18,.55);
 }.k3l .bottom-nav a{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:#8fa39a}.k3l .bottom-nav a svg{width:22px;height:22px}.k3l .bottom-nav a.active{background:#1f2a33;color:#fff}
@@ -137,12 +139,176 @@ const LANDING_CSS = `/* ============ TOKENS ============ */
 /* ============ RESPONSIVE ============ */
 @media (max-width:1240px){.k3l .kpi-mosaic{grid-template-columns:1.3fr 1fr 1fr}.k3l .kpi-black{grid-column:span 3}.k3l .kpi-gauge{flex-direction:column;align-items:flex-start;gap:14px}.k3l .siaga-list{grid-template-columns:1fr 1fr}.k3l .mod-grid{grid-template-columns:repeat(2,1fr)}.k3l .flow-row{grid-template-columns:repeat(3,1fr)}.k3l .flow-row::before{display:none}
 }
-}
 @media (max-width:720px){.k3l .hero{padding:32px 24px 28px;border-radius:28px}.k3l .hero-top{flex-direction:column;align-items:flex-start;gap:28px}.k3l .hero-cta{align-items:flex-start;width:100%}.k3l .hero-cta .btn{width:100%;justify-content:space-between}.k3l .hero-cta .btn-outline{justify-content:center}.k3l .kpi-mosaic{grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}.k3l .kpi-gauge{grid-column:span 2;flex-direction:row;align-items:center}.k3l .kpi-mosaic .kpi:nth-child(4){grid-column:span 2}.k3l .kpi-black{grid-column:span 2}.k3l .siaga-list{grid-template-columns:1fr}.k3l .kpi .k-num{font-size:34px}.k3l .cc-card,.k3l .matrix-card{padding:24px 20px}.k3l .incident-tiles{grid-template-columns:repeat(2,1fr)}.k3l .mod-grid{grid-template-columns:1fr}.k3l .flow-row{grid-template-columns:1fr}.k3l .ba-card{grid-template-columns:1fr;gap:18px}.k3l .ba-arrow{transform:rotate(90deg);justify-self:center}.k3l .mrow{grid-template-columns:52px repeat(5,1fr);gap:6px}.k3l .axis-x{grid-template-columns:52px repeat(5,1fr);gap:6px}.k3l .mcell{min-height:56px;padding:9px;border-radius:13px;justify-content:center;min-width:0}.k3l .mcell .mc-score{font-size:18px}.k3l .mcell .mc-level{display:none}.k3l .mrow-lab{font-size:10.5px}.k3l .axis-x span{font-size:10px}.k3l .closing{padding:40px 26px;margin-top:80px}.k3l .closing-row{flex-direction:column;align-items:flex-start;gap:30px}.k3l .closing-cta{align-items:flex-start;width:100%}.k3l .closing-cta .btn{width:100%;justify-content:space-between}.k3l .closing-cta .btn-outline{justify-content:center}.k3l .pill-brand{padding:6px 16px 6px 8px}.k3l .pill-brand .pb-lambang{width:36px;height:36px}.k3l .pill-brand .pb-lambang svg{width:29px;height:29px}.k3l .pill-brand .pb-name{font-size:17px}.k3l .bubble{max-width:94%}.k3l .stat-card .s-num{font-size:36px}.k3l .radar-row{padding:16px}.k3l .sync-card{position:static;margin:18px auto 0;max-width:300px}.k3l .phone-stage{flex-direction:column;align-items:center}
 }
 @media (max-width:480px){.k3l .ba-card{padding:20px}.k3l .ba-panel{padding:16px}.k3l .ba-tag{flex-wrap:wrap;row-gap:8px}.k3l .chat-head{padding:16px 18px;flex-wrap:wrap;row-gap:10px}.k3l .chat-head .badge{margin-left:0}.k3l .matrix-card{padding:22px 16px}.k3l .matrix-wrap{grid-template-columns:18px 1fr;gap:8px}.k3l .mrow{grid-template-columns:44px repeat(5,1fr);gap:5px}.k3l .axis-x{grid-template-columns:44px repeat(5,1fr);gap:5px}.k3l .mcell .mc-score{font-size:17px}
 }
+/* ============ IMPROVE 17 DES: HERO HIDUP, GALERI, STRIP, KALKULATOR ============ */
+.k3l{color-scheme:light}
+.k3l .hero-stage{position:relative;margin-top:52px;perspective:1500px}
+.k3l .hero-stage::before{content:"";position:absolute;inset:8% 12% -6%;background:radial-gradient(closest-side,rgba(47,191,113,.30),transparent);filter:blur(38px);pointer-events:none}
+.k3l .hero-float{position:relative;animation:k3l-floaty 7s ease-in-out infinite alternate}
+@keyframes k3l-floaty{from{transform:translateY(0)}to{transform:translateY(-9px)}}
+.k3l .browser-frame{position:relative;max-width:1070px;margin:0 auto;background:#0a0f14;border:1px solid rgba(255,255,255,.16);border-radius:22px;padding-bottom:10px;box-shadow:0 54px 90px -38px rgba(0,0,0,.75);transform:rotateX(3.5deg) rotateY(-1.6deg);transition:transform .7s var(--ease)}
+.k3l .browser-frame:hover{transform:rotateX(0deg) rotateY(0deg)}
+.k3l .browser-bar{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.k3l .browser-bar .bdots{display:flex;gap:7px;flex:none}
+.k3l .browser-bar .bdots i{width:11px;height:11px;border-radius:50%}
+.k3l .browser-bar .url-pill{flex:0 1 360px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px 16px;font-family:var(--font-mono);font-size:12px;color:#b7c7be;white-space:nowrap;overflow:hidden}
+.k3l .browser-bar .url-pill svg{width:12px;height:12px;flex:none;color:var(--green)}
+.k3l .browser-bar .btag{flex:none;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#72857a}
+.k3l .browser-frame>img{width:calc(100% - 20px);height:auto;margin:0 10px;border-radius:13px}
+.k3l .float-card{position:absolute;z-index:3;display:flex;align-items:center;gap:13px;background:#fff;color:var(--ink);border-radius:18px;padding:14px 17px;box-shadow:0 30px 54px -22px rgba(0,0,0,.55);max-width:282px}
+.k3l .float-card .fc-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+.k3l .float-card .fc-ic svg{width:21px;height:21px}
+.k3l .float-card .fc-ic.green{background:var(--green-bg);color:var(--green-deep)}
+.k3l .float-card .fc-ic.red{background:var(--red-bg);color:var(--red-deep)}
+.k3l .float-card b{display:block;font-size:13.5px;line-height:1.3}
+.k3l .float-card span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
+.k3l .fc-qr{left:-6px;top:74px;animation:k3l-floaty 6s ease-in-out infinite alternate}
+.k3l .fc-apar{right:-6px;bottom:64px;animation:k3l-floaty 6.8s ease-in-out .8s infinite alternate}
+.k3l .ticker{margin-top:40px;border-top:1px solid rgba(255,255,255,.1);padding-top:20px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.k3l .ticker-track{display:flex;width:max-content;animation:k3l-ticker 38s linear infinite}
+.k3l .ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes k3l-ticker{to{transform:translateX(-50%)}}
+.k3l .ticker-set{display:flex;align-items:center;gap:32px;padding-right:32px;white-space:nowrap;font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#8fa39a}
+.k3l .ticker-set i{width:6px;height:6px;border-radius:2px;background:var(--green);flex:none}
+.k3l .adv-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.k3l .adv-item{position:relative;display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--hairline);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow-soft);transition:transform .35s var(--ease),border-color .35s,box-shadow .35s;overflow:hidden}
+.k3l .adv-item:hover{transform:translateY(-3px);border-color:var(--hairline-2);box-shadow:var(--shadow)}
+.k3l .adv-ic{width:48px;height:48px;border-radius:15px;background:var(--black);color:#fff;display:grid;place-items:center;flex:none}
+.k3l .adv-ic svg{width:22px;height:22px}
+.k3l .adv-num{font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.k3l .adv-lab{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+/* garis aksen menyapu saat hover kartu */
+.k3l .problem-card,.k3l .stat-card,.k3l .secure-card,.k3l .mod-card,.k3l .flow-step{position:relative;overflow:hidden}
+.k3l .problem-card::before,.k3l .stat-card::before,.k3l .secure-card::before,.k3l .mod-card::before,.k3l .flow-step::before,.k3l .adv-item::before{content:"";position:absolute;top:0;left:24px;right:24px;height:3px;border-radius:0 0 5px 5px;background:linear-gradient(90deg,var(--green),rgba(47,191,113,0));transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);z-index:3}
+.k3l .problem-card:hover::before,.k3l .stat-card:hover::before,.k3l .secure-card:hover::before,.k3l .mod-card:hover::before,.k3l .flow-step:hover::before,.k3l .adv-item:hover::before{transform:scaleX(1)}
+/* ikon kartu */
+.k3l .p-head,.k3l .f-top{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.k3l .p-ic,.k3l .s-ic{width:46px;height:46px;border-radius:14px;background:var(--card-grey);display:grid;place-items:center;color:var(--ink);flex:none}
+.k3l .p-ic svg,.k3l .s-ic svg{width:22px;height:22px}
+.k3l .f-ic{width:40px;height:40px;border-radius:12px;background:var(--card-grey);display:grid;place-items:center;color:var(--ink);flex:none}
+.k3l .f-ic svg{width:20px;height:20px}
+.k3l .s-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.k3l .mod-card .m-left{display:flex;align-items:center;gap:13px;min-width:0}
+.k3l .mod-card .m-ic{width:42px;height:42px;border-radius:13px;background:var(--card-grey);display:grid;place-items:center;color:var(--ink);flex:none;transition:background .3s,color .3s}
+.k3l .mod-card .m-ic svg{width:21px;height:21px}
+.k3l .mod-card:hover .m-ic,.k3l .mod-card.open .m-ic{background:var(--black);color:#fff}
+/* galeri layar asli */
+.k3l .gal-card{padding:28px}
+.k3l .gal-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.k3l .gal-head .gh-title{font-family:var(--font-display);font-size:22px;font-weight:700}
+.k3l .gal-head .gh-sub{color:var(--muted);font-size:14px;margin-top:4px}
+.k3l .gal-theme{display:inline-flex;background:#e7eee9;border-radius:999px;padding:4px;flex:none}
+.k3l .gal-theme button{height:44px;padding:0 20px;border-radius:999px;font-weight:700;font-size:14px;color:#3d4f46;transition:background .25s,color .25s}
+.k3l .gal-theme button.on{background:var(--black);color:#fff}
+.k3l .gal-theme button:active{transform:scale(.97)}
+.k3l .gal-stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--hairline);background:#0a0f14}
+.k3l .gal-stage img{width:100%;height:auto;transition:opacity .35s var(--ease),transform .6s var(--ease)}
+.k3l .gal-stage img.swap{opacity:0;transform:scale(1.012)}
+.k3l .gal-progress{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--green);z-index:4}
+.k3l .gal-progress.running{width:100%;transition:width 4.5s linear}
+.k3l .gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--black);display:grid;place-items:center;box-shadow:0 16px 32px -14px rgba(9,16,13,.5);transition:transform .2s var(--ease),background .2s}
+.k3l .gal-nav svg{width:19px;height:19px}
+.k3l .gal-nav:hover{background:#fff;transform:translateY(-50%) scale(1.06)}
+.k3l .gal-nav:active{transform:translateY(-50%) scale(.95)}
+.k3l .gal-prev{left:16px}.k3l .gal-next{right:16px}
+.k3l .gal-count{position:absolute;right:16px;top:16px;z-index:5;background:rgba(5,10,8,.72);color:#fff;font-family:var(--font-mono);font-size:12px;font-weight:700;padding:7px 13px;border-radius:999px}
+.k3l .gal-caption{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-top:24px}
+.k3l .gal-caption h3{font-size:23px}
+.k3l .gal-caption .gc-desc{color:var(--muted);font-size:15px;margin-top:9px;max-width:620px}
+.k3l .gal-points{list-style:none;display:flex;flex-direction:column;gap:9px;min-width:250px}
+.k3l .gal-points li{font-size:13.5px;color:var(--ink-2);padding-left:19px;position:relative;font-weight:600}
+.k3l .gal-points li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:2.5px;background:var(--green)}
+.k3l .gal-thumbs{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:24px}
+.k3l .gal-thumb{position:relative;border-radius:14px;overflow:hidden;border:2px solid transparent;padding:0;min-height:44px;background:#0a0f14;text-align:left;transition:transform .3s var(--ease),border-color .3s}
+.k3l .gal-thumb img{width:100%;height:66px;object-fit:cover;object-position:top center;opacity:.72;transition:opacity .3s}
+.k3l .gal-thumb span{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(5,10,8,.88));padding:16px 7px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k3l .gal-thumb:hover{transform:translateY(-3px)}
+.k3l .gal-thumb:hover img{opacity:1}
+.k3l .gal-thumb[aria-selected="true"]{border-color:var(--green-deep)}
+.k3l .gal-thumb[aria-selected="true"] img{opacity:1}
+/* blok mobile dua HP asli */
+.k3l .mobile-duo{position:relative;margin-top:26px;display:grid;grid-template-columns:1fr 1.15fr;gap:36px;align-items:center;background:linear-gradient(135deg,#0d151d,#16202a);color:#fff;border-radius:28px;padding:44px;overflow:hidden;box-shadow:var(--shadow)}
+.k3l .mobile-duo::before{content:"";position:absolute;inset:auto -10% -55% 40%;height:340px;background:radial-gradient(closest-side,rgba(47,191,113,.32),transparent);filter:blur(30px);pointer-events:none}
+.k3l .mobile-duo h3{font-size:clamp(24px,2.6vw,32px);max-width:420px;position:relative}
+.k3l .mobile-duo .md-sub{color:#b7c7be;font-size:15px;margin-top:14px;max-width:440px;position:relative}
+.k3l .duo-points{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:11px;position:relative}
+.k3l .duo-points li{display:flex;gap:11px;align-items:center;font-size:14px;font-weight:600;color:#dbe7df}
+.k3l .duo-points .tick{width:22px;height:22px;border-radius:50%;background:rgba(47,191,113,.18);color:var(--green);display:grid;place-items:center;flex:none}
+.k3l .duo-points .tick svg{width:11px;height:11px}
+.k3l .duo-phones{position:relative;display:flex;justify-content:center;align-items:flex-start}
+.k3l .duo-phone{width:216px;max-width:46%;border-radius:37px;background:#05080b;padding:8px;border:1px solid rgba(255,255,255,.18);box-shadow:0 44px 76px -32px rgba(0,0,0,.8);transition:transform .6s var(--ease)}
+.k3l .duo-phone img{width:100%;height:auto;border-radius:30px}
+.k3l .duo-phone.a{transform:rotate(-4deg) translateY(16px)}
+.k3l .duo-phone.b{transform:rotate(3deg);margin-left:-24px;z-index:1}
+.k3l .duo-phones:hover .duo-phone.a{transform:rotate(-1.5deg) translateY(8px)}
+.k3l .duo-phones:hover .duo-phone.b{transform:rotate(1deg)}
+.k3l .duo-cap{position:relative;text-align:center;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#72857a;margin-top:18px}
+/* kalkulator skor risiko mini */
+.k3l .calc-card{margin-top:22px;display:grid;grid-template-columns:1.15fr 1fr;gap:38px;align-items:center}
+.k3l .calc-card h3{font-size:22px}
+.k3l .calc-card .calc-sub{color:var(--muted);font-size:14.5px;margin-top:9px;max-width:540px}
+.k3l .calc-row{margin-top:16px}
+.k3l .calc-row label{display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:700;font-size:14px;color:var(--ink-2)}
+.k3l .calc-row label output{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--card-grey);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.k3l .calc-row input[type="range"]{width:100%;height:44px;accent-color:var(--green-deep);cursor:pointer;margin:0}
+.k3l .calc-out{background:var(--black);color:#fff;border-radius:22px;padding:28px}
+.k3l .calc-scores{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.k3l .cs-box .cs-lab{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#8fa39a}
+.k3l .cs-box .cs-val{font-family:var(--font-display);font-size:52px;font-weight:700;line-height:1.05;margin-top:6px}
+.k3l .cs-arrow{width:46px;height:46px;border-radius:50%;background:#1c262f;color:#fff;display:grid;place-items:center;flex:none}
+.k3l .cs-arrow svg{width:19px;height:19px}
+.k3l .calc-out p{color:#9db3a8;font-size:13.5px;margin-top:16px;line-height:1.6}
+/* closing hidup */
+.k3l .closing .lambang-water{position:absolute;right:-76px;top:-76px;width:350px;height:350px;opacity:.13;animation:k3l-spin 90s linear infinite;pointer-events:none}
+@keyframes k3l-spin{to{transform:rotate(360deg)}}
+.k3l .closing-row{position:relative;z-index:1}
+.k3l .closing-stats{position:relative;z-index:1;display:flex;gap:38px;flex-wrap:wrap;margin-top:38px;padding-top:28px;border-top:1px solid rgba(255,255,255,.12)}
+.k3l .closing-stats .cst b{font-family:var(--font-display);font-size:27px;font-weight:700;display:block;line-height:1.1}
+.k3l .closing-stats .cst>span{font-size:12.5px;color:#8fa39a;display:block;margin-top:3px}
+/* breakpoint menengah yang hilang */
+@media (max-width:1100px){
+.k3l .shell{padding:112px 26px 0}.k3l .pill-brand{left:26px}.k3l .pill-util{right:26px}
+.k3l .matrix-layout{grid-template-columns:1fr}.k3l .adv-strip{grid-template-columns:repeat(2,1fr)}
+.k3l .gal-thumbs{grid-template-columns:repeat(4,1fr)}
 }
+@media (max-width:960px){
+.k3l .pill-util .u-link{display:none}
+.k3l .cc-grid,.k3l .radar-layout,.k3l .reg-layout,.k3l .field-layout,.k3l .chat-layout,.k3l .trend-card,.k3l .calc-card,.k3l .mobile-duo{grid-template-columns:1fr}
+.k3l .problem-grid{grid-template-columns:1fr}.k3l .stat-grid{grid-template-columns:repeat(2,1fr)}
+.k3l .secure-grid{grid-template-columns:1fr}.k3l .flow-row{grid-template-columns:repeat(2,1fr)}
+.k3l .kpi-mosaic{grid-template-columns:1fr 1fr}.k3l .kpi-gauge{grid-column:span 2;flex-direction:row;align-items:center}
+.k3l .kpi-black{grid-column:span 2}.k3l .float-card{max-width:252px}.k3l .fc-qr{left:0}.k3l .fc-apar{right:0}
+.k3l .mobile-duo{padding:36px 30px}
+}
+@media (max-width:720px){
+.k3l .shell{padding:104px 16px 0}.k3l .pill-brand{left:16px}.k3l .pill-util{right:16px}
+.k3l .section{padding:72px 0 6px}.k3l .bottom-nav{display:flex}.k3l .fab-wa{display:none}
+.k3l .hero-stage{margin-top:38px}.k3l .browser-frame{transform:none;border-radius:18px}
+.k3l .browser-bar .btag{display:none}.k3l .browser-bar .url-pill{font-size:11px}
+.k3l .hero-float{display:flex;flex-direction:column;gap:12px}
+.k3l .float-card{position:static;max-width:none;animation:none}
+.k3l .gal-card{padding:20px 16px}.k3l .gal-nav{width:44px;height:44px}.k3l .gal-prev{left:10px}.k3l .gal-next{right:10px}
+.k3l .gal-thumb img{height:52px}.k3l .duo-phone{width:176px}.k3l .mobile-duo{padding:30px 22px}
+.k3l .closing-stats{gap:22px}.k3l .closing .lambang-water{width:240px;height:240px;right:-60px;top:-60px}
+.k3l .stat-grid{grid-template-columns:1fr 1fr;gap:14px}.k3l .card{padding:24px 20px}
+}
+@media (max-width:480px){
+.k3l .adv-strip{gap:12px}.k3l .adv-item{padding:16px;gap:12px}.k3l .adv-ic{width:42px;height:42px;border-radius:13px}
+.k3l .adv-num{font-size:21px}.k3l .flow-row{grid-template-columns:1fr}.k3l .gal-thumbs{gap:8px}
+.k3l .gal-thumb span{font-size:9.5px}.k3l .duo-phone{width:158px}.k3l .cs-box .cs-val{font-size:42px}
+.k3l .bottom-nav a{width:48px;height:48px}
+.k3l .kpi-gauge{flex-direction:column;align-items:flex-start;gap:16px}
+.k3l .gauge-wrap,.k3l .gauge-wrap svg{width:104px;height:104px}
+}
+@media (prefers-reduced-motion:reduce){
+.k3l .ticker-track,.k3l .hero-float,.k3l .float-card,.k3l .closing .lambang-water{animation:none!important}
+.k3l .browser-frame,.k3l .duo-phone.a,.k3l .duo-phone.b{transform:none}
+.k3l .gal-progress{display:none}
+}
+
 /* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion:reduce){.k3l,.k3l *,.k3l *::before,.k3l *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}.k3l.js .reveal{opacity:1;transform:none}.k3l.js .enter{animation:none}.k3l .live-dot{animation:none}
 }`;
@@ -164,6 +330,7 @@ const LANDING_HTML = `
   <span class="pb-name">K3Tools</span>
 </a>
 <div class="pill-util">
+  <a class="u-link" href="#galeri">Galeri</a>
   <a class="u-link" href="#modul">Modul</a>
   <a class="u-link" href="#matriks">Matriks IBPR</a>
   <a class="u-link" href="#alur">Alur</a>
@@ -193,6 +360,28 @@ const LANDING_HTML = `
         <a class="btn btn-outline" href="#modul">Lihat 18 Modul</a>
         <a class="btn btn-outline" href="__WA_ACCESS_URL__" target="_blank" rel="noopener noreferrer">Minta Akses via WhatsApp</a>
         <span class="cta-note">Akses privat per akun · aktivasi lewat pemilik</span>
+      </div>
+    </div>
+
+
+    <div class="hero-stage enter" style="--d:.62s">
+      <div class="hero-float">
+        <figure class="browser-frame">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="bdots"><i style="background:#f43f5e"></i><i style="background:#f59e0b"></i><i style="background:#2FBF71"></i></span>
+            <span class="url-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>k3tools.my.id</span>
+            <span class="btag">Layar asli aplikasi</span>
+          </div>
+          <img src="/images/landing/01-dashboard-light-1600.webp" srcset="/images/landing/01-dashboard-light-480.webp 480w, /images/landing/01-dashboard-light-1600.webp 1600w" sizes="(max-width:720px) 92vw, 1040px" width="1600" height="1000" fetchpriority="high" alt="Screenshot asli dasbor K3Tools: skor kesiapan K3, kartu siaga kritis, dan ringkasan modul">
+        </figure>
+        <div class="float-card fc-qr">
+          <span class="fc-ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M13.5 13.5h3v3h-3zM20.5 13.5v.5M13.5 20.5h.5M17.5 17.5h3v3h-3z"/></svg></span>
+          <div><b>Patroli QR — checkpoint selesai</b><span>Gudang B terverifikasi shift pagi · data contoh</span></div>
+        </div>
+        <div class="float-card fc-apar">
+          <span class="fc-ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>
+          <div><b>Tenggat APAR — 6 unit isi ulang</b><span>Radar mengingatkan sebelum lewat · data contoh</span></div>
+        </div>
       </div>
     </div>
 
@@ -239,11 +428,35 @@ const LANDING_HTML = `
         </div>
       </div>
     </div>
+
+    <div class="ticker" role="img" aria-label="Modul dan regulasi K3Tools: inspeksi, CAPA, IBPR, izin kerja, APAR, statistik, patroli QR, radar tenggat, audit SMK3, dan regulasi Kemnaker">
+      <div class="ticker-track"><div class="ticker-set" aria-hidden="true"><span>Inspeksi K3</span><i></i><span>Temuan &amp; CAPA</span><i></i><span>Register IBPR/HIRADC</span><i></i><span>Izin Kerja PTW</span><i></i><span>Register APAR</span><i></i><span>Statistik PER.03</span><i></i><span>Patroli QR</span><i></i><span>Radar Tenggat</span><i></i><span>Audit SMK3</span><i></i><span>UU 1/1970</span><i></i><span>PP 50/2012</span><i></i><span>PER.04/MEN/1980</span><i></i><span>Permenaker 9/2016</span><i></i><span>JDIH Kemnaker</span><i></i></div><div class="ticker-set" aria-hidden="true"><span>Inspeksi K3</span><i></i><span>Temuan &amp; CAPA</span><i></i><span>Register IBPR/HIRADC</span><i></i><span>Izin Kerja PTW</span><i></i><span>Register APAR</span><i></i><span>Statistik PER.03</span><i></i><span>Patroli QR</span><i></i><span>Radar Tenggat</span><i></i><span>Audit SMK3</span><i></i><span>UU 1/1970</span><i></i><span>PP 50/2012</span><i></i><span>PER.04/MEN/1980</span><i></i><span>Permenaker 9/2016</span><i></i><span>JDIH Kemnaker</span><i></i></div></div>
+    </div>
     <div class="hero-foot enter" style="--d:1.06s">
       <span class="data-note">Angka di atas adalah data contoh</span>
       <span class="data-note">UU 1/1970 · PP 50/2012 · PER.04/MEN/1980</span>
     </div>
   </section>
+
+
+  <div class="adv-strip" aria-label="Keunggulan ringkas K3Tools">
+    <div class="adv-item reveal" style="--d:0s">
+      <span class="adv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>
+      <div><div class="adv-num"><span data-count="18">0</span> modul</div><div class="adv-lab">Satu alur data, dari inspeksi sampai laporan</div></div>
+    </div>
+    <div class="adv-item reveal" style="--d:.07s">
+      <span class="adv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 18a2 2 0 0 1 2-2h13"/></svg></span>
+      <div><div class="adv-num"><span data-count="27">0</span> regulasi</div><div class="adv-lab">Regulasi inti K3 terindeks, terhubung JDIH</div></div>
+    </div>
+    <div class="adv-item reveal" style="--d:.14s">
+      <span class="adv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3.5V8h-4.5"/></svg></span>
+      <div><div class="adv-num">Offline + cloud</div><div class="adv-lab">Cache di perangkat, sinkron saat ada sinyal</div></div>
+    </div>
+    <div class="adv-item reveal" style="--d:.21s">
+      <span class="adv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 19.5h16"/></svg></span>
+      <div><div class="adv-num">Excel &amp; PDF</div><div class="adv-lab">Ekspor dan backup data kapan saja</div></div>
+    </div>
+  </div>
 
   <!-- ============ MASALAH ============ -->
   <section class="section" id="masalah" data-name="Masalah Lapangan">
@@ -255,19 +468,19 @@ const LANDING_HTML = `
     </div>
     <div class="problem-grid">
       <article class="card problem-card reveal" style="--d:0s">
-        <div class="p-num">01</div>
+        <div class="p-head"><div class="p-num">01</div><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 14h4"/></svg></span></div>
         <h3>Temuan berhenti di grup pesan</h3>
         <p>Foto kabel terkelupas terkirim ke grup, lalu tenggelam di antara ratusan chat. Tidak ada penanggung jawab, tidak ada tenggat, tidak ada bukti perbaikan. Temuan yang sama muncul lagi bulan berikutnya.</p>
         <div class="p-foot"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Di K3Tools: temuan jadi CAPA bertenggat</div>
       </article>
       <article class="card problem-card reveal" style="--d:.08s">
-        <div class="p-num">02</div>
+        <div class="p-head"><div class="p-num">02</div><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15.5" r="3.4"/><path d="M15.5 13.8v1.7l1.2 1"/></svg></span></div>
         <h3>Tenggat sarana terlewat diam-diam</h3>
         <p>Isi ulang APAR, riksa uji pesawat angkat, MCU berkala, masa berlaku SKP — semuanya punya tanggal. Tanpa radar tenggat, yang pertama menyadari keterlambatan biasanya auditor, bukan tim HSE.</p>
         <div class="p-foot"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Di K3Tools: radar tenggat + pengingat</div>
       </article>
       <article class="card problem-card reveal" style="--d:.16s">
-        <div class="p-num">03</div>
+        <div class="p-head"><div class="p-num">03</div><span class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span></div>
         <h3>Laporan disusun ulang setiap audit</h3>
         <p>Data tersebar di spreadsheet, kertas checklist, dan ingatan petugas. Menjelang audit SMK3 atau rapat P2K3, tim menyalin ulang semuanya dari nol — dan angka antar-laporan sering tidak sama.</p>
         <div class="p-foot"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Di K3Tools: laporan PDF sekali klik</div>
@@ -320,9 +533,9 @@ const LANDING_HTML = `
             </div>
           </div>
           <div class="cc-side">
-            <div class="cc-stat"><div class="cs-num num">197</div><div class="cs-lab">Inspeksi selesai dalam 8 minggu</div></div>
-            <div class="cc-stat"><div class="cs-num num">23</div><div class="cs-lab">Temuan terbuka · 5 melewati tenggat</div></div>
-            <div class="cc-stat dark"><div class="cs-num num">6,4 hari</div><div class="cs-lab">Rata-rata penutupan CAPA bulan ini</div></div>
+            <div class="cc-stat"><div class="cs-num num"><span data-count="197">0</span></div><div class="cs-lab">Inspeksi selesai dalam 8 minggu</div></div>
+            <div class="cc-stat"><div class="cs-num num"><span data-count="23">0</span></div><div class="cs-lab">Temuan terbuka · 5 melewati tenggat</div></div>
+            <div class="cc-stat dark"><div class="cs-num num"><span data-count="6.4" data-dec="1">0,0</span> hari</div><div class="cs-lab">Rata-rata penutupan CAPA bulan ini</div></div>
           </div>
         </div>
       </div>
@@ -334,15 +547,15 @@ const LANDING_HTML = `
             <h4>Insiden tercatat tahun berjalan</h4>
             <p class="v-sub">Setiap kejadian masuk register yang sama, dari near miss sampai LTI</p>
             <div class="incident-tiles">
-              <div class="tile"><div class="t-lab">Near Miss</div><div class="t-num num">148</div><div class="t-sub">Dilaporkan pekerja &amp; patroli</div></div>
-              <div class="tile"><div class="t-lab">First Aid</div><div class="t-num num">21</div><div class="t-sub">Perawatan P3K di tempat</div></div>
-              <div class="tile"><div class="t-lab">Medical Treatment</div><div class="t-num num">6</div><div class="t-sub">Dirujuk ke fasilitas kesehatan</div></div>
-              <div class="tile"><div class="t-lab">LTI</div><div class="t-num num">1</div><div class="t-sub">Hilang waktu kerja, 214 hari lalu</div></div>
+              <div class="tile"><div class="t-lab">Near Miss</div><div class="t-num num"><span data-count="148">0</span></div><div class="t-sub">Dilaporkan pekerja &amp; patroli</div></div>
+              <div class="tile"><div class="t-lab">First Aid</div><div class="t-num num"><span data-count="21">0</span></div><div class="t-sub">Perawatan P3K di tempat</div></div>
+              <div class="tile"><div class="t-lab">Medical Treatment</div><div class="t-num num"><span data-count="6">0</span></div><div class="t-sub">Dirujuk ke fasilitas kesehatan</div></div>
+              <div class="tile"><div class="t-lab">LTI</div><div class="t-num num"><span data-count="1">0</span></div><div class="t-sub">Hilang waktu kerja, 214 hari lalu</div></div>
             </div>
           </div>
           <div class="cc-side">
-            <div class="cc-stat dark"><div class="cs-num num">214 hari</div><div class="cs-lab">Tanpa lost time injury</div></div>
-            <div class="cc-stat"><div class="cs-num num">84%</div><div class="cs-lab">Near miss ditindaklanjuti &lt; 7 hari</div></div>
+            <div class="cc-stat dark"><div class="cs-num num"><span data-count="214">0</span> hari</div><div class="cs-lab">Tanpa lost time injury</div></div>
+            <div class="cc-stat"><div class="cs-num num"><span data-count="84">0</span>%</div><div class="cs-lab">Near miss ditindaklanjuti &lt; 7 hari</div></div>
           </div>
         </div>
       </div>
@@ -361,7 +574,7 @@ const LANDING_HTML = `
             </div>
           </div>
           <div class="cc-side">
-            <div class="cc-stat"><div class="cs-num num">148</div><div class="cs-lab">Near miss tercatat — dasar piramida Anda</div></div>
+            <div class="cc-stat"><div class="cs-num num"><span data-count="148">0</span></div><div class="cs-lab">Near miss tercatat — dasar piramida Anda</div></div>
             <div class="cc-stat dark"><div class="cs-num num">1 : 148</div><div class="cs-lab">Rasio LTI terhadap near miss saat ini</div></div>
           </div>
         </div>
@@ -376,10 +589,69 @@ const LANDING_HTML = `
             <div class="mini-heat" id="miniHeat" role="img" aria-label="Heatmap IBPR 5 kali 5 berisi jumlah bahaya per sel risiko"></div>
           </div>
           <div class="cc-side">
-            <div class="cc-stat"><div class="cs-num num">312</div><div class="cs-lab">Bahaya terdaftar di register IBPR</div></div>
-            <div class="cc-stat dark"><div class="cs-num num">9</div><div class="cs-lab">Risiko ekstrim — pengendalian diprioritaskan</div></div>
+            <div class="cc-stat"><div class="cs-num num"><span data-count="312">0</span></div><div class="cs-lab">Bahaya terdaftar di register IBPR</div></div>
+            <div class="cc-stat dark"><div class="cs-num num"><span data-count="9">0</span></div><div class="cs-lab">Risiko ekstrim — pengendalian diprioritaskan</div></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============ GALERI LAYAR ASLI ============ -->
+  <section class="section" id="galeri" data-name="Galeri Aplikasi">
+    <div class="section-head reveal">
+      <div>
+        <h2>Lihat layarnya, bukan janji-janjinya.</h2>
+        <p class="intro">Delapan layar asli K3Tools — dasbor, register IBPR, statistik, temuan, patroli shift, APAR, regulasi, dan analitik. Ketuk thumbnail untuk berpindah, atau biarkan berjalan sendiri.</p>
+      </div>
+      <p class="side-note">Screenshot aplikasi asli, tema terang dan gelap. Angka di dalam layar adalah data contoh.</p>
+    </div>
+
+    <div class="card gal-card reveal" id="galCard">
+      <div class="gal-head">
+        <div>
+          <div class="gh-title">Galeri Aplikasi</div>
+          <div class="gh-sub">Berhenti saat disentuh atau diarahkan kursor · tombol panah keyboard juga bisa</div>
+        </div>
+        <div class="gal-theme" role="group" aria-label="Tema layar galeri">
+          <button type="button" data-gal-theme="light" class="on" aria-pressed="true">Terang</button>
+          <button type="button" data-gal-theme="dark" aria-pressed="false">Gelap</button>
+        </div>
+      </div>
+      <div class="gal-stage" id="galStage">
+        <img id="galImg" src="/images/landing/01-dashboard-light-1600.webp" srcset="/images/landing/01-dashboard-light-480.webp 480w, /images/landing/01-dashboard-light-1600.webp 1600w" sizes="(max-width:720px) 92vw, 1400px" width="1600" height="1000" loading="lazy" alt="Layar dasbor K3Tools">
+        <span class="gal-count" id="galCount">01 / 08</span>
+        <button type="button" class="gal-nav gal-prev" id="galPrev" aria-label="Layar sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="gal-nav gal-next" id="galNext" aria-label="Layar berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="gal-progress" id="galProgress"></span>
+      </div>
+      <div class="gal-caption" aria-live="polite">
+        <div>
+          <h3 id="galTitle">Dashboard Command Center</h3>
+          <p class="gc-desc" id="galDesc">Skor kesiapan K3, siaga kritis, dan telemetri inspeksi–insiden terbaca dalam satu layar pembuka.</p>
+        </div>
+        <ul class="gal-points" id="galPoints"></ul>
+      </div>
+      <div class="gal-thumbs" id="galThumbs" role="tablist" aria-label="Pilih layar aplikasi"></div>
+    </div>
+
+    <div class="mobile-duo reveal">
+      <div>
+        <h3>Di saku petugas, bukan hanya di meja kantor.</h3>
+        <p class="md-sub">Tampilan ponsel yang sama datanya dengan dasbor desktop — dirancang untuk satu tangan, target sentuh besar, dan tetap jalan tanpa sinyal.</p>
+        <ul class="duo-points">
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Bottom nav dalam jangkauan ibu jari</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Matriks IBPR tetap terbaca di layar kecil</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg></span>Tema terang dan gelap mengikuti perangkat</li>
+        </ul>
+      </div>
+      <div>
+        <div class="duo-phones">
+          <figure class="duo-phone a"><img src="/images/landing/mobile-01-dashboard-light-hd.webp" width="720" height="1560" loading="lazy" alt="Screenshot ponsel asli dasbor K3Tools tema terang"></figure>
+          <figure class="duo-phone b"><img src="/images/landing/mobile-02-ibpr-dark-hd.webp" width="720" height="1560" loading="lazy" alt="Screenshot ponsel asli register IBPR K3Tools tema gelap"></figure>
+        </div>
+        <p class="duo-cap">Layar ponsel asli · dasbor terang &amp; IBPR gelap</p>
       </div>
     </div>
   </section>
@@ -448,6 +720,33 @@ const LANDING_HTML = `
         </div>
       </div>
     </div>
+
+    <div class="card calc-card reveal">
+      <div>
+        <h3>Kalkulator skor risiko mini</h3>
+        <p class="calc-sub">Geser Frekuensi dan Keparahan — matriks di atas ikut berpindah. Lalu uji seberapa jauh pengendalian yang efektif menurunkan skor sisanya.</p>
+        <div class="calc-row">
+          <label for="calcF">Frekuensi <output id="calcFVal">4 · Sering</output></label>
+          <input type="range" id="calcF" min="1" max="5" step="1" value="4" aria-label="Frekuensi kejadian, 1 sampai 5">
+        </div>
+        <div class="calc-row">
+          <label for="calcK">Keparahan <output id="calcKVal">3 · Berat</output></label>
+          <input type="range" id="calcK" min="1" max="5" step="1" value="3" aria-label="Keparahan dampak, 1 sampai 5">
+        </div>
+        <div class="calc-row">
+          <label for="calcE">Efektivitas pengendalian <output id="calcEVal">60%</output></label>
+          <input type="range" id="calcE" min="0" max="90" step="10" value="60" aria-label="Efektivitas pengendalian, 0 sampai 90 persen">
+        </div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <div class="calc-scores">
+          <div class="cs-box"><div class="cs-lab">Skor awal</div><div class="cs-val" id="calcScore">12</div><span class="badge orange" id="calcLevel">Risiko Tinggi</span></div>
+          <span class="cs-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <div class="cs-box"><div class="cs-lab">Skor sisa</div><div class="cs-val" id="calcResidual">5</div><span class="badge amber" id="calcResLevel">Risiko Sedang</span></div>
+        </div>
+        <p id="calcNote">Ilustrasi sederhana: skor sisa = skor awal setelah pengendalian. Di register IBPR K3Tools, penilaian akhirnya tetap diverifikasi petugas HSE di lapangan.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ============ ALUR KERJA ============ -->
@@ -461,27 +760,27 @@ const LANDING_HTML = `
 
     <div class="flow-row">
       <article class="flow-step reveal" style="--d:0s">
-        <div class="f-num">1</div>
+        <div class="f-top"><div class="f-num">1</div><span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5h6M9 13l2 2 4-4"/></svg></span></div>
         <h3>Inspeksi</h3>
         <p>Checklist terstruktur per area dan sarana, dilengkapi foto bukti langsung dari lapangan.</p>
       </article>
       <article class="flow-step reveal" style="--d:.07s">
-        <div class="f-num">2</div>
+        <div class="f-top"><div class="f-num">2</div><span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/></svg></span></div>
         <h3>Temuan</h3>
         <p>Kondisi tidak aman tercatat dengan lokasi, tingkat risiko, dan foto kondisi awal.</p>
       </article>
       <article class="flow-step reveal" style="--d:.14s">
-        <div class="f-num">3</div>
+        <div class="f-top"><div class="f-num">3</div><span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/></svg></span></div>
         <h3>CAPA</h3>
         <p>Tindakan perbaikan dan pencegahan ditetapkan: penanggung jawab, tenggat, dan prioritas.</p>
       </article>
       <article class="flow-step reveal" style="--d:.21s">
-        <div class="f-num">4</div>
+        <div class="f-top"><div class="f-num">4</div><span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span></div>
         <h3>Verifikasi</h3>
         <p>Foto sesudah perbaikan dibandingkan dengan kondisi awal sebelum temuan ditutup.</p>
       </article>
       <article class="flow-step reveal" style="--d:.28s">
-        <div class="f-num">5</div>
+        <div class="f-top"><div class="f-num">5</div><span class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h5M10 17h5"/></svg></span></div>
         <h3>Laporan</h3>
         <p>Rekap temuan, statistik, dan laporan P2K3 terbit dari data yang sama — siap cetak PDF.</p>
       </article>
@@ -545,7 +844,7 @@ const LANDING_HTML = `
 
       <div class="card-black radar-focus reveal" style="--d:.1s">
         <span class="badge red"><span class="dot"></span>Paling kritis</span>
-        <div class="rf-num num">3 <small>hari lewat</small></div>
+        <div class="rf-num num"><span data-count="3">0</span> <small>hari lewat</small></div>
         <h3 style="font-size:21px;margin-top:10px">APAR Gudang B belum diisi ulang</h3>
         <p>Enam unit APAR powder melewati jadwal isi ulang. Selama belum tertangani, area gudang bahan mudah terbakar ini tercatat sebagai risiko terbuka di command center.</p>
         <a class="btn btn-white" href="#" data-k3l-login="1" style="margin-top:26px">Buka Register APAR
@@ -567,26 +866,26 @@ const LANDING_HTML = `
 
     <div class="stat-grid">
       <article class="card stat-card reveal" style="--d:0s">
-        <div class="s-abbr">FR · FREQUENCY RATE</div>
-        <div class="s-num">1,24</div>
+        <div class="s-head"><div class="s-abbr">FR · FREQUENCY RATE</div><span class="s-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span></div>
+        <div class="s-num"><span data-count="1.24" data-dec="2">0,00</span></div>
         <h3>Tingkat kekerapan</h3>
         <p>Jumlah kecelakaan hilang waktu kerja per sejuta jam kerja orang.</p>
       </article>
       <article class="card stat-card reveal" style="--d:.07s">
-        <div class="s-abbr">SR · SEVERITY RATE</div>
-        <div class="s-num">8,40</div>
+        <div class="s-head"><div class="s-abbr">SR · SEVERITY RATE</div><span class="s-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg></span></div>
+        <div class="s-num"><span data-count="8.40" data-dec="2">0,00</span></div>
         <h3>Tingkat keparahan</h3>
         <p>Hari kerja hilang per sejuta jam kerja orang, termasuk beban hari menurut tabel PER.03.</p>
       </article>
       <article class="card stat-card reveal" style="--d:.14s">
-        <div class="s-abbr">ALTR</div>
-        <div class="s-num">0,62</div>
+        <div class="s-head"><div class="s-abbr">ALTR</div><span class="s-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span></div>
+        <div class="s-num"><span data-count="0.62" data-dec="2">0,00</span></div>
         <h3>Rata-rata hari hilang</h3>
         <p>Rata-rata hari kerja yang hilang untuk setiap kecelakaan yang terjadi.</p>
       </article>
       <article class="card stat-card reveal" style="--d:.21s">
-        <div class="s-abbr">SAFE-T SCORE</div>
-        <div class="s-num">−0,84</div>
+        <div class="s-head"><div class="s-abbr">SAFE-T SCORE</div><span class="s-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/></svg></span></div>
+        <div class="s-num">−<span data-count="0.84" data-dec="2">0,00</span></div>
         <h3>Perubahan kinerja</h3>
         <p>Perbandingan FR periode ini terhadap periode sebelumnya; negatif berarti membaik.</p>
       </article>
@@ -820,10 +1119,16 @@ const LANDING_HTML = `
 
   <!-- ============ CLOSING CTA ============ -->
   <section class="closing reveal" id="mulai" data-name="Mulai">
+    <svg class="lambang-water" aria-hidden="true"><use href="#lambang-k3"/></svg>
     <div class="closing-row">
       <div>
         <h2>Satu dasbor untuk seluruh siklus K3 Anda.</h2>
         <p class="c-sub">Inspeksi pagi, CAPA yang tertutup tepat waktu, tenggat yang tidak lagi terlewat, dan laporan yang terbit dari data yang sama. K3Tools dibangun dan dipakai untuk praktik HSE sehari-hari di Indonesia.</p>
+        <div class="closing-stats">
+          <div class="cst"><b><span data-count="18">0</span> modul</b><span>operasional sampai laporan</span></div>
+          <div class="cst"><b><span data-count="27">0</span> regulasi</b><span>inti K3 terindeks di aplikasi</span></div>
+          <div class="cst"><b>Offline + cloud</b><span>tetap jalan tanpa sinyal</span></div>
+        </div>
       </div>
       <div class="closing-cta">
         <a class="btn btn-white" href="#" data-k3l-login="1">Masuk ke K3Tools
@@ -846,6 +1151,7 @@ const LANDING_HTML = `
         </div>
       </div>
       <nav class="foot-links" aria-label="Tautan seksi">
+        <a href="#galeri">Galeri</a>
         <a href="#dasbor">Command Center</a>
         <a href="#modul">18 Modul</a>
         <a href="#matriks">Matriks IBPR</a>
@@ -861,6 +1167,11 @@ const LANDING_HTML = `
   </footer>
 </main>
 
+
+<a class="fab-wa" href="__WA_ACCESS_URL__" target="_blank" rel="noopener noreferrer" aria-label="Minta akses K3Tools via WhatsApp">
+  <span class="fw-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+  Minta Akses
+</a>
 
 <nav class="bottom-nav" aria-label="Navigasi seksi">
   <a href="#beranda" data-spy="beranda" class="active" aria-label="Beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></a>
@@ -880,6 +1191,7 @@ function initLanding(root: HTMLElement): () => void {
     Array.from(root.querySelectorAll<T>(s));
 
 const RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let calcReady = false;
 
 /* ================= DATA MODUL ================= */
 const MODULES = [
@@ -903,6 +1215,28 @@ const MODULES = [
  {g:"sistem",n:"Asisten K3",f:"Panel tanya jawab regulasi dan bantuan menyusun draf HIRADC/JSA dari konteks data Anda.",r:"Panel AI",d:["Membaca ringkasan temuan dan tenggat terbuka","Draf HIRADC/JSA masuk register","Alat bantu — bukan pengganti Ahli K3"]}
 ];
 
+
+const MODULE_ICONS = [
+ '<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.6" fill="currentColor" stroke="none"/>',
+ '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5h6M9 13l2 2 4-4"/>',
+ '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>',
+ '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.5v.5"/>',
+ '<path d="M3 12h4l3 8 4-16 3 8h4"/>',
+ '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>',
+ '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 7M21 20a6 6 0 0 0-4-5.6"/>',
+ '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 14l2 2 4-4"/>',
+ '<path d="M5 17a7 7 0 0 1 5-6.7V7h4v3.3A7 7 0 0 1 19 17"/><path d="M3 20.5h18"/>',
+ '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ '<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 16l2 2 4-4"/>',
+ '<circle cx="12" cy="9" r="6"/><path d="m9.5 9 2 2 3.5-4M8.5 14 7 21l5-2.5L17 21l-1.5-7"/>',
+ '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+ '<path d="M5 4a2 2 0 0 1 2-2h13v18H7a2 2 0 0 0-2 2z"/><path d="M5 18a2 2 0 0 1 2-2h13"/>',
+ '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h5M10 17h5"/>',
+ '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3.5V8h-4.5"/>',
+ '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 14h4"/>'
+];
+
 const modGrid = $("#modGrid");
 MODULES.forEach(function(m, i){
   const card = document.createElement("article");
@@ -913,7 +1247,7 @@ MODULES.forEach(function(m, i){
   card.innerHTML =
     '<button class="mod-hit" aria-expanded="false" aria-label="Rincian modul ' + m.n + '"></button>' +
     '<div class="mod-body">' +
-      '<div class="m-top"><span class="m-idx">' + String(i + 1).padStart(2, "0") + ' / 18</span>' +
+      '<div class="m-top"><span class="m-left"><span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + MODULE_ICONS[i] + '</svg></span><span class="m-idx">' + String(i + 1).padStart(2, "0") + ' / 18</span></span>' +
       '<span class="m-plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></div>' +
       "<h3>" + m.n + "</h3>" +
       '<p class="m-fn">' + m.f + "</p>" +
@@ -1002,6 +1336,7 @@ function selectCell(f: number, k: number, btn: HTMLElement){
   mdControls.innerHTML = CONTROLS[lv[0]].map(function(c, i){
     return "<li><b>" + (i + 1) + "</b>" + c + "</li>";
   }).join("");
+  if (calcReady) syncCalcFromMatrix(f, k);
 }
 for (let f = 5; f >= 1; f--) {
   (function(f: number){
@@ -1088,15 +1423,19 @@ function growBars(){
   if (bars) requestAnimationFrame(function(){ bars.classList.add("grown"); });
 }
 function countUp(el: HTMLElement){
-  const target = parseInt(el.dataset.count ?? "0", 10);
-  if (RM) { el.textContent = String(target); return; }
+  if (el.dataset.counted) return;
+  el.dataset.counted = "1";
+  const target = parseFloat(el.dataset.count ?? "0");
+  const dec = parseInt(el.dataset.dec ?? "0", 10);
+  const fmt = function(v: number){ return v.toFixed(dec).replace(".", ","); };
+  if (RM) { el.textContent = fmt(target); return; }
   let start: number | null = null;
   const dur = 1300;
   function step(ts: number){
     if (!start) start = ts;
     const p = Math.min((ts - start) / dur, 1);
     const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = String(Math.round(target * eased));
+    el.textContent = fmt(target * eased);
     if (p < 1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
@@ -1106,7 +1445,7 @@ function fireGauge(){
   if (gaugeDone) return; gaugeDone = true;
   const g = $("#gaugeVal");
   if (g) g.style.strokeDashoffset = (314.16 * (1 - 0.87)).toFixed(2);
-  $$("[data-count]").forEach(countUp);
+  $$("#beranda [data-count]").forEach(countUp);
 }
 const trend = $<SVGPathElement & HTMLElement>("#trendLine");
 if (trend && !RM) {
@@ -1118,6 +1457,7 @@ const io = new IntersectionObserver(function(entries){
   entries.forEach(function(en){
     if (!en.isIntersecting) return;
     en.target.classList.add("in");
+    if (en.target.hasAttribute("data-count")) countUp(en.target as HTMLElement);
     if (en.target.id === "beranda") { fireGauge(); }
     if (en.target.id === "dasbor") { growBars(); }
     if (en.target.id === "matriks") { matrixRows.classList.add("lit"); }
@@ -1129,6 +1469,7 @@ const io = new IntersectionObserver(function(entries){
   });
 }, { threshold: 0.1 });
 $$(".reveal").forEach(function(el){ io.observe(el); });
+$$("[data-count]").forEach(function(el){ io.observe(el); });
 ["beranda", "dasbor", "matriks"].forEach(function(id){
   const el = $("#" + id);
   if (el) io.observe(el);
@@ -1138,7 +1479,7 @@ const gaugeTimer = setTimeout(fireGauge, RM ? 0 : 650);
 cleanups.push(function(){ clearTimeout(gaugeTimer); });
 
 /* ================= SECTION SPY ================= */
-const SPY_MAP: Record<string, string> = { beranda:"beranda", masalah:"beranda", dasbor:"dasbor", modul:"modul",
+const SPY_MAP: Record<string, string> = { beranda:"beranda", masalah:"beranda", dasbor:"dasbor", galeri:"dasbor", modul:"modul",
   matriks:"matriks", alur:"alur", tenggat:"tenggat", statistik:"tenggat",
   regulasi:"regulasi", lapangan:"modul", asisten:"modul", keamanan:"regulasi", mulai:"beranda" };
 const spy = new IntersectionObserver(function(entries){
@@ -1174,6 +1515,144 @@ if (siaga && window.matchMedia("(hover:hover)").matches && !RM) {
   siaga.addEventListener("mousemove", onSheen);
   cleanups.push(function(){ siaga.removeEventListener("mousemove", onSheen); });
 }
+
+
+/* ================= GALERI LAYAR ASLI ================= */
+const GALERY = [
+ {slug:"01-dashboard",label:"Dasbor",title:"Dashboard Command Center",desc:"Skor kesiapan K3, siaga kritis, dan telemetri inspeksi–insiden terbaca dalam satu layar pembuka.",points:["Gauge kesiapan K3 gabungan modul","Kartu siaga kritis & sarana","Ringkasan per area dan shift"]},
+ {slug:"02-ibpr",label:"IBPR",title:"Register IBPR / HIRADC",desc:"Matriks risiko 5×5 interaktif dengan hierarki pengendalian untuk setiap bahaya yang terdaftar.",points:["Skor Frekuensi × Keparahan per bahaya","Risiko sisa setelah pengendalian","Jadwal tinjauan ulang register"]},
+ {slug:"03-statistik",label:"Statistik",title:"Kecelakaan & Statistik",desc:"Register insiden dari near miss sampai LTI dengan FR, SR, ALTR, dan Safe-T Score yang terhitung otomatis.",points:["Berbasis jam kerja orang tercatat","Tren indikator 12 bulan","Format siap pelaporan PER.03"]},
+ {slug:"04-temuan",label:"Temuan",title:"Temuan & Tindak Lanjut (CAPA)",desc:"Register temuan tabel dan kanban dengan foto before/after serta deteksi keterlambatan otomatis.",points:["Penanggung jawab & tenggat per temuan","Verifikasi foto sebelum ditutup","Ekspor Excel/CSV tindak lanjut"]},
+ {slug:"05-patroli-shift",label:"Patroli",title:"Patroli & Inspeksi Shift",desc:"17 titik periksa dalam 5 kelompok untuk patroli awal shift, lengkap dengan checkpoint QR dan foto bukti.",points:["Status baik / temuan per titik","Rekap penyelesaian per shift","Temuan langsung jadi CAPA"]},
+ {slug:"06-apar",label:"APAR",title:"Register APAR",desc:"Inventaris APAR per lokasi dengan hitung mundur isi ulang dan riwayat pemeriksaan berkala.",points:["Tagging & tanggal pemeriksaan","Jenis, kapasitas, lokasi per unit","Peringatan sebelum jadwal lewat"]},
+ {slug:"07-regulasi",label:"Regulasi",title:"Perpustakaan Regulasi",desc:"27 regulasi inti K3 terindeks di dalam aplikasi, terhubung ke teks resmi di JDIH Kemnaker.",points:["Pencarian regulasi per topik","Tautan teks resmi terbaru","Acuan pada setiap modul"]},
+ {slug:"08-analitik",label:"Analitik",title:"Analitik Keselamatan",desc:"Tren dan sebaran data K3 untuk membaca pola — bukan sekadar angka bulan ini.",points:["Piramida Frank Bird dari data nyata","Heatmap sebaran risiko IBPR","Perbandingan antar-periode"]}
+];
+const galImg = $<HTMLImageElement>("#galImg"), galTitle = $("#galTitle"), galDesc = $("#galDesc"),
+      galPoints = $("#galPoints"), galCount = $("#galCount"), galThumbs = $("#galThumbs"),
+      galStage = $("#galStage"), galCard = $("#galCard"), galProgress = $("#galProgress");
+let galIdx = 0, galTheme = "light", galTimer: ReturnType<typeof setInterval> | null = null, galPaused = false;
+function galSrc(slug: string, theme: string, size: string){ return "/images/landing/" + slug + "-" + theme + "-" + size + ".webp"; }
+GALERY.forEach(function(g, i){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "gal-thumb"; b.setAttribute("role", "tab");
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.setAttribute("aria-label", "Tampilkan layar " + g.title);
+  b.innerHTML = '<img src="' + galSrc(g.slug, galTheme, "480") + '" alt="" loading="lazy" width="480" height="300"><span>' + g.label + "</span>";
+  b.addEventListener("click", function(){ showGal(i); restartGalTimer(); });
+  galThumbs.appendChild(b);
+});
+function showGal(i: number){
+  galIdx = (i + GALERY.length) % GALERY.length;
+  const g = GALERY[galIdx];
+  galImg.classList.add("swap");
+  const apply = function(){
+    galImg.src = galSrc(g.slug, galTheme, "1600");
+    galImg.srcset = galSrc(g.slug, galTheme, "480") + " 480w, " + galSrc(g.slug, galTheme, "1600") + " 1600w";
+    galImg.alt = "Layar " + g.title + " K3Tools, tema " + (galTheme === "dark" ? "gelap" : "terang");
+    galImg.onload = function(){ galImg.classList.remove("swap"); };
+    if (galImg.complete) galImg.classList.remove("swap");
+  };
+  if (RM) apply(); else setTimeout(apply, 160);
+  galTitle.textContent = g.title;
+  galDesc.textContent = g.desc;
+  galPoints.innerHTML = g.points.map(function(p){ return "<li>" + p + "</li>"; }).join("");
+  galCount.textContent = String(galIdx + 1).padStart(2, "0") + " / 08";
+  galThumbs.querySelectorAll<HTMLElement>(".gal-thumb").forEach(function(t, ti){
+    t.setAttribute("aria-selected", ti === galIdx ? "true" : "false");
+  });
+  const next = new Image();
+  next.src = galSrc(GALERY[(galIdx + 1) % GALERY.length].slug, galTheme, "1600");
+}
+function startGalTimer(){
+  if (RM || galPaused || galTimer) return;
+  galProgress.classList.remove("running");
+  void galProgress.offsetWidth;
+  galProgress.classList.add("running");
+  galTimer = setInterval(function(){
+    showGal(galIdx + 1);
+    galProgress.classList.remove("running");
+    void galProgress.offsetWidth;
+    galProgress.classList.add("running");
+  }, 4500);
+}
+function stopGalTimer(){
+  if (galTimer) { clearInterval(galTimer); galTimer = null; }
+  galProgress.classList.remove("running");
+}
+function restartGalTimer(){ stopGalTimer(); startGalTimer(); }
+$("#galPrev").addEventListener("click", function(){ showGal(galIdx - 1); restartGalTimer(); });
+$("#galNext").addEventListener("click", function(){ showGal(galIdx + 1); restartGalTimer(); });
+$$("[data-gal-theme]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    galTheme = btn.dataset.galTheme ?? "light";
+    $$("[data-gal-theme]").forEach(function(b){
+      const on = b === btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    galThumbs.querySelectorAll<HTMLImageElement>(".gal-thumb img").forEach(function(img, ti){
+      img.src = galSrc(GALERY[ti].slug, galTheme, "480");
+    });
+    showGal(galIdx);
+    restartGalTimer();
+  });
+});
+const galPause = function(){ galPaused = true; stopGalTimer(); };
+const galResume = function(){ galPaused = false; startGalTimer(); };
+galCard.addEventListener("mouseenter", galPause);
+galCard.addEventListener("mouseleave", galResume);
+galCard.addEventListener("focusin", galPause);
+galCard.addEventListener("focusout", galResume);
+galCard.addEventListener("keydown", function(e: KeyboardEvent){
+  if (e.key === "ArrowLeft") { showGal(galIdx - 1); restartGalTimer(); }
+  if (e.key === "ArrowRight") { showGal(galIdx + 1); restartGalTimer(); }
+});
+const onVis = function(){ if (document.hidden) stopGalTimer(); else if (!galPaused) startGalTimer(); };
+document.addEventListener("visibilitychange", onVis);
+const galIo = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if (en.isIntersecting) startGalTimer(); else stopGalTimer();
+  });
+}, { threshold: 0.25 });
+galIo.observe(galStage);
+showGal(0);
+cleanups.push(function(){
+  stopGalTimer();
+  galIo.disconnect();
+  document.removeEventListener("visibilitychange", onVis);
+  galThumbs.innerHTML = "";
+});
+
+/* ================= KALKULATOR SKOR RISIKO MINI ================= */
+const calcF = $<HTMLInputElement>("#calcF"), calcK = $<HTMLInputElement>("#calcK"), calcE = $<HTMLInputElement>("#calcE");
+function updateCalc(){
+  const f = parseInt(calcF.value, 10), k = parseInt(calcK.value, 10), e = parseInt(calcE.value, 10);
+  const score = f * k, lv = levelOf(score);
+  const residual = Math.max(1, Math.round(score * (1 - e / 100))), rlv = levelOf(residual);
+  $("#calcFVal").textContent = f + " · " + FREQ[f];
+  $("#calcKVal").textContent = k + " · " + SEV[k];
+  $("#calcEVal").textContent = e + "%";
+  $("#calcScore").textContent = String(score);
+  const cl = $("#calcLevel"); cl.className = "badge " + lv[2]; cl.textContent = "Risiko " + lv[0];
+  $("#calcResidual").textContent = String(residual);
+  const cr = $("#calcResLevel"); cr.className = "badge " + rlv[2]; cr.textContent = "Risiko " + rlv[0];
+}
+function syncCalcFromMatrix(f: number, k: number){
+  calcF.value = String(f); calcK.value = String(k);
+  updateCalc();
+}
+function calcToMatrix(){
+  const f = parseInt(calcF.value, 10), k = parseInt(calcK.value, 10);
+  const row = matrixRows.children[5 - f] as HTMLElement;
+  const cell = row ? (row.children[k] as HTMLElement) : null;
+  if (cell) selectCell(f, k, cell); else updateCalc();
+}
+calcF.addEventListener("input", calcToMatrix);
+calcK.addEventListener("input", calcToMatrix);
+calcE.addEventListener("input", updateCalc);
+calcReady = true;
+updateCalc();
 
 cleanups.push(function(){
   io.disconnect();
